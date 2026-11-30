@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b1020">
-  <meta name="description" content="Shiroows — website pribadi Locally.">
+  <meta name="theme-color" content="#080808">
+  <meta name="description" content="Shiroows — projects, Discord tools, and things in progress.">
   <title>Shiroows — Personal Space</title>
   <style>
     :root {
@@ -35,7 +35,7 @@
     button, select { font: inherit; }
     button { cursor: pointer; }
     .wrap { width: min(var(--width), calc(100% - 36px)); margin: 0 auto; }
-    .site-header { position: sticky; top: 0; z-index: 10; background: rgba(11,16,32,.94); border-bottom: 1px solid var(--line); }
+    .site-header { position: sticky; top: 0; z-index: 10; background: rgba(8,8,8,.94); border-bottom: 1px solid var(--line); }
     .nav { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
     .brand { font-size: 1.16rem; font-weight: 800; letter-spacing: -.045em; }
     .brand span { color: var(--accent); }
@@ -118,6 +118,38 @@
       .section-heading { align-items: start; flex-direction: column; }
     }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
+  
+    :root {
+      color-scheme: dark;
+      --bg:#080808; --surface:#111111; --surface-raised:#191919; --line:#383838;
+      --text:#ffffff; --muted:#a0a0a0; --accent:#ffffff; --accent-strong:#ffffff;
+      --success:#e5e5e5; --danger:#bcbcbc; --radius:14px; --width:1040px;
+    }
+    body { background:#080808; color:#ffffff; }
+    .site-header { background:rgba(8,8,8,.94); border-color:#383838; }
+    .brand span,.eyebrow,.card-mark { color:#ffffff; }
+    .btn,.account-trigger { color:#ffffff; background:#0b0b0b; border:1px solid #ffffff; }
+    .btn.primary { color:#080808; background:#ffffff; border-color:#ffffff; }
+    .btn.primary:hover { color:#080808; background:#dedede; border-color:#dedede; }
+    .btn:not(.primary):hover,.account-trigger:hover { background:#191919; border-color:#ffffff; }
+    .profile,.card,.account-menu { background:#111111; border-color:#383838; }
+    .card-mark { background:#1a1a1a; }
+    .tag,.project-state { color:#e0e0e0; background:#191919; border-color:#555555; }
+    .status-pill,.status-pill.online,.status-pill.offline,.status-pill.error { color:#e0e0e0; border-color:#666666; }
+    .status-dot,.status-pill.online .status-dot { background:#ffffff; }
+    .status-pill.offline .status-dot,.status-pill.error .status-dot { background:#aaaaaa; }
+    .plans-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px; }
+    .plan-card { display:flex; flex-direction:column; min-height:100%; }
+    .plan-card h3 { margin:9px 0 4px; font-size:1.18rem; }
+    .plan-card p { margin:0; color:var(--muted); font-size:.9rem; }
+    .plan-label { color:var(--muted); font-size:.68rem; letter-spacing:.12em; font-weight:750; }
+    .plan-card ul { margin:17px 0; padding-left:18px; color:var(--muted); font-size:.86rem; }
+    .plan-card li+li { margin-top:6px; }
+    .plan-note { display:inline-flex; align-self:flex-start; margin-top:auto; padding:5px 9px; color:var(--text); border:1px solid var(--line); border-radius:7px; font-size:.75rem; }
+    .plan-card.featured { border-color:#ffffff; background:#171717; }
+    @media(max-width:760px){ .plans-grid{grid-template-columns:1fr 1fr;} }
+    @media(max-width:560px){ .plans-grid{grid-template-columns:1fr;} }
+
   </style>
 </head>
 <body>
@@ -125,28 +157,26 @@
     <div class="wrap nav">
       <a class="brand" href="#home">shiroows<span>.</span></a>
       <div class="nav-right">
-        <nav class="nav-links" aria-label="Navigasi utama">
-          <a href="#home" data-text="navHome">Beranda</a>
-          <a href="#projects" data-text="navProjects">Proyek</a>
-          <a href="#services" data-text="navServices">Layanan</a>
-          <a href="#about" data-text="navAbout">Tentang</a>
+        <nav class="nav-links" aria-label="Main navigation">
+          <a href="#home" data-text="navHome">Home</a>
+          <a href="#projects" data-text="navProjects">Projects</a>
+          <a href="#services" data-text="navServices">Features</a>
+          <a href="#about" data-text="navAbout">About</a>
         </nav>
-        <select class="language" id="languageSelect" aria-label="Bahasa">
-          <option value="id">ID</option><option value="en">EN</option>
-        </select>
+        <select class="language" id="languageSelect" aria-label="Language" hidden><option value="en">EN</option></select>
         <div class="account-area">
-          <button class="btn primary" id="discordLogin" type="button" data-text="login">Masuk dengan Discord</button>
+          <button class="btn primary" id="discordLogin" type="button" data-text="login">Sign in with Discord</button>
           <button class="account-trigger" id="accountTrigger" type="button" aria-expanded="false" aria-controls="accountMenu" hidden>
             <img id="accountAvatar" alt="" hidden><span class="account-avatar-fallback" id="accountAvatarFallback" aria-hidden="true">?</span><span id="accountName">Akun</span><span aria-hidden="true">⌄</span>
           </button>
           <div class="account-menu" id="accountMenu" hidden>
             <div class="account-menu-name" id="accountMenuName">Discord account</div>
             <div class="account-menu-handle" id="accountMenuHandle"></div>
-            <a class="btn" href="./account.html" data-text="accountSettings">Pengaturan akun</a>
-            <button class="btn" id="copyOwnerProfile" type="button" hidden data-text="ownerProfile">Salin profil pemilik</button>
+            <a class="btn" href="./account.html" data-text="accountSettings">Account settings</a>
+            <button class="btn" id="copyOwnerProfile" type="button" hidden data-text="ownerProfile">Copy owner profile</button>
             <textarea id="ownerProfileOutput" readonly hidden rows="7" aria-label="Data profil pemilik" style="width:100%;margin-top:9px;padding:9px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px"></textarea>
             <p id="authMessage" class="account-message" role="status" aria-live="polite"></p>
-            <button class="btn" id="discordLogout" type="button" data-text="logout">Keluar</button>
+            <button class="btn" id="discordLogout" type="button" data-text="logout">Sign out</button>
           </div>
         </div>
       </div>
@@ -156,17 +186,17 @@
   <main class="wrap">
     <section class="hero" id="home">
       <div>
-        <div class="eyebrow" data-text="heroEyebrow">Hai, aku Locally.</div>
-        <h1 data-text="heroTitle">Sudut kecil buat hal-hal yang lagi aku kerjain.</h1>
-        <p class="lead" data-text="heroDescription">Aku lagi belajar bikin website, bot Discord, dan berbagai hal kecil lainnya.</p>
+        <div class="eyebrow" data-text="heroEyebrow">Hi, I’m Locally.</div>
+        <h1 data-text="heroTitle">A small space for things I’m making.</h1>
+        <p class="lead" data-text="heroDescription">I’m learning to build websites, Discord bots, and small personal projects.</p>
         <div class="hero-actions">
-          <a class="btn primary" href="#projects" data-text="viewProjects">Lihat proyek</a>
-          <a class="btn" href="#about" data-text="aboutMe">Kenalan dulu</a>
+          <a class="btn primary" href="#projects" data-text="viewProjects">View projects</a>
+          <a class="btn" href="#about" data-text="aboutMe">About me</a>
         </div>
       </div>
-      <aside class="profile" aria-label="Profil pemilik website">
+      <aside class="profile" aria-label="Website owner profile">
         <div class="avatar-wrap">
-          <img class="owner-avatar" id="ownerAvatar" alt="Foto profil pemilik" decoding="async" fetchpriority="high" hidden>
+          <img class="owner-avatar" id="ownerAvatar" alt="Owner profile picture" decoding="async" fetchpriority="high" hidden>
           <div class="owner-avatar-fallback" id="ownerAvatarFallback" aria-hidden="true">L</div>
           <img class="owner-decoration" id="ownerDecoration" alt="" aria-hidden="true" hidden>
         </div>
@@ -177,65 +207,92 @@
 
     <section id="projects">
       <div class="section-heading">
-        <div><div class="eyebrow" data-text="projectsEyebrow">Yang lagi aku kerjain</div><h2 class="section-title" data-text="projectsTitle">Proyek</h2></div>
-        <p class="section-description" data-text="projectsDescription">Beberapa ide, eksperimen, dan proyek yang lagi aku usahain.</p>
+        <div><div class="eyebrow" data-text="projectsEyebrow">What I’m working on</div><h2 class="section-title" data-text="projectsTitle">Projects</h2></div>
+        <p class="section-description" data-text="projectsDescription">A few projects and ideas I’m building or exploring.</p>
       </div>
       <div class="grid">
         <article class="card">
-          <span class="card-mark">⌘</span><h3 data-text="botProjectTitle">Dashboard bot Discord</h3>
-          <p data-text="botProjectDescription">Dashboard buat ngatur bot dan fitur server. Masih aku usahain.</p>
+          <span class="card-mark">⌘</span><h3 data-text="botProjectTitle">Discord bot dashboard</h3>
+          <p data-text="botProjectDescription">A dashboard for configuring the bot and server features.</p>
           <div class="tags"><span class="tag">Discord</span><span class="tag">Node.js</span></div>
-          <span class="project-state working" data-text="botProjectState">Lagi aku usahain :D</span>
+          <span class="project-state working" data-text="botProjectState">In progress</span>
           <div class="hero-actions"><a class="btn" href="./dashboard-preview.html" data-text="dashboardPreview">Lihat konsep dashboard</a></div>
         </article>
         <article class="card">
           <span class="card-mark">◈</span><h3 data-text="robloxProjectTitle">Roblox games</h3>
-          <p data-text="robloxProjectDescription">Masih sebatas rencana. Aku pengen coba bikin game sendiri di Roblox Studio nanti.</p>
+          <p data-text="robloxProjectDescription">A planned project to learn game development in Roblox Studio.</p>
           <div class="tags"><span class="tag">Luau</span><span class="tag">Roblox Studio</span></div>
-          <span class="project-state planned" data-text="plannedState">Masih rencana</span>
+          <span class="project-state planned" data-text="plannedState">Planned</span>
         </article>
         <article class="card">
           <span class="card-mark">⌁</span><h3 data-text="webProjectTitle">Websites and tools</h3>
-          <p data-text="webProjectDescription">Kumpulan ide website dan tools kecil yang mungkin bakal aku bikin nanti.</p>
+          <p data-text="webProjectDescription">Small websites and tools I may build in the future.</p>
           <div class="tags"><span class="tag">HTML</span><span class="tag">JavaScript</span></div>
-          <span class="project-state planned" data-text="plannedState">Masih rencana</span>
+          <span class="project-state planned" data-text="plannedState">Planned</span>
         </article>
       </div>
     </section>
 
     <section id="services">
       <div class="section-heading">
-        <div><div class="eyebrow" data-text="dashboardEyebrow">Status dan layanan</div><h2 class="section-title" data-text="dashboardTitle">Layanan</h2></div>
-        <p class="section-description" data-text="dashboardDescription">Informasi singkat tentang layanan Shiroows.</p>
+        <div><div class="eyebrow" data-text="dashboardEyebrow">Status and features</div><h2 class="section-title" data-text="dashboardTitle">Features</h2></div>
+        <p class="section-description" data-text="dashboardDescription">A quick look at Shiroows features.</p>
       </div>
       <div class="grid">
         <article class="card">
-          <span class="card-mark">●</span><h3 data-text="botStatusTitle">Status bot</h3>
-          <p data-text="botStatusDescription">Status layanan bot Discord Shiroows.</p>
+          <span class="card-mark">●</span><h3 data-text="botStatusTitle">Bot status</h3>
+          <p data-text="botStatusDescription">Current status of Shiroows Discord bot services.</p>
           <div class="status-line">
-            <span class="status-pill" id="botStatusIndicator"><span class="status-dot"></span><span id="botStatusLabel">Memeriksa...</span></span>
+            <span class="status-pill" id="botStatusIndicator"><span class="status-dot"></span><span id="botStatusLabel">Checking...</span></span>
           </div>
-          <p class="status-detail" id="botLastSeen" data-text="waitingHeartbeat">Menunggu heartbeat terbaru.</p>
+          <p class="status-detail" id="botLastSeen" data-text="waitingHeartbeat">Waiting for the latest heartbeat.</p>
         </article>
         <article class="card">
           <span class="card-mark">✦</span><h3 data-text="premiumTitle">Premium</h3>
-          <p data-text="premiumDescription">Fitur tambahan untuk server yang membutuhkan lebih banyak kontrol.</p>
-          <div class="tags"><span class="tag" data-text="comingSoon">Segera hadir</span></div>
+          <p data-text="premiumDescription">Extra features for servers that need more control.</p>
+          <div class="tags"><span class="tag" data-text="comingSoon">Coming soon</span></div>
         </article>
         <article class="card">
-          <span class="card-mark">↗</span><h3 data-text="discordTitle">Komunitas Discord</h3>
-          <p data-text="discordDescription">Tempat melihat kabar proyek, memberi saran, dan berdiskusi.</p>
-          <div class="hero-actions"><a class="btn" id="discordInvite" href="#" target="_blank" rel="noopener noreferrer" data-text="joinDiscord">Buka server Discord</a></div>
+          <span class="card-mark">↗</span><h3 data-text="discordTitle">Discord community</h3>
+          <p data-text="discordDescription">Project updates, suggestions, and conversations.</p>
+          <div class="hero-actions"><a class="btn" id="discordInvite" href="#" target="_blank" rel="noopener noreferrer" data-text="joinDiscord">Open Discord server</a></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="plans">
+      <div class="section-heading">
+        <div><div class="eyebrow">Plans</div><h2 class="section-title">Choose your level of control</h2></div>
+        <p class="section-description">Plan details are a preview. Pricing and activation are not available yet.</p>
+      </div>
+      <div class="plans-grid">
+        <article class="card plan-card">
+          <span class="plan-label">STARTER</span><h3>Free</h3>
+          <p>Core tools for approved servers.</p>
+          <ul><li>Server-owner approval required</li><li>Core moderation and logging</li><li>Basic AutoMod and welcome tools</li><li>One approved server</li></ul>
+          <span class="plan-note">Approval required</span>
+        </article>
+        <article class="card plan-card">
+          <span class="plan-label">ADVANCED</span><h3>Premium</h3>
+          <p>More control and deeper configuration for one server.</p>
+          <ul><li>Advanced AutoMod rules</li><li>Expanded audit logs</li><li>Custom commands and embeds</li><li>Advanced role tools</li><li>One server</li></ul>
+          <span class="plan-note">Coming soon</span>
+        </article>
+        <article class="card plan-card featured">
+          <span class="plan-label">EXTENDED</span><h3>Premium+</h3>
+          <p>Higher limits and expanded tools for growing communities.</p>
+          <ul><li>Everything in Premium</li><li>Up to three servers</li><li>Advanced automation and role management</li><li>Extended log retention</li><li>Priority configuration support</li></ul>
+          <span class="plan-note">Coming soon</span>
         </article>
       </div>
     </section>
 
     <section id="about">
       <div class="section-heading">
-        <div><div class="eyebrow" data-text="aboutEyebrow">Sedikit tentang aku</div><h2 class="section-title" data-text="aboutTitle">Tentang</h2></div>
+        <div><div class="eyebrow" data-text="aboutEyebrow">A little about me</div><h2 class="section-title" data-text="aboutTitle">About</h2></div>
       </div>
       <div class="about-grid">
-        <article class="card"><h3 id="aboutName">Locally</h3><p data-text="aboutBody">Aku Locally. Lagi belajar bikin website, bot Discord, dan hal-hal lain lewat proyek kecil.</p></article>
+        <article class="card"><h3 id="aboutName">Locally</h3><p data-text="aboutBody">I’m Locally. I enjoy learning by building websites, Discord bots, and small personal projects.</p></article>
 
       </div>
     </section>
@@ -243,7 +300,7 @@
 
   <footer class="wrap">
     <span>© <span id="year"></span> Shiroows</span>
-    <span data-text="footerNote">Dibuat sendiri, pelan-pelan.</span>
+    <span data-text="footerNote">Built independently, one step at a time.</span>
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -253,7 +310,7 @@
       "use strict";
       const config = window.SHIROOWS_CONFIG;
       if (!config || !window.supabase) {
-        document.getElementById("authMessage").textContent = "Konfigurasi login belum berhasil dimuat.";
+        document.getElementById("authMessage").textContent = "Login configuration could not be loaded.";
         return;
       }
 
@@ -533,9 +590,9 @@
           });
           if (!response.ok) throw new Error("HTTP " + response.status);
           const data = await response.json();
-          if (!data || !Array.isArray(data.bots)) throw new Error("Format respons API tidak sesuai.");
+          if (!data || !Array.isArray(data.bots)) throw new Error("The API response format is invalid.");
           const bot = data.bots.find(function (item) { return String(item.bot_id || "") === "main"; });
-          if (!bot) throw new Error("Bot main tidak ditemukan.");
+          if (!bot) throw new Error("The main bot was not found.");
           if (String(bot.status).toLowerCase() === "online") renderBotStatus("online", bot.last_seen);
           else renderBotStatus("offline", bot.last_seen);
         } catch (error) {
@@ -568,7 +625,7 @@
       languageSelect.addEventListener("change", function () { applyLanguage(languageSelect.value); });
       document.getElementById("discordInvite").href = config.links.discord;
       document.getElementById("year").textContent = String(new Date().getFullYear());
-      applyLanguage(localStorage.getItem("shiroows_language") || activeLanguage);
+      applyLanguage("en");
       renderOwner(config.owner);
       void loadPublicOwnerProfile();
 
