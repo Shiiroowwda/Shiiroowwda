@@ -370,15 +370,21 @@
         }
       }
 
-      async function savePublicOwnerProfile(user, profile) {
+      async function savePublicOwnerProfile(user, profile, options) {
         const payload = {
           owner_user_id: user.id,
           display_name: profile.global_name || config.owner.displayName || "Locally",
           username: profile.username || config.owner.username || "",
-          avatar_url: profile.avatarUrl || null,
-          decoration_url: profile.decorationUrl || null,
           updated_at: new Date().toISOString()
         };
+        // Only update Discord-sourced image URLs after a fresh provider response.
+        // A restored session must not replace a newer public avatar with stale metadata.
+        if (options && options.discordAssets) {
+          payload.avatar_url = profile.avatarUrl || null;
+          payload.decoration_url = profile.decorationUrl || null;
+        } else if (options && options.customAvatar) {
+          payload.avatar_url = profile.avatarUrl || null;
+        }
         try {
           const result = await supabaseClient
             .from("site_owner_profile")
@@ -442,7 +448,9 @@
         const metadata = user.user_metadata || {};
         const identity = (user.identities || []).find(function (item) { return item.provider === "discord"; });
         const data = identity && identity.identity_data ? identity.identity_data : {};
-        const customDisplayName = metadata.shiroows_display_name || "";
+        const storedDisplayName = metadata.shiroows_display_name || "";
+        // "Locally" was an older placeholder value; keep the configured styled owner name.
+        const customDisplayName = storedDisplayName === "Locally" ? "" : storedDisplayName;
         const customAvatarUrl = metadata.shiroows_avatar_url || "";
         const profile = {
           id: getDiscordId(user),
@@ -483,14 +491,19 @@
         // Only the real owner account can update the separate public owner profile.
         // Other Discord accounts remain visible only in the account menu.
         if (String(profile.id) === String(config.ownerDiscordId)) {
-          if (!profile.decorationUrl) profile.decorationUrl = config.owner.decorationUrl || null;
-          renderOwner({
-            displayName: profile.global_name || config.owner.displayName,
-            username: profile.username || config.owner.username,
-            avatarUrl: profile.avatarUrl || config.owner.avatarUrl,
-            decorationUrl: profile.decorationUrl || config.owner.decorationUrl
-          });
-          await savePublicOwnerProfile(user, profile);
+          if (session.provider_token) {
+            if (!profile.decorationUrl) profile.decorationUrl = config.owner.decorationUrl || null;
+            renderOwner({
+              displayName: profile.global_name || config.owner.displayName,
+              username: profile.username || config.owner.username,
+              avatarUrl: profile.avatarUrl || config.owner.avatarUrl,
+              decorationUrl: profile.decorationUrl || config.owner.decorationUrl
+            });
+            await savePublicOwnerProfile(user, profile, { discordAssets: true });
+          } else if (customAvatarUrl || customDisplayName) {
+            // Profile edits saved from Account Settings can sync without reusing stale Discord assets.
+            await savePublicOwnerProfile(user, profile, { customAvatar: Boolean(customAvatarUrl) });
+          }
         }
       }
 
