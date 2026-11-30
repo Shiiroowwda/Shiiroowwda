@@ -343,11 +343,13 @@
         const metadata = user.user_metadata || {};
         const identity = (user.identities || []).find(function (item) { return item.provider === "discord"; });
         const data = identity && identity.identity_data ? identity.identity_data : {};
+        const customDisplayName = metadata.shiroows_display_name || "";
+        const customAvatarUrl = metadata.shiroows_avatar_url || "";
         const profile = {
           id: getDiscordId(user),
           username: metadata.user_name || metadata.preferred_username || data.username || metadata.name || "Discord user",
-          global_name: metadata.global_name || data.global_name || metadata.full_name || metadata.name || "Discord user",
-          avatarUrl: metadata.shiroows_avatar_url || metadata.avatar_url || metadata.picture || data.avatar_url || null,
+          global_name: customDisplayName || metadata.global_name || data.global_name || metadata.full_name || metadata.name || "Discord user",
+          avatarUrl: customAvatarUrl || metadata.avatar_url || metadata.picture || data.avatar_url || null,
           decorationUrl: null
         };
 
@@ -361,10 +363,11 @@
             const discordUser = await response.json();
             profile.id = String(discordUser.id || profile.id);
             profile.username = discordUser.username || profile.username;
-            profile.global_name = discordUser.global_name || profile.global_name;
+            profile.global_name = customDisplayName || discordUser.global_name || profile.global_name;
             if (discordUser.avatar) {
               const extension = discordUser.avatar.indexOf("a_") === 0 ? "gif" : "png";
-              profile.avatarUrl = "https://cdn.discordapp.com/avatars/" + discordUser.id + "/" + discordUser.avatar + "." + extension + "?size=128";
+              const discordAvatarUrl = "https://cdn.discordapp.com/avatars/" + discordUser.id + "/" + discordUser.avatar + "." + extension + "?size=128";
+              profile.avatarUrl = customAvatarUrl || discordAvatarUrl;
             }
             if (discordUser.avatar_decoration_data && discordUser.avatar_decoration_data.asset) {
               profile.decorationUrl = "https://cdn.discordapp.com/avatar-decoration-presets/" + encodeURIComponent(discordUser.avatar_decoration_data.asset) + ".png?size=256";
@@ -377,6 +380,14 @@
 
         localStorage.setItem(VISITOR_CACHE_KEY, JSON.stringify(profile));
         renderVisitor(profile);
+        if (String(profile.id) === String(config.ownerDiscordId)) {
+          renderOwner({
+            displayName: profile.global_name || config.owner.displayName,
+            username: profile.username || config.owner.username,
+            avatarUrl: profile.avatarUrl || config.owner.avatarUrl,
+            decorationUrl: profile.decorationUrl || config.owner.decorationUrl
+          });
+        }
       }
 
       function handleSession(session) {
@@ -488,12 +499,18 @@
 
       copyOwnerButton.addEventListener("click", function () {
         if (!currentVisitor || String(currentVisitor.id) !== String(config.ownerDiscordId)) return;
-        const output = "owner: " + JSON.stringify(config.owner, null, 2);
+        const updatedOwner = {
+          displayName: currentVisitor.global_name || config.owner.displayName || "Locally",
+          username: currentVisitor.username || config.owner.username || "",
+          avatarUrl: currentVisitor.avatarUrl || config.owner.avatarUrl || "",
+          decorationUrl: currentVisitor.decorationUrl || config.owner.decorationUrl || ""
+        };
+        const output = "owner: " + JSON.stringify(updatedOwner, null, 2) + ",";
         ownerOutput.value = output;
         ownerOutput.hidden = false;
         ownerOutput.focus();
         ownerOutput.select();
-        setMessage(getText("copiedHint"));
+        setMessage("Copy this object and replace the owner entry in site-config.js.");
       });
 
       supabaseClient.auth.onAuthStateChange(function (_event, session) {
