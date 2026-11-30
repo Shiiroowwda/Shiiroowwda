@@ -88,7 +88,7 @@
     .text-link{color:#9ec4ff;font-size:.71rem}
     .chart{height:190px;display:flex;align-items:flex-end;gap:11px;padding:15px 8px 0;border-bottom:1px solid var(--line);background:repeating-linear-gradient(to bottom,transparent 0,transparent 45px,rgba(129,151,181,.11) 46px)}
     .chart-column{height:100%;flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:7px;min-width:0}
-    .bar-pair{width:min(29px,72%);height:calc(var(--h) * 1%);display:flex;align-items:flex-end;justify-content:center;gap:3px}
+    .bar-pair{width:min(29px,72%);height:var(--h);display:flex;align-items:flex-end;justify-content:center;gap:3px}
     .bar{width:45%;height:100%;border-radius:5px 5px 0 0;background:#4c83c6}
     .bar.alt{height:var(--alt);background:#263d5c}
     .chart-column small{color:#7f91aa;font-size:.63rem}
@@ -176,6 +176,8 @@
     }
     @media(max-width:650px){
       .page-head{align-items:flex-start;flex-direction:column}
+      .panel-head{align-items:flex-start;flex-wrap:wrap}
+      .panel-head .search-box{max-width:100%!important}
       .date-chip{white-space:normal}
       .dashboard-grid{grid-template-columns:1fr}
       .simple-grid{grid-template-columns:1fr}
