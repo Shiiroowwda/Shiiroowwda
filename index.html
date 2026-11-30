@@ -384,8 +384,11 @@
             .from("site_owner_profile")
             .update(payload)
             .eq("singleton", true)
-            .eq("owner_user_id", user.id);
+            .eq("owner_user_id", user.id)
+            .select("singleton")
+            .maybeSingle();
           if (result.error) throw result.error;
+          if (!result.data) throw new Error("Akun ini tidak memiliki izin untuk memperbarui profil pemilik.");
         } catch (error) {
           console.warn("Could not refresh the saved owner profile:", error);
           setMessage("Profil pemilik belum dapat disinkronkan: " + (error.message || "Unknown error"));
