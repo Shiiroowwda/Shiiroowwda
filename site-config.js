@@ -75,5 +75,43 @@ window.SHIROOWS_CONFIG = {
       loginError: "Login failed", logoutError: "Sign out failed",
       ownerBadge: "Website owner", accountLabel: "Account"
     }
+  },
+  accountText: {
+    id: {
+      back: "← Kembali ke website", eyebrow: "Akun pribadi", title: "Pengaturan akun",
+      intro: "Kelola profil dan sesi Discord yang terhubung ke Shiroows.",
+      loading: "Memeriksa sesi...", signedOutTitle: "Belum masuk",
+      signedOutDescription: "Masuk dengan Discord dari halaman utama untuk membuka pengaturan akun.",
+      goHome: "Kembali ke beranda", connectedAccount: "Akun terhubung", provider: "Penyedia login",
+      userId: "ID pengguna", created: "Akun dibuat", lastSignIn: "Login terakhir",
+      profileSettings: "Pengaturan profil website", displayNameLabel: "Nama tampilan",
+      displayNameHelp: "Kosongkan untuk memakai nama Discord.", avatarLabel: "Foto profil",
+      avatarHelp: "PNG, JPG, atau WebP. Maksimal 2 MB.", save: "Simpan perubahan",
+      useDiscord: "Pakai foto Discord", session: "Sesi", copyId: "Salin ID akun",
+      logout: "Keluar", footer: "Pengaturan akun", saving: "Menyimpan...", saved: "Profil berhasil disimpan.",
+      avatarSaved: "Foto profil berhasil diunggah dan disimpan.", reset: "Foto profil Discord dipulihkan.",
+      badFile: "Pilih gambar PNG, JPG, atau WebP dengan ukuran di bawah 2 MB.",
+      failed: "Tidak dapat menyimpan profil", signedOut: "Kamu sudah keluar.",
+      copied: "ID berhasil disalin.", copyFailed: "Tidak dapat menyalin ID.",
+      serviceUnavailable: "Layanan login belum bisa dihubungi. Coba lagi nanti."
+    },
+    en: {
+      back: "← Back to website", eyebrow: "Personal account", title: "Account settings",
+      intro: "Manage the Discord profile and session connected to Shiroows.",
+      loading: "Checking session...", signedOutTitle: "Not signed in",
+      signedOutDescription: "Sign in with Discord from the homepage to open account settings.",
+      goHome: "Back to home", connectedAccount: "Connected account", provider: "Login provider",
+      userId: "User ID", created: "Account created", lastSignIn: "Last sign-in",
+      profileSettings: "Website profile settings", displayNameLabel: "Display name",
+      displayNameHelp: "Leave blank to use your Discord name.", avatarLabel: "Profile picture",
+      avatarHelp: "PNG, JPG, or WebP. Maximum 2 MB.", save: "Save changes",
+      useDiscord: "Use Discord picture", session: "Session", copyId: "Copy account ID",
+      logout: "Sign out", footer: "Account settings", saving: "Saving...", saved: "Profile saved.",
+      avatarSaved: "Profile picture uploaded and saved.", reset: "Discord picture restored.",
+      badFile: "Choose a PNG, JPG, or WebP image under 2 MB.",
+      failed: "Could not save the profile", signedOut: "You have been signed out.",
+      copied: "ID copied.", copyFailed: "Could not copy ID.",
+      serviceUnavailable: "The login service could not be reached. Try again later."
+    }
   }
 };
