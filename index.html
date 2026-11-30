@@ -52,6 +52,8 @@
     .account-trigger { display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 5px; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
     .account-trigger img { width: 29px; height: 29px; border-radius: 8px; object-fit: cover; }
     .account-trigger span { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .account-avatar-fallback { width: 29px; height: 29px; display: grid; place-items: center; border-radius: 8px; background: #263957; color: #e6efff; font-size: .8rem; font-weight: 800; }
+    .account-avatar-fallback[hidden] { display: none; }
     .account-menu { position: absolute; top: calc(100% + 9px); right: 0; width: 220px; padding: 13px; background: var(--surface); border: 1px solid var(--line); border-radius: 13px; box-shadow: 0 14px 40px rgba(0,0,0,.3); }
     .account-menu[hidden], [hidden] { display: none !important; }
     .account-menu-name { font-weight: 700; overflow-wrap: anywhere; }
@@ -65,6 +67,8 @@
     .profile { padding: 22px; text-align: center; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
     .avatar-wrap { width: 118px; height: 118px; position: relative; margin: 0 auto 13px; display: grid; place-items: center; }
     .owner-avatar { width: 94px; height: 94px; object-fit: cover; border-radius: 24px; background: var(--surface-raised); }
+    .owner-avatar-fallback { width: 94px; height: 94px; display: grid; place-items: center; border-radius: 24px; color: #e6efff; background: #263957; font-size: 2rem; font-weight: 800; }
+    .owner-avatar-fallback[hidden] { display: none; }
     .owner-decoration { position: absolute; inset: 0; width: 118px; height: 118px; object-fit: contain; pointer-events: none; }
     .profile h2 { margin: 0; font-size: 1.15rem; }
     .profile p { margin: 2px 0 0; color: var(--muted); font-size: .9rem; }
@@ -73,12 +77,15 @@
     h2.section-title { margin: 5px 0 0; font-size: clamp(1.65rem, 4vw, 2.2rem); letter-spacing: -.045em; }
     .section-description { max-width: 480px; margin: 0; color: var(--muted); }
     .grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 13px; }
-    .card { min-height: 170px; padding: 19px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+    .card { min-height: 0; padding: 19px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
     .card-mark { display: inline-grid; width: 34px; height: 34px; place-items: center; color: var(--accent); background: #1a2a45; border-radius: 10px; font-size: 1rem; }
     .card h3 { margin: 13px 0 6px; font-size: 1.02rem; }
     .card p { margin: 0; color: var(--muted); font-size: .91rem; }
     .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 14px; }
     .tag { padding: 3px 8px; color: #c4d8fa; background: #1a2a45; border-radius: 999px; font-size: .72rem; }
+    .project-state { display: inline-flex; align-items: center; min-height: 25px; margin-top: 14px; padding: 3px 9px; border-radius: 7px; border: 1px solid var(--line); color: var(--muted); font-size: .76rem; }
+    .project-state.planned { color: #c7d7f0; background: #1a2538; }
+    .project-state.working { color: #a8d0ff; background: #172d4b; border-color: #34577e; }
     .status-line { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 15px; }
     .status-pill { display: inline-flex; align-items: center; gap: 8px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: .82rem; }
     .status-dot { width: 7px; height: 7px; background: #9aa8bc; border-radius: 50%; }
@@ -88,8 +95,8 @@
     .status-pill.offline .status-dot { background: var(--danger); }
     .status-pill.error { color: #f3c978; border-color: #5d4b2e; }
     .status-detail { margin-top: 9px !important; font-size: .8rem !important; }
-    .about-grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: 13px; }
-    .about-grid .card { min-height: 0; }
+    .about-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 13px; }
+    .about-grid .card { min-height: 0; max-width: 760px; }
     footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 20px; padding: 25px 0 35px; border-top: 1px solid var(--line); color: var(--muted); font-size: .82rem; }
     .message { min-height: 1.25em; margin: 8px 0 0; color: var(--muted); font-size: .8rem; }
     @media (max-width: 760px) {
@@ -102,8 +109,10 @@
       .wrap { width: min(var(--width), calc(100% - 26px)); }
       .nav { min-height: 62px; flex-wrap: wrap; padding: 10px 0; }
       .nav-right { width: 100%; justify-content: space-between; gap: 9px; flex-wrap: wrap; }
-      .nav-links { gap: 12px; }
+      .nav-links { gap: 10px; flex-wrap: wrap; }
       .nav-links a { font-size: .82rem; }
+      .language { min-height: 36px; }
+      .account-menu { right: 0; max-width: calc(100vw - 26px); }
       .hero { padding-top: 45px; }
       .grid { grid-template-columns: 1fr; }
       .section-heading { align-items: start; flex-direction: column; }
@@ -128,7 +137,7 @@
         <div class="account-area">
           <button class="btn primary" id="discordLogin" type="button" data-text="login">Masuk dengan Discord</button>
           <button class="account-trigger" id="accountTrigger" type="button" aria-expanded="false" aria-controls="accountMenu" hidden>
-            <img id="accountAvatar" alt=""><span id="accountName">Akun</span><span aria-hidden="true">⌄</span>
+            <img id="accountAvatar" alt="" hidden><span class="account-avatar-fallback" id="accountAvatarFallback" aria-hidden="true">?</span><span id="accountName">Akun</span><span aria-hidden="true">⌄</span>
           </button>
           <div class="account-menu" id="accountMenu" hidden>
             <div class="account-menu-name" id="accountMenuName">Discord account</div>
@@ -157,7 +166,8 @@
       </div>
       <aside class="profile" aria-label="Profil pemilik website">
         <div class="avatar-wrap">
-          <img class="owner-avatar" id="ownerAvatar" alt="Foto profil pemilik">
+          <img class="owner-avatar" id="ownerAvatar" alt="Foto profil pemilik" decoding="async" fetchpriority="high" hidden>
+          <div class="owner-avatar-fallback" id="ownerAvatarFallback" aria-hidden="true">L</div>
           <img class="owner-decoration" id="ownerDecoration" alt="" aria-hidden="true" hidden>
         </div>
         <h2 id="ownerName">『Łocally』</h2>
@@ -175,16 +185,19 @@
           <span class="card-mark">⌘</span><h3 data-text="botProjectTitle">Dashboard bot Discord</h3>
           <p data-text="botProjectDescription">Panel untuk mengatur bot, melihat aktivitas, dan mengelola fitur server.</p>
           <div class="tags"><span class="tag">Discord</span><span class="tag">Node.js</span></div>
+          <span class="project-state working" data-text="botProjectState">Sedang diperjuangkan :D</span>
         </article>
         <article class="card">
-          <span class="card-mark">◈</span><h3 data-text="robloxProjectTitle">Game Roblox</h3>
+          <span class="card-mark">◈</span><h3 data-text="robloxProjectTitle">Roblox games</h3>
           <p data-text="robloxProjectDescription">Belajar membuat sistem permainan, gameplay, dan efek menggunakan Roblox Studio.</p>
           <div class="tags"><span class="tag">Luau</span><span class="tag">Roblox Studio</span></div>
+          <span class="project-state planned" data-text="plannedState">Masih rencana</span>
         </article>
         <article class="card">
-          <span class="card-mark">⌁</span><h3 data-text="webProjectTitle">Website dan alat</h3>
+          <span class="card-mark">⌁</span><h3 data-text="webProjectTitle">Websites and tools</h3>
           <p data-text="webProjectDescription">Website kecil dan alat sederhana untuk mencoba ide baru.</p>
           <div class="tags"><span class="tag">HTML</span><span class="tag">JavaScript</span></div>
+          <span class="project-state planned" data-text="plannedState">Masih rencana</span>
         </article>
       </div>
     </section>
@@ -222,7 +235,7 @@
       </div>
       <div class="about-grid">
         <article class="card"><h3 id="aboutName">Locally</h3><p data-text="aboutBody">Saya Locally. Saya masih belajar membuat website dan bot Discord sambil mengerjakan proyek pribadi.</p></article>
-        <article class="card"><h3 data-text="discordTitle">Komunitas Discord</h3><p data-text="discordDescription">Tempat melihat kabar proyek, memberi saran, dan berdiskusi.</p><div class="hero-actions"><a class="btn" id="discordInviteSecondary" href="#" target="_blank" rel="noopener noreferrer" data-text="joinDiscord">Buka server Discord</a></div></article>
+
       </div>
     </section>
   </main>
@@ -249,7 +262,6 @@
         { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }
       );
 
-      const OWNER_CACHE_KEY = "shiroows_owner_profile_config";
       const VISITOR_CACHE_KEY = "shiroows_visitor_discord_profile";
       const loginButton = document.getElementById("discordLogin");
       const accountTrigger = document.getElementById("accountTrigger");
@@ -268,11 +280,6 @@
       function getText(key) {
         const table = config.text[activeLanguage] || config.text.id || {};
         return table[key] || (config.text.id && config.text.id[key]) || key;
-      }
-
-      function setText(key, value) {
-        const el = document.querySelector('[data-text="' + key + '"]');
-        if (el) el.textContent = value;
       }
 
       function applyLanguage(language) {
@@ -302,15 +309,96 @@
 
       function renderOwner(profile) {
         const owner = profile || config.owner;
-        document.getElementById("ownerName").textContent = owner.displayName || owner.global_name || owner.username || "Locally";
-        document.getElementById("aboutName").textContent = owner.displayName || owner.global_name || "Locally";
+        const displayName = owner.displayName || owner.global_name || owner.username || "Locally";
+        document.getElementById("ownerName").textContent = displayName;
+        document.getElementById("aboutName").textContent = displayName;
         document.getElementById("ownerHandle").textContent = owner.username ? "@" + owner.username : getText("ownerBadge");
+
         const avatar = document.getElementById("ownerAvatar");
+        const fallback = document.getElementById("ownerAvatarFallback");
         const decoration = document.getElementById("ownerDecoration");
-        if (owner.avatarUrl) { avatar.src = owner.avatarUrl; avatar.hidden = false; }
-        else { avatar.removeAttribute("src"); avatar.hidden = true; }
-        if (owner.decorationUrl) { decoration.src = owner.decorationUrl; decoration.hidden = false; }
-        else { decoration.removeAttribute("src"); decoration.hidden = true; }
+        const initials = Array.from(displayName.trim()).slice(0, 1).join("").toUpperCase() || "L";
+
+        fallback.textContent = initials;
+        avatar.onerror = function () {
+          avatar.hidden = true;
+          fallback.hidden = false;
+        };
+        avatar.onload = function () {
+          avatar.hidden = false;
+          fallback.hidden = true;
+        };
+
+        if (owner.avatarUrl) {
+          avatar.src = owner.avatarUrl;
+          avatar.hidden = false;
+        } else {
+          avatar.removeAttribute("src");
+          avatar.hidden = true;
+          fallback.hidden = false;
+        }
+
+        decoration.onerror = function () { decoration.hidden = true; };
+        if (owner.decorationUrl) {
+          decoration.src = owner.decorationUrl;
+          decoration.hidden = false;
+        } else {
+          decoration.removeAttribute("src");
+          decoration.hidden = true;
+        }
+      }
+
+      async function loadPublicOwnerProfile() {
+        try {
+          const result = await supabaseClient
+            .from("site_owner_profile")
+            .select("display_name, username, avatar_url, decoration_url")
+            .eq("singleton", true)
+            .maybeSingle();
+          if (result.error) throw result.error;
+          if (result.data) {
+            renderOwner({
+              displayName: result.data.display_name,
+              username: result.data.username,
+              avatarUrl: result.data.avatar_url,
+              decorationUrl: result.data.decoration_url
+            });
+          }
+        } catch (error) {
+          console.warn("Could not load the public owner profile:", error);
+          // Keep the local profile as a fallback if the public profile request is unavailable.
+        }
+      }
+
+      async function savePublicOwnerProfile(user, profile, options) {
+        const payload = {
+          owner_user_id: user.id,
+          display_name: profile.global_name || config.owner.displayName || "Locally",
+          username: profile.username || config.owner.username || "",
+          updated_at: new Date().toISOString()
+        };
+        // Only update Discord-sourced image URLs after a fresh provider response.
+        // A restored session must not replace a newer public avatar with stale metadata.
+        if (options && options.discordAssets) {
+          payload.avatar_url = profile.avatarUrl || null;
+          payload.decoration_url = profile.decorationUrl || null;
+        } else if (options && options.customAvatar) {
+          payload.avatar_url = profile.avatarUrl || null;
+        }
+        try {
+          const result = await supabaseClient
+            .from("site_owner_profile")
+            .update(payload)
+            .eq("singleton", true)
+            .eq("owner_user_id", user.id)
+            .select("singleton")
+            .maybeSingle();
+          if (result.error) throw result.error;
+          if (!result.data) throw new Error("Akun ini tidak memiliki izin untuk memperbarui profil pemilik.");
+        } catch (error) {
+          console.warn("Could not refresh the saved owner profile:", error);
+          setMessage("Profil pemilik belum dapat disinkronkan: " + (error.message || "Unknown error"));
+        }
       }
 
       function renderLoggedOut() {
@@ -329,10 +417,27 @@
       function renderVisitor(profile) {
         currentVisitor = profile;
         const label = profile.global_name || profile.username || getText("accountLabel");
+        const avatarFallback = document.getElementById("accountAvatarFallback");
         accountName.textContent = label;
         document.getElementById("accountMenuName").textContent = label;
         document.getElementById("accountMenuHandle").textContent = profile.username ? "@" + profile.username : "Discord";
-        accountAvatar.src = profile.avatarUrl || "";
+        avatarFallback.textContent = Array.from(label.trim()).slice(0, 1).join("").toUpperCase() || "?";
+        accountAvatar.onerror = function () {
+          accountAvatar.hidden = true;
+          avatarFallback.hidden = false;
+        };
+        accountAvatar.onload = function () {
+          accountAvatar.hidden = false;
+          avatarFallback.hidden = true;
+        };
+        if (profile.avatarUrl) {
+          accountAvatar.src = profile.avatarUrl;
+          accountAvatar.hidden = false;
+        } else {
+          accountAvatar.removeAttribute("src");
+          accountAvatar.hidden = true;
+          avatarFallback.hidden = false;
+        }
         copyOwnerButton.hidden = String(profile.id) !== String(config.ownerDiscordId);
         loginButton.hidden = true;
         accountTrigger.hidden = false;
@@ -343,12 +448,14 @@
         const metadata = user.user_metadata || {};
         const identity = (user.identities || []).find(function (item) { return item.provider === "discord"; });
         const data = identity && identity.identity_data ? identity.identity_data : {};
-        const customDisplayName = metadata.shiroows_display_name || "";
+        const storedDisplayName = metadata.shiroows_display_name || "";
+        // "Locally" was an older placeholder value; keep the configured styled owner name.
+        const customDisplayName = storedDisplayName === "Locally" ? "" : storedDisplayName;
         const customAvatarUrl = metadata.shiroows_avatar_url || "";
         const profile = {
           id: getDiscordId(user),
           username: metadata.user_name || metadata.preferred_username || data.username || metadata.name || "Discord user",
-          global_name: customDisplayName || metadata.global_name || data.global_name || metadata.full_name || metadata.name || "Discord user",
+          global_name: customDisplayName || metadata.global_name || (metadata.custom_claims && metadata.custom_claims.global_name) || data.global_name || metadata.full_name || metadata.name || "Discord user",
           avatarUrl: customAvatarUrl || metadata.avatar_url || metadata.picture || data.avatar_url || null,
           decorationUrl: null
         };
@@ -380,13 +487,23 @@
 
         localStorage.setItem(VISITOR_CACHE_KEY, JSON.stringify(profile));
         renderVisitor(profile);
+
+        // Only the real owner account can update the separate public owner profile.
+        // Other Discord accounts remain visible only in the account menu.
         if (String(profile.id) === String(config.ownerDiscordId)) {
-          renderOwner({
-            displayName: profile.global_name || config.owner.displayName,
-            username: profile.username || config.owner.username,
-            avatarUrl: profile.avatarUrl || config.owner.avatarUrl,
-            decorationUrl: profile.decorationUrl || config.owner.decorationUrl
-          });
+          if (session.provider_token) {
+            if (!profile.decorationUrl) profile.decorationUrl = config.owner.decorationUrl || null;
+            renderOwner({
+              displayName: profile.global_name || config.owner.displayName,
+              username: profile.username || config.owner.username,
+              avatarUrl: profile.avatarUrl || config.owner.avatarUrl,
+              decorationUrl: profile.decorationUrl || config.owner.decorationUrl
+            });
+            await savePublicOwnerProfile(user, profile, { discordAssets: true });
+          } else if (customAvatarUrl || customDisplayName) {
+            // Profile edits saved from Account Settings can sync without reusing stale Discord assets.
+            await savePublicOwnerProfile(user, profile, { customAvatar: Boolean(customAvatarUrl) });
+          }
         }
       }
 
@@ -449,10 +566,10 @@
 
       languageSelect.addEventListener("change", function () { applyLanguage(languageSelect.value); });
       document.getElementById("discordInvite").href = config.links.discord;
-      document.getElementById("discordInviteSecondary").href = config.links.discord;
       document.getElementById("year").textContent = String(new Date().getFullYear());
       applyLanguage(localStorage.getItem("shiroows_language") || activeLanguage);
       renderOwner(config.owner);
+      void loadPublicOwnerProfile();
 
       accountTrigger.addEventListener("click", function () {
         accountMenu.hidden = !accountMenu.hidden;
