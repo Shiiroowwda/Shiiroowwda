@@ -243,6 +243,12 @@
         return;
       }
 
+      const supabaseClient = window.supabase.createClient(
+        config.supabaseUrl,
+        config.supabasePublishableKey,
+        { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }
+      );
+
       const OWNER_CACHE_KEY = "shiroows_owner_profile_config";
       const VISITOR_CACHE_KEY = "shiroows_visitor_discord_profile";
       const loginButton = document.getElementById("discordLogin");
