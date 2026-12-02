@@ -782,7 +782,7 @@
         try {
           const result = await supabaseClient
             .from("team_profiles")
-            .select("member_key, discord_user_id, display_name, username, avatar_url, decoration_url")
+            .select("member_key, display_name, username, avatar_url, decoration_url")
             .eq("member_key", "zaderoith")
             .maybeSingle();
           if (result.error) throw result.error;
@@ -807,7 +807,7 @@
             .from("team_profiles")
             .update(payload)
             .eq("member_key", "zaderoith")
-            .select("member_key, discord_user_id, display_name, username, avatar_url, decoration_url")
+            .select("member_key, display_name, username, avatar_url, decoration_url")
             .maybeSingle();
           if (result.error) throw result.error;
           if (result.data) renderZaderoithProfile(result.data);
