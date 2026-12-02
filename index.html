@@ -383,6 +383,107 @@
       .profile-slide { animation:none; }
     }
 
+
+    /* Services: soft, padded chips instead of sharp little tags. */
+    #services .service-tags { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:17px; }
+    #services .service-tags .tag {
+      display:inline-flex; align-items:center; min-height:31px; padding:6px 12px;
+      color:#c0c3b6; background:rgba(184,188,174,.075);
+      border:1px solid rgba(184,188,174,.10); border-radius:999px;
+      font-size:.72rem; font-weight:500; letter-spacing:.01em;
+    }
+    #services .service-tags .tag:hover { background:rgba(184,188,174,.12); }
+    #services .card { padding-top:28px; padding-bottom:29px; }
+    #services .card h3 { margin-top:18px; }
+
+    /* People card: one complete surface, more breathing room, no awkward left rail. */
+    .hero { grid-template-columns:minmax(0,1.5fr) minmax(320px,.82fr); gap:6vw; align-items:center; }
+    .profile {
+      width:100%; max-width:390px; margin:0 0 0 auto; padding:25px 26px 21px;
+      background:#181a16; border:1px solid #383c32; border-radius:11px;
+      box-shadow:0 14px 40px rgba(0,0,0,.17);
+    }
+    .profile-topline {
+      justify-content:flex-start; margin-bottom:20px; color:#929688;
+      font-size:.61rem; letter-spacing:.14em;
+    }
+    .profile-slide-hint { display:none; }
+    .profile-slides { position:relative; min-height:286px; }
+    .profile-slide {
+      position:absolute; inset:0; opacity:0; visibility:hidden;
+      transform:translateX(16px); filter:blur(1px);
+      transition:opacity .36s ease, transform .42s cubic-bezier(.22,.61,.36,1), filter .42s ease, visibility .42s ease;
+      will-change:opacity,transform;
+    }
+    .profile-slide.is-active {
+      position:relative; opacity:1; visibility:visible; transform:translateX(0);
+      filter:blur(0);
+    }
+    .profile-slide[data-direction="previous"] { transform:translateX(-16px); }
+    .profile-slide[data-direction="previous"].is-active { transform:translateX(0); }
+    .profile-slide[data-direction="next"] { transform:translateX(16px); }
+    .profile-slide[data-direction="next"].is-active { transform:translateX(0); }
+    .profile-identity { gap:17px; min-height:84px; }
+    .avatar-wrap { width:84px; height:84px; flex-basis:84px; }
+    .owner-avatar,.owner-avatar-fallback { width:72px; height:72px; border-radius:19px; }
+    .owner-decoration { width:84px; height:84px; }
+    .profile h2 { font-size:1.04rem; }
+    .profile p { font-size:.8rem; }
+    .profile-role { margin-top:22px; font-size:.82rem; color:#d0d1c7; }
+    .profile-note { margin-top:19px; padding-top:14px; border-color:#383c32; }
+    .profile-note p { max-width:280px; font-size:.78rem; }
+    .profile-discord-link { margin-top:15px; font-size:.73rem; }
+    .profile-controls { margin-top:17px; padding-top:13px; border-color:#34382f; }
+    .profile-arrow {
+      width:39px; height:36px; color:#c7cabc; background:#20231d;
+      border:1px solid #484d40; border-radius:8px;
+      transition:background .18s ease,border-color .18s ease,transform .18s ease;
+    }
+    .profile-arrow:hover:not(:disabled) { background:#2a2e25; border-color:#69715e; transform:translateY(-1px); }
+    .profile-arrow:disabled { opacity:.35; }
+    .profile-dot { background:#62685a; transition:width .25s ease,background .25s ease; }
+    .profile-dot.is-active { background:#b8bea9; }
+
+    /* Discord sign-in and account menu: quiet, familiar dark controls. */
+    #discordLogin {
+      min-height:39px; padding:8px 14px; color:#d7d9ce; background:#20231d;
+      border:1px solid #4a4f41; border-radius:8px; font-size:.83rem; font-weight:600;
+      box-shadow:0 3px 10px rgba(0,0,0,.12);
+    }
+    #discordLogin:hover { color:#e4e5dc; background:#282c23; border-color:#707765; }
+    .account-trigger { padding:4px 10px 4px 5px; border-radius:8px; background:#191b17; border-color:#42463c; }
+    .account-menu {
+      width:252px; padding:15px; background:rgba(24,26,22,.98);
+      border:1px solid #3a3e34; border-radius:10px;
+      box-shadow:0 16px 42px rgba(0,0,0,.34); backdrop-filter:blur(14px);
+    }
+    .account-menu-name { color:#e0e1d8; font-size:.88rem; font-weight:650; }
+    .account-menu-handle { margin-top:3px; color:#999e91; font-size:.75rem; }
+    .account-menu .btn {
+      min-height:37px; justify-content:flex-start; width:100%; margin-top:9px;
+      padding:8px 11px; color:#c9ccbf; background:#20231d;
+      border:1px solid #3d4237; border-radius:7px; font-size:.8rem;
+    }
+    .account-menu .btn:hover { color:#e1e2d8; background:#292d24; border-color:#626a55; }
+    .account-menu #discordLogout { color:#c2b2a9; }
+    #ownerProfileOutput { color:#d5d7cd!important; background:#141611!important; border-color:#41463a!important; }
+
+    @media(max-width:850px) {
+      .hero { grid-template-columns:minmax(0,1fr) minmax(300px,.78fr); gap:34px; }
+      .profile { max-width:100%; }
+    }
+    @media(max-width:650px) {
+      .hero { grid-template-columns:1fr; gap:36px; }
+      .profile { max-width:100%; margin:0; padding:22px 20px 18px; }
+      .profile-slides { min-height:270px; }
+      .profile-identity { gap:14px; }
+      #services .card { padding:22px 0; }
+      #services .service-tags { gap:7px; }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      .profile-slide,.profile-arrow,.profile-dot { transition:none!important; filter:none!important; }
+    }
+
   </style>
 </head>
 <body>
@@ -428,10 +529,7 @@
         </div>
       </div>
       <aside class="profile" aria-label="People behind Shiroows">
-        <div class="profile-topline">
-          <span>PEOPLE BEHIND SHIROOWS</span>
-          <span class="profile-slide-hint">MEET THE TEAM</span>
-        </div>
+        <div class="profile-topline"><span>PEOPLE BEHIND SHIROOWS</span></div>
 
         <div class="profile-slides" id="profileSlides" aria-live="polite">
           <article class="profile-slide is-active" data-profile-slide="0">
@@ -455,7 +553,7 @@
             <a class="profile-discord-link" id="ownerDiscordLink" href="https://discord.com/users/1347469355062919278" target="_blank" rel="noopener noreferrer">View Discord profile ↗</a>
           </article>
 
-          <article class="profile-slide" data-profile-slide="1" hidden>
+          <article class="profile-slide" data-profile-slide="1" aria-hidden="true" inert>
             <div class="profile-identity">
               <div class="avatar-wrap">
                 <img class="owner-avatar" id="zaderoithAvatar" alt="Zaderoith's Discord avatar" decoding="async" hidden>
@@ -465,7 +563,7 @@
               <div class="profile-person-copy">
                 <h2 id="zaderoithName">Zaderoith</h2>
                 <p id="zaderoithHandle">@zaderoith</p>
-                <span class="profile-source pending" id="zaderoithProfileSource">Discord profile not linked yet</span>
+                <span class="profile-source" id="zaderoithProfileSource">Discord profile</span>
               </div>
             </div>
             <p class="profile-role">Developer · Coding and English</p>
@@ -473,7 +571,7 @@
               <span class="note-label">WHAT HE DOES</span>
               <p>Helps with coding, technical ideas and English writing.</p>
             </div>
-            <a class="profile-discord-link" id="zaderoithDiscordLink" href="#" target="_blank" rel="noopener noreferrer" hidden>View Discord profile ↗</a>
+            <a class="profile-discord-link" id="zaderoithDiscordLink" href="https://discord.com/users/1287292316410712109" target="_blank" rel="noopener noreferrer">View Discord profile ↗</a>
           </article>
         </div>
 
@@ -533,7 +631,7 @@
         <article class="card">
           <span class="card-mark">✦</span><h3>Server tools</h3>
           <p>Tools to help keep a Discord server safe, clear and easy to manage.</p>
-          <div class="tags"><span class="tag">Moderation</span><span class="tag">Welcome</span><span class="tag">AutoMod</span></div>
+          <div class="tags service-tags"><span class="tag">Moderation</span><span class="tag">Welcome</span><span class="tag">AutoMod</span></div>
         </article>
         <article class="card">
           <span class="card-mark">↗</span><h3 data-text="discordTitle">Discord community</h3>
@@ -628,6 +726,96 @@
         }
       }
 
+      function renderZaderoithProfile(profile) {
+        if (!profile) return;
+        const displayName = profile.display_name || "Zaderoith";
+        const username = profile.username || "zaderoith";
+        const avatar = document.getElementById("zaderoithAvatar");
+        const fallback = document.getElementById("zaderoithAvatarFallback");
+        const decoration = document.getElementById("zaderoithDecoration");
+        const source = document.getElementById("zaderoithProfileSource");
+        const link = document.getElementById("zaderoithDiscordLink");
+
+        document.getElementById("zaderoithName").textContent = displayName;
+        document.getElementById("zaderoithHandle").textContent = "@" + username.replace(/^@/, "");
+        source.textContent = "Discord profile";
+        source.classList.remove("pending");
+
+        fallback.textContent = Array.from(displayName.trim()).slice(0, 1).join("").toUpperCase() || "Z";
+        avatar.onerror = function() {
+          avatar.hidden = true;
+          fallback.hidden = false;
+        };
+        avatar.onload = function() {
+          avatar.hidden = false;
+          fallback.hidden = true;
+        };
+
+        const avatarUrl = safeImageUrl(profile.avatar_url);
+        if (avatarUrl) {
+          avatar.src = avatarUrl;
+          avatar.hidden = false;
+        } else {
+          avatar.removeAttribute("src");
+          avatar.hidden = true;
+          fallback.hidden = false;
+        }
+
+        decoration.onerror = function() { decoration.hidden = true; };
+        const decorationUrl = safeImageUrl(profile.decoration_url);
+        if (decorationUrl) {
+          decoration.src = decorationUrl;
+          decoration.hidden = false;
+        } else {
+          decoration.removeAttribute("src");
+          decoration.hidden = true;
+        }
+
+        const discordId = String(profile.discord_user_id || config.team.zaderoithDiscordId);
+        if (/^\d{17,20}$/.test(discordId)) {
+          link.href = "https://discord.com/users/" + discordId;
+          link.hidden = false;
+        }
+      }
+
+      async function loadPublicTeamProfile() {
+        try {
+          const result = await supabaseClient
+            .from("team_profiles")
+            .select("member_key, discord_user_id, display_name, username, avatar_url, decoration_url")
+            .eq("member_key", "zaderoith")
+            .maybeSingle();
+          if (result.error) throw result.error;
+          if (result.data) renderZaderoithProfile(result.data);
+        } catch (error) {
+          console.warn("Could not load Zaderoith's public Discord profile:", error);
+          document.getElementById("zaderoithProfileSource").textContent = "Discord profile unavailable";
+        }
+      }
+
+      async function saveZaderoithProfile(user, profile) {
+        if (!user || !profile || String(profile.id) !== String(config.team.zaderoithDiscordId)) return;
+        const payload = {
+          display_name: profile.discordGlobalName || profile.username || "Zaderoith",
+          username: profile.username || "zaderoith",
+          avatar_url: safeImageUrl(profile.discordAvatarUrl || profile.avatarUrl) || null,
+          decoration_url: safeImageUrl(profile.discordDecorationUrl || profile.decorationUrl) || null,
+          updated_at: new Date().toISOString()
+        };
+        try {
+          const result = await supabaseClient
+            .from("team_profiles")
+            .update(payload)
+            .eq("member_key", "zaderoith")
+            .select("member_key, discord_user_id, display_name, username, avatar_url, decoration_url")
+            .maybeSingle();
+          if (result.error) throw result.error;
+          if (result.data) renderZaderoithProfile(result.data);
+        } catch (error) {
+          console.warn("Could not sync Zaderoith's Discord profile:", error);
+        }
+      }
+
       const profileSlides = Array.from(document.querySelectorAll("[data-profile-slide]"));
       const profileDots = Array.from(document.querySelectorAll("[data-profile-index]"));
       const profilePrevious = document.getElementById("profilePrevious");
@@ -636,12 +824,14 @@
 
       function showTeamProfile(nextIndex) {
         if (!profileSlides.length) return;
-        activeProfileIndex = (nextIndex + profileSlides.length) % profileSlides.length;
+        const previousIndex = activeProfileIndex;
+        activeProfileIndex = Math.max(0, Math.min(profileSlides.length - 1, nextIndex));
         profileSlides.forEach(function(slide, index) {
           const active = index === activeProfileIndex;
-          slide.hidden = !active;
           slide.classList.toggle("is-active", active);
           slide.setAttribute("aria-hidden", String(!active));
+          slide.inert = !active;
+          slide.dataset.direction = activeProfileIndex >= previousIndex ? "next" : "previous";
         });
         profileDots.forEach(function(dot, index) {
           const active = index === activeProfileIndex;
@@ -834,8 +1024,11 @@
           discordGlobalName: data.global_name || metadata.global_name || metadata.name || metadata.preferred_username || null,
           global_name: customDisplayName || metadata.global_name || (metadata.custom_claims && metadata.custom_claims.global_name) || data.global_name || metadata.full_name || metadata.name || "Discord user",
           avatarUrl: customAvatarUrl || metadata.avatar_url || metadata.picture || data.avatar_url || null,
-          decorationUrl: null
+          discordAvatarUrl: data.avatar_url || data.picture || null,
+          decorationUrl: null,
+          discordDecorationUrl: null
         };
+        let discordIdentityVerified = false;
 
         if (session.provider_token) {
           try {
@@ -845,6 +1038,7 @@
             });
             if (!response.ok) throw new Error("Discord API HTTP " + response.status);
             const discordUser = await response.json();
+            discordIdentityVerified = true;
             profile.id = String(discordUser.id || profile.id);
             profile.username = discordUser.username || profile.username;
             profile.discordGlobalName = discordUser.global_name || discordUser.username || profile.discordGlobalName;
@@ -852,10 +1046,12 @@
             if (discordUser.avatar) {
               const extension = discordUser.avatar.indexOf("a_") === 0 ? "gif" : "png";
               const discordAvatarUrl = "https://cdn.discordapp.com/avatars/" + discordUser.id + "/" + discordUser.avatar + "." + extension + "?size=128";
+              profile.discordAvatarUrl = discordAvatarUrl;
               profile.avatarUrl = customAvatarUrl || discordAvatarUrl;
             }
             if (discordUser.avatar_decoration_data && discordUser.avatar_decoration_data.asset) {
-              profile.decorationUrl = "https://cdn.discordapp.com/avatar-decoration-presets/" + encodeURIComponent(discordUser.avatar_decoration_data.asset) + ".png?size=256";
+              profile.discordDecorationUrl = "https://cdn.discordapp.com/avatar-decoration-presets/" + encodeURIComponent(discordUser.avatar_decoration_data.asset) + ".png?size=256";
+              profile.decorationUrl = profile.discordDecorationUrl;
             }
           } catch (error) {
             console.warn("Could not fetch the Discord profile:", error);
@@ -867,6 +1063,11 @@
         profile.decorationUrl = safeImageUrl(profile.decorationUrl) || null;
         localStorage.setItem(VISITOR_CACHE_KEY, JSON.stringify(profile));
         renderVisitor(profile);
+
+        // Only the account whose Discord ID is pinned in config/RLS can refresh Zaderoith's public profile.
+        if (discordIdentityVerified && String(profile.id) === String(config.team.zaderoithDiscordId)) {
+          await saveZaderoithProfile(user, profile);
+        }
 
         // Only the real owner account can update the separate public owner profile.
         // Other Discord accounts remain visible only in the account menu.
@@ -950,6 +1151,7 @@
       applyLanguage("en");
       renderOwner(config.owner);
       void loadPublicOwnerProfile();
+      void loadPublicTeamProfile();
 
       accountTrigger.addEventListener("click", function () {
         accountMenu.hidden = !accountMenu.hidden;
