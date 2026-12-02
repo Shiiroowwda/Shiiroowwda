@@ -748,7 +748,7 @@
       async function savePublicOwnerProfile(user, profile, options) {
         const payload = {
           owner_user_id: user.id,
-          display_name: profile.global_name || config.owner.displayName || "Locally",
+          display_name: profile.discordGlobalName || profile.global_name || profile.username || config.owner.displayName || "Locally",
           username: profile.username || config.owner.username || "",
           updated_at: new Date().toISOString()
         };
@@ -831,6 +831,7 @@
         const profile = {
           id: getDiscordId(user),
           username: metadata.user_name || metadata.preferred_username || data.username || metadata.name || "Discord user",
+          discordGlobalName: data.global_name || metadata.global_name || metadata.name || metadata.preferred_username || null,
           global_name: customDisplayName || metadata.global_name || (metadata.custom_claims && metadata.custom_claims.global_name) || data.global_name || metadata.full_name || metadata.name || "Discord user",
           avatarUrl: customAvatarUrl || metadata.avatar_url || metadata.picture || data.avatar_url || null,
           decorationUrl: null
@@ -846,7 +847,8 @@
             const discordUser = await response.json();
             profile.id = String(discordUser.id || profile.id);
             profile.username = discordUser.username || profile.username;
-            profile.global_name = customDisplayName || discordUser.global_name || profile.global_name;
+            profile.discordGlobalName = discordUser.global_name || discordUser.username || profile.discordGlobalName;
+            profile.global_name = profile.discordGlobalName || profile.global_name;
             if (discordUser.avatar) {
               const extension = discordUser.avatar.indexOf("a_") === 0 ? "gif" : "png";
               const discordAvatarUrl = "https://cdn.discordapp.com/avatars/" + discordUser.id + "/" + discordUser.avatar + "." + extension + "?size=128";
@@ -872,7 +874,7 @@
           if (session.provider_token) {
             if (!profile.decorationUrl) profile.decorationUrl = config.owner.decorationUrl || null;
             renderOwner({
-              displayName: profile.global_name || config.owner.displayName,
+              displayName: profile.discordGlobalName || profile.global_name || profile.username || config.owner.displayName,
               username: profile.username || config.owner.username,
               avatarUrl: profile.avatarUrl || config.owner.avatarUrl,
               decorationUrl: profile.decorationUrl || config.owner.decorationUrl
