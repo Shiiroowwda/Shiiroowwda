@@ -211,7 +211,6 @@
     #services .card:last-child { border-right:0; }
     #services .card h3 { margin:20px 0 8px; font-family:Arial,Helvetica,sans-serif; font-size:1rem; font-weight:600; }
     .status-pill { border-radius:2px; }
-    .plans-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:0; border-top:1px solid #666; }
     .plan-card { min-height:100%; padding:22px 25px 24px 0; background:transparent; border:0; border-right:1px solid #343434; border-radius:0; }
     .plan-card+.plan-card { padding-left:25px; }
     .plan-card:last-child { border-right:0; }
@@ -269,8 +268,7 @@
 
     /* People section */
     #team .team-list { border-top:1px solid #464646; }
-    #team .team-member { display:grid; grid-template-columns:42px minmax(190px,1fr) minmax(190px,.8fr) minmax(220px,1.2fr); align-items:center; gap:20px; padding:19px 0; border-bottom:1px solid #343434; }
-    .team-index { color:#77746d; font-family:Georgia,"Times New Roman",serif; font-size:1.05rem; }
+    #team .team-member { display:grid; grid-template-columns:minmax(190px,1fr) minmax(190px,.8fr) minmax(220px,1.2fr); align-items:center; gap:20px; padding:19px 0; border-bottom:1px solid #343434; }
     .team-person { display:flex; align-items:center; gap:12px; }
     .team-avatar { display:grid; place-items:center; flex:0 0 42px; width:42px; height:42px; border:1px solid #5a5750; border-radius:50%; color:#eeeae1; font-size:.9rem; }
     .team-avatar.owner { background:#191919; }
@@ -280,7 +278,6 @@
     .team-bio { margin:0; color:#99958d; font-size:.76rem; line-height:1.65; }
     @media(max-width:760px) {
       #team .team-member { grid-template-columns:28px minmax(0,1fr); gap:10px 13px; }
-      .team-index { grid-row:span 3; }
       .team-role,.team-bio { grid-column:2; }
     }
 
@@ -418,7 +415,6 @@
       </div>
       <div class="team-list">
         <article class="team-member">
-          <div class="team-index">01</div>
           <div class="team-person">
             <div class="team-avatar owner">L</div>
             <div><h3>Locally</h3><p class="team-handle">@.locally.</p></div>
@@ -427,7 +423,6 @@
           <p class="team-bio">Works on the ideas, design, website and the main direction of Shiroows.</p>
         </article>
         <article class="team-member">
-          <div class="team-index">02</div>
           <div class="team-person">
             <div class="team-avatar">Z</div>
             <div><h3>Zaderoith</h3><p class="team-handle">@zaderoith</p></div>
