@@ -25,6 +25,7 @@ The dashboard deliberately labels itself as a preview. Numbers and events are sa
 - [Product and plans](docs/PRODUCT_AND_PLAN_SPEC.md)
 - [Bot and backend architecture](docs/BOT_BACKEND_ARCHITECTURE.md)
 - [Hosting research](docs/HOSTING_RESEARCH.md)
+- [Supabase security review](docs/SUPABASE_SECURITY_REVIEW.md)
 
 ## Local preview
 
