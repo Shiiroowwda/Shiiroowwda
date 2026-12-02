@@ -29,7 +29,7 @@ window.SHIROOWS_CONFIG = {
       projectsEyebrow: "What I'm working on", projectsTitle: "Projects",
       projectsDescription: "A few things I'm building, learning, or still working on.",
       botProjectTitle: "Discord bot dashboard", botProjectDescription: "A dashboard for bot configuration and server features. Still working to make it happen.",
-      botProjectState: "Still working on it :D", plannedState: "Still planned",
+      botProjectState: "Still working on it :D", dashboardPreview: "View dashboard preview", plannedState: "Still planned",
       robloxProjectTitle: "Roblox games", robloxProjectDescription: "Ideas for Roblox games I may develop in the future.",
       webProjectTitle: "Websites and tools", webProjectDescription: "Websites and tools I may build once the ideas and timing are right.",
       dashboardEyebrow: "Status and services", dashboardTitle: "Services",
