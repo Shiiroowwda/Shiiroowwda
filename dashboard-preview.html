@@ -367,7 +367,7 @@
     .plan-card:last-child { border-right:0!important; }
     .plan-card.featured { background:transparent!important; }
     .plan-label { display:inline-block; margin-bottom:7px; color:#929087!important; border:0!important; background:transparent!important; padding:0!important; font-size:.58rem; letter-spacing:.15em; }
-    .plan-card h3 { margin:10px 0 0; font-family:Georgia,"Times New Roman",serif; font-size:1.75rem; font-weight:400; }
+    .plan-card h3 { margin:10px 0 0; font-family:Georgia,"Times New Roman",serif; font-size:1.55rem; font-weight:400; }
     .plan-limit { display:flex; align-items:baseline; gap:8px; margin:6px 0 12px; }
     .plan-limit strong { font-family:Georgia,"Times New Roman",serif; font-size:3.4rem; font-weight:400; line-height:1; }
     .plan-limit span { color:#98948b; font-size:.72rem; }
@@ -774,7 +774,7 @@
       </section>
 
             <section class="view" id="view-verification" data-title="Verification">
-        <div class="page-head"><div><div class="eyebrow">New member safety</div><h1>Verification</h1><p class="page-description">Give new members a clear first step and keep obvious raid traffic out.</p></div><span class="date-chip">Preview configuration</span></div>
+        <div class="page-head"><div><div class="eyebrow">New member safety</div><h1>Verification</h1><p class="page-description">Give new members a simple way to join and help stop raid accounts.</p></div><span class="date-chip">Preview configuration</span></div>
         <div class="simple-grid">
           <section class="panel"><h2>Entry checks</h2>
             <div class="toggle-row"><div class="toggle-copy"><strong>Require button verification</strong><small>Members receive their roles after pressing the verification button.</small></div><label class="switch"><input type="checkbox" checked><span class="switch-track"></span></label></div>
@@ -792,7 +792,7 @@
       </section>
 
       <section class="view" id="view-automation" data-title="Automations">
-        <div class="page-head"><div><div class="eyebrow">Less repetitive work</div><h1>Automations</h1><p class="page-description">Start with a recipe, then adjust the trigger and actions to suit your server.</p></div><button class="small-button" type="button" data-demo-action>Create workflow</button></div>
+        <div class="page-head"><div><div class="eyebrow">Less repetitive work</div><h1>Automations</h1><p class="page-description">Start with an example, then change it to fit your server.</p></div><button class="small-button" type="button" data-demo-action>Create workflow</button></div>
         <div class="recipe-grid">
           <article class="recipe"><span class="recipe-index">01 / PROTECTION</span><h2>Quiet down a spam wave</h2><p>When repeated messages or mentions are detected, slow the member down and send a staff alert.</p><div class="recipe-flow"><span>Spam detected</span><i>→</i><span>Apply timeout</span><i>→</i><span>Log event</span></div><button type="button" data-demo-action>Use this recipe</button></article>
           <article class="recipe"><span class="recipe-index">02 / ONBOARDING</span><h2>Give new members a proper welcome</h2><p>Send a welcome note, point people to the rules and add the starter role after verification.</p><div class="recipe-flow"><span>Member joins</span><i>→</i><span>Welcome message</span><i>→</i><span>Assign role</span></div><button type="button" data-demo-action>Use this recipe</button></article>
@@ -802,7 +802,7 @@
       </section>
 
       <section class="view" id="view-scheduled" data-title="Scheduled posts">
-        <div class="page-head"><div><div class="eyebrow">Keep the server in the loop</div><h1>Scheduled posts</h1><p class="page-description">Prepare announcements, polls and event reminders ahead of time.</p></div><button class="small-button" type="button" data-demo-action>New scheduled post</button></div>
+        <div class="page-head"><div><div class="eyebrow">Keep the server in the loop</div><h1>Scheduled posts</h1><p class="page-description">Write announcements and reminders before they need to go out.</p></div><button class="small-button" type="button" data-demo-action>New scheduled post</button></div>
         <div class="simple-grid">
           <section class="panel"><h2>Draft a post</h2>
             <div class="form-field"><label for="scheduledTitle">Post title</label><input id="scheduledTitle" value="Weekend community event"></div>
@@ -821,7 +821,7 @@
       </section>
 
       <section class="view" id="view-backups" data-title="Backups">
-        <div class="page-head"><div><div class="eyebrow">A way back, just in case</div><h1>Configuration backups</h1><p class="page-description">Keep a copy of your bot settings before making a large change.</p></div><span class="date-chip">Advanced / Premium+</span></div>
+        <div class="page-head"><div><div class="eyebrow">A way back, just in case</div><h1>Configuration backups</h1><p class="page-description">Save a copy of your bot settings so you can restore them later.</p></div><span class="date-chip">Advanced / Premium+</span></div>
         <div class="simple-grid">
           <section class="panel"><h2>Backup schedule</h2>
             <div class="toggle-row"><div class="toggle-copy"><strong>Automatic weekly backup</strong><small>Save a settings snapshot once a week.</small></div><label class="switch"><input type="checkbox" checked><span class="switch-track"></span></label></div>
@@ -838,25 +838,51 @@
       </section>
 
 <section class="view" id="view-premium" data-title="Plans">
-        <div class="page-head"><div><div class="eyebrow">Plans / limits</div><h1>Choose what fits.</h1><p class="page-description">Compare the planned limits and tools. Billing is not active.</p></div><span class="date-chip">Product preview</span></div>
+        <div class="page-head">
+          <div><div class="eyebrow">Plans</div><h1>Plans for your servers.</h1><p class="page-description">These are the planned features. Payments are not open yet.</p></div>
+          <span class="date-chip">Plan preview</span>
+        </div>
         <div class="plan-grid">
           <article class="plan-card">
-            <span class="plan-label">01 — THE BASICS</span><h3>Free</h3><div class="plan-limit"><strong>2</strong><span>servers</span></div><p>Everyday moderation and onboarding tools. No approval step.</p>
-            <ul><li>Warn, timeout, kick, ban and unban</li><li>Basic moderation and member logs</li><li>Spam and invite filters</li><li>Welcome, rules and verification</li><li>Autoroles and simple role menus</li></ul>
+            <span class="plan-label">FREE</span><h3>Free</h3><div class="plan-limit"><strong>2</strong><span>servers</span></div>
+            <p>Everyday tools for up to two servers. No approval needed.</p>
+            <ul>
+              <li>Warn, timeout, kick, ban and unban</li>
+              <li>Basic moderation and member logs</li>
+              <li>Spam and invite filters</li>
+              <li>Welcome, rules and button verification</li>
+              <li>Autoroles and role menus</li>
+            </ul>
             <button class="small-button" type="button" data-demo-action>Included</button>
           </article>
           <article class="plan-card">
-            <span class="plan-label">02 — MORE CONTROL</span><h3>Advanced</h3><div class="plan-limit"><strong>6</strong><span>servers</span></div><p>More detailed controls for active communities.</p>
-            <ul><li>Everything in Free</li><li>Advanced AutoMod and anti-raid rules</li><li>Searchable logs and export</li><li>Custom commands and embed builder</li><li>Tickets, polls, suggestions and starboard</li><li>Reusable cross-server settings</li></ul>
+            <span class="plan-label">ADVANCED</span><h3>Advanced</h3><div class="plan-limit"><strong>6</strong><span>servers</span></div>
+            <p>More tools for servers that need extra controls.</p>
+            <ul>
+              <li>Everything in Free</li>
+              <li>More spam and raid filters</li>
+              <li>Search and download logs</li>
+              <li>Custom slash commands and embeds</li>
+              <li>Tickets, polls, suggestions and starboard</li>
+              <li>Copy settings between servers</li>
+            </ul>
             <button class="primary-button" type="button" data-demo-action>Planned</button>
           </article>
           <article class="plan-card featured">
-            <span class="plan-label">03 — FULL WORKSPACE</span><h3>Premium+</h3><div class="plan-limit"><strong>∞</strong><span>servers*</span></div><p>One place to manage many communities.</p>
-            <ul><li>Everything in Advanced</li><li>Unlimited servers, subject to fair use</li><li>Multi-server templates and bulk setup</li><li>Automation workflows and scheduled posts</li><li>Configuration backup and restore</li><li>Extended event history and insights</li></ul>
+            <span class="plan-label">PREMIUM+</span><h3>Premium+</h3><div class="plan-limit"><strong>∞</strong><span>servers</span></div>
+            <p>All tools for as many servers as you need.</p>
+            <ul>
+              <li>Everything in Advanced</li>
+              <li>Unlimited servers*</li>
+              <li>Shared templates and group setup</li>
+              <li>Automation and scheduled messages</li>
+              <li>Settings backup and restore</li>
+              <li>Longer logs and more reports</li>
+            </ul>
             <button class="primary-button" type="button" data-demo-action>Planned</button>
           </article>
         </div>
-        <p class="page-description" style="margin-top:16px">*Unlimited access will still be subject to fair-use and service-protection limits. No plans or payments are active yet.</p>
+        <p class="page-description" style="margin-top:16px">*Fair-use limits may apply to protect the service. No plans or payments are active yet.</p>
       </section>
     </div>
   </main>
