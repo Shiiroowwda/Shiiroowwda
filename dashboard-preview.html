@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b1020">
-  <meta name="description" content="Preview konsep dashboard bot Discord Shiroows.">
+  <meta name="theme-color" content="#080808">
+  <meta name="description" content="Shiroows Discord bot dashboard preview.">
   <meta name="robots" content="noindex, nofollow">
-  <title>Bot Dashboard Preview — Shiroows</title>
+  <title>Bot Dashboard — Shiroows</title>
   <style>
     :root {
       color-scheme: dark;
@@ -201,11 +201,67 @@
       .date-chip{font-size:.66rem}
     }
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
-  </style>
+  
+    :root {
+      color-scheme: dark;
+      --bg:#080808; --sidebar:#0c0c0c; --panel:#111111; --panel-2:#191919;
+      --line:#383838; --text:#ffffff; --muted:#a0a0a0; --blue:#ffffff;
+      --blue-bg:#1a1a1a; --green:#e5e5e5; --amber:#c6c6c6; --red:#bcbcbc;
+      --radius:12px; --sidebar-width:252px;
+    }
+    .sidebar,.topbar,.main,.content { background-color:var(--bg); }
+    .sidebar { background:#0c0c0c; overflow-y:auto; }
+    .brand-mark,.server-icon,.stat-symbol,.mini-avatar,.user-avatar,.premium-gem,.preview-mark { background:#202020!important; color:#ffffff!important; }
+    .preview-pill,.nav-tag { color:#ffffff!important; border-color:#777777!important; background:#1a1a1a!important; }
+    .server-switch,.sidebar-note,.stat-card,.panel,.plan-card { background:#111111!important; border-color:#383838!important; }
+    .nav-label,.nav-icon,.crumbs,.panel-sub,.page-description,.stat-top,.stat-change,.module-desc,.date-chip,.legend,th,.muted { color:#a0a0a0!important; }
+    .nav-item { color:#bdbdbd!important; border-color:transparent!important; }
+    .nav-item:hover,.nav-item.active { background:#1b1b1b!important; border-color:#ffffff!important; color:#ffffff!important; }
+    .nav-icon,.nav-item.active .nav-icon { color:#ffffff!important; }
+    .topbar { background:rgba(8,8,8,.96)!important; border-color:#383838!important; }
+    .top-link,.icon-button,.small-button,.server-switch,.form-field input,.form-field select,.search-box {
+      color:#ffffff!important; background:#0b0b0b!important; border:1px solid #ffffff!important;
+    }
+    .top-link:hover,.icon-button:hover,.small-button:hover,.server-switch:hover { background:#1b1b1b!important; border-color:#ffffff!important; }
+    .preview-banner { color:#dddddd!important; background:#121212!important; border:1px solid #555555!important; }
+    .preview-banner strong { color:#ffffff!important; }
+    .preview-banner p { color:#b0b0b0!important; }
+    .eyebrow,.text-link { color:#dddddd!important; }
+    .chart { background:repeating-linear-gradient(to bottom,transparent 0,transparent 45px,rgba(255,255,255,.08) 46px); }
+    .bar,.legend i { background:#eeeeee!important; }
+    .bar.alt,.legend i.alt { background:#777777!important; }
+    .status,.status.green,.status.amber,.status.blue { color:#eeeeee!important; background:#202020!important; border:1px solid #555555!important; }
+    .bot-state { background:#151515!important; border:1px solid #777777!important; }
+    .bot-dot { background:#ffffff!important; box-shadow:0 0 0 4px rgba(255,255,255,.08)!important; }
+    .bot-state small { color:#aaaaaa!important; }
+    .premium-card,.welcome-preview { background:#151515!important; border:1px solid #ffffff!important; }
+    .premium-card p,.premium-card ul,.welcome-preview p { color:#c4c4c4!important; }
+    .primary-button {
+      color:#080808!important; background:#ffffff!important; border:1px solid #ffffff!important;
+      border-radius:8px; font-weight:750;
+    }
+    .primary-button:hover { color:#080808!important; background:#dedede!important; border-color:#dedede!important; }
+    .form-field label,.toggle-copy small { color:#b0b0b0!important; }
+    .form-field input:focus,.form-field select:focus,.search-box:focus { border-color:#ffffff!important; outline:1px solid #ffffff!important; }
+    .switch-track,.switch input:checked+.switch-track { background:#555555!important; }
+    .switch-track:after { background:#ffffff!important; }
+    .plan-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .plan-card.featured { background:#181818!important; border-color:#ffffff!important; }
+    .plan-label { color:#ffffff!important; border-color:#777777!important; background:#191919!important; }
+    td { border-color:#333333!important; }
+    .toast { color:#ffffff!important; background:#171717!important; border:1px solid #ffffff!important; }
+    .nav-list { padding-bottom:15px; }
+    @media(max-width:650px) { .plan-grid { grid-template-columns:1fr; } }
+
+  
+    /* Keyboard focus: maintain a visible, high-contrast outline in the monochrome theme. */
+    :focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { border-radius: 4px; }
+</style>
 </head>
 <body>
   <div class="backdrop" id="backdrop"></div>
-  <aside class="sidebar" id="sidebar" aria-label="Navigasi dashboard">
+  <aside class="sidebar" id="sidebar" aria-label="Dashboard navigation">
     <a class="brand" href="./index.html">
       <span class="brand-mark">S</span>
       <span class="brand-name">shiroows<span class="brand-sub">bot dashboard</span></span>
@@ -214,23 +270,30 @@
 
     <button class="server-switch" type="button" data-demo-action>
       <span class="server-icon">S</span>
-      <span class="server-copy"><strong>Server contoh</strong><small>Demo workspace</small></span>
+      <span class="server-copy"><strong>Demo server</strong><small>Demo workspace</small></span>
       <span class="caret">⌄</span>
     </button>
 
     <div class="nav-label">Workspace</div>
     <nav class="nav-list">
-      <button class="nav-item active" type="button" data-view="overview"><span class="nav-icon">⌂</span>Ringkasan</button>
-      <button class="nav-item" type="button" data-view="moderation"><span class="nav-icon">◉</span>Moderasi</button>
-      <button class="nav-item" type="button" data-view="logs"><span class="nav-icon">≡</span>Log aktivitas</button>
+      <button class="nav-item active" type="button" data-view="overview"><span class="nav-icon">⌂</span>Overview</button>
+      <button class="nav-item" type="button" data-view="moderation"><span class="nav-icon">◉</span>Moderation</button>
+      <button class="nav-item" type="button" data-view="logs"><span class="nav-icon">≡</span>Activity logs</button>
       <button class="nav-item" type="button" data-view="automod"><span class="nav-icon">⌁</span>AutoMod</button>
       <button class="nav-item" type="button" data-view="welcome"><span class="nav-icon">✦</span>Welcome</button>
-      <button class="nav-item" type="button" data-view="settings"><span class="nav-icon">⚙</span>Pengaturan server</button>
+      <button class="nav-item" type="button" data-view="reaction-roles"><span class="nav-icon">☷</span>Reaction roles</button>
+      <button class="nav-item" type="button" data-view="autoroles"><span class="nav-icon">◈</span>Autoroles</button>
+      <button class="nav-item" type="button" data-view="commands"><span class="nav-icon">⌘</span>Custom commands</button>
+      <button class="nav-item" type="button" data-view="embeds"><span class="nav-icon">▤</span>Embed builder</button>
+      <button class="nav-item" type="button" data-view="tickets"><span class="nav-icon">▣</span>Tickets</button>
+      <button class="nav-item" type="button" data-view="starboard"><span class="nav-icon">☆</span>Starboard</button>
+      <button class="nav-item" type="button" data-view="suggestions"><span class="nav-icon">✎</span>Suggestions</button>
+      <button class="nav-item" type="button" data-view="settings"><span class="nav-icon">⚙</span>Server settings</button>
     </nav>
 
     <div class="nav-label">Account</div>
     <nav class="nav-list">
-      <button class="nav-item" type="button" data-view="premium"><span class="nav-icon">✧</span>Premium <span class="nav-tag">INFO</span></button>
+      <button class="nav-item" type="button" data-view="premium"><span class="nav-icon">✧</span>Plans <span class="nav-tag">INFO</span></button>
     </nav>
 
     <div class="sidebar-bottom">
@@ -249,38 +312,38 @@
   <main class="main">
     <header class="topbar">
       <div style="display:flex;align-items:center;gap:12px;min-width:0">
-        <button class="icon-button menu-button" id="menuButton" type="button" aria-label="Buka navigasi">☰</button>
-        <div class="crumbs"><span class="hide-mobile">Shiroows</span><span class="hide-mobile">/</span><strong id="currentTitle">Ringkasan</strong></div>
-        <span class="mobile-server">· Server contoh</span>
+        <button class="icon-button menu-button" id="menuButton" type="button" aria-label="Open navigation">☰</button>
+        <div class="crumbs"><span class="hide-mobile">Shiroows</span><span class="hide-mobile">/</span><strong id="currentTitle">Overview</strong></div>
+        <span class="mobile-server">· Demo server</span>
       </div>
       <div class="top-actions">
         <span class="status blue">● Preview mode</span>
-        <a class="top-link" href="./index.html">← <span>Kembali ke website</span></a>
+        <a class="top-link" href="./index.html">← <span>Back to website</span></a>
       </div>
     </header>
 
     <div class="content">
       <div class="preview-banner">
         <span class="preview-mark">i</span>
-        <div><strong>Ini baru preview UI</strong><p>Angka, anggota, dan aktivitas di halaman ini hanya data contoh. Dashboard belum terhubung ke bot, Discord, atau database.</p></div>
+        <div><strong>UI preview only</strong><p>Numbers, members, and activity on this page are sample data. The dashboard is not connected to the bot, Discord, or a database yet.</p></div>
       </div>
 
-      <section class="view active" id="view-overview" data-title="Ringkasan">
+      <section class="view active" id="view-overview" data-title="Overview">
         <div class="page-head">
-          <div><div class="eyebrow">Workspace overview</div><h1>Ringkasan server</h1><p class="page-description">Gambaran singkat aktivitas server kamu.</p></div>
-          <span class="date-chip">Contoh data · 7 hari terakhir</span>
+          <div><div class="eyebrow">Workspace overview</div><h1>Server overview</h1><p class="page-description">A quick overview of server activity.</p></div>
+          <span class="date-chip">Sample data · last 7 days</span>
         </div>
         <div class="stats">
-          <article class="stat-card"><div class="stat-top"><span>Total anggota</span><span class="stat-symbol">♙</span></div><div class="stat-value">1,284</div><div class="stat-change good">+8.4% <span>dibanding minggu lalu</span></div></article>
-          <article class="stat-card"><div class="stat-top"><span>Pesan hari ini</span><span class="stat-symbol">▤</span></div><div class="stat-value">3,892</div><div class="stat-change good">+12.1% <span>aktivitas chat</span></div></article>
-          <article class="stat-card"><div class="stat-top"><span>Aksi moderasi</span><span class="stat-symbol">◉</span></div><div class="stat-value">18</div><div class="stat-change">7 hari terakhir</div></article>
-          <article class="stat-card"><div class="stat-top"><span>Modul aktif</span><span class="stat-symbol">⌁</span></div><div class="stat-value">7/9</div><div class="stat-change">Contoh konfigurasi</div></article>
+          <article class="stat-card"><div class="stat-top"><span>Total members</span><span class="stat-symbol">♙</span></div><div class="stat-value">1,284</div><div class="stat-change good">+8.4% <span>compared with last week</span></div></article>
+          <article class="stat-card"><div class="stat-top"><span>Messages today</span><span class="stat-symbol">▤</span></div><div class="stat-value">3,892</div><div class="stat-change good">+12.1% <span>chat activity</span></div></article>
+          <article class="stat-card"><div class="stat-top"><span>Moderation actions</span><span class="stat-symbol">◉</span></div><div class="stat-value">18</div><div class="stat-change">last 7 days</div></article>
+          <article class="stat-card"><div class="stat-top"><span>Active modules</span><span class="stat-symbol">⌁</span></div><div class="stat-value">7/9</div><div class="stat-change">Sample configuration</div></article>
         </div>
         <div class="dashboard-grid">
           <div class="stack">
             <section class="panel">
-              <div class="panel-head"><div><h2>Aktivitas server</h2><p class="panel-sub">Grafik pesan mingguan · data contoh</p></div><a class="text-link" href="#" data-demo-action>Lihat detail</a></div>
-              <div class="chart" aria-label="Grafik aktivitas contoh">
+              <div class="panel-head"><div><h2>Server activity</h2><p class="panel-sub">Weekly message chart · sample data</p></div><a class="text-link" href="#" data-demo-action>View details</a></div>
+              <div class="chart" aria-label="Sample activity chart">
                 <div class="chart-column"><div class="bar-pair" style="--h:47%;--alt:58%"><i class="bar"></i><i class="bar alt"></i></div><small>Sen</small></div>
                 <div class="chart-column"><div class="bar-pair" style="--h:65%;--alt:49%"><i class="bar"></i><i class="bar alt"></i></div><small>Sel</small></div>
                 <div class="chart-column"><div class="bar-pair" style="--h:58%;--alt:71%"><i class="bar"></i><i class="bar alt"></i></div><small>Rab</small></div>
@@ -289,16 +352,16 @@
                 <div class="chart-column"><div class="bar-pair" style="--h:93%;--alt:72%"><i class="bar"></i><i class="bar alt"></i></div><small>Sab</small></div>
                 <div class="chart-column"><div class="bar-pair" style="--h:72%;--alt:84%"><i class="bar"></i><i class="bar alt"></i></div><small>Min</small></div>
               </div>
-              <div class="legend"><span><i></i>Pesan masuk</span><span><i class="alt"></i>Anggota aktif</span></div>
+              <div class="legend"><span><i></i>Messages sent</span><span><i class="alt"></i>Active members</span></div>
             </section>
             <section class="panel">
-              <div class="panel-head"><div><h2>Aktivitas terbaru</h2><p class="panel-sub">Contoh catatan dari bot</p></div><button class="small-button" type="button" data-view-target="logs">Semua log</button></div>
+              <div class="panel-head"><div><h2>Recent activity</h2><p class="panel-sub">Sample bot events</p></div><button class="small-button" type="button" data-view-target="logs">All logs</button></div>
               <div class="table-wrap">
-                <table><thead><tr><th>Aktivitas</th><th>Pengguna</th><th>Moderator</th><th>Waktu</th></tr></thead>
+                <table><thead><tr><th>Activity</th><th>User</th><th>Moderator</th><th>Time</th></tr></thead>
                   <tbody>
-                    <tr><td><span class="status amber">Timeout</span></td><td>user.sample</td><td>mod.locally</td><td class="muted">5 menit lalu</td></tr>
-                    <tr><td><span class="status blue">Pesan dihapus</span></td><td>member_02</td><td>AutoMod</td><td class="muted">18 menit lalu</td></tr>
-                    <tr><td><span class="status green">Member join</span></td><td>new_member</td><td>Welcome</td><td class="muted">32 menit lalu</td></tr>
+                    <tr><td><span class="status amber">Timeout</span></td><td>user.sample</td><td>mod.locally</td><td class="muted">5 minutes ago</td></tr>
+                    <tr><td><span class="status blue">Message deleted</span></td><td>member_02</td><td>AutoMod</td><td class="muted">18 minutes ago</td></tr>
+                    <tr><td><span class="status green">Member joined</span></td><td>new_member</td><td>Welcome</td><td class="muted">32 minutes ago</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -306,130 +369,257 @@
           </div>
           <div class="stack">
             <section class="panel">
-              <div class="panel-head"><div><h2>Status bot</h2><p class="panel-sub">Status contoh, bukan live</p></div><span class="status blue">DEMO</span></div>
-              <div class="bot-state"><span class="bot-dot"></span><div><strong>Bot terlihat online</strong><small>Simulasi status koneksi</small></div></div>
+              <div class="panel-head"><div><h2>Bot status</h2><p class="panel-sub">Sample status, not live</p></div><span class="status blue">DEMO</span></div>
+              <div class="bot-state"><span class="bot-dot"></span><div><strong>Bot appears online</strong><small>Simulated connection status</small></div></div>
               <div class="module-list" style="margin-top:10px">
-                <div class="module-row"><span class="module-name">Latency<span class="module-desc">Contoh respons</span></span><strong style="font-size:.78rem">42 ms</strong></div>
-                <div class="module-row"><span class="module-name">Uptime<span class="module-desc">Contoh durasi aktif</span></span><strong style="font-size:.78rem">99.9%</strong></div>
+                <div class="module-row"><span class="module-name">Latency<span class="module-desc">Sample response</span></span><strong style="font-size:.78rem">42 ms</strong></div>
+                <div class="module-row"><span class="module-name">Uptime<span class="module-desc">Sample uptime</span></span><strong style="font-size:.78rem">99.9%</strong></div>
               </div>
             </section>
             <section class="panel">
-              <div class="panel-head"><div><h2>Modul server</h2><p class="panel-sub">Contoh modul yang tersedia</p></div></div>
+              <div class="panel-head"><div><h2>Server modules</h2><p class="panel-sub">Available module examples</p></div></div>
               <div class="module-list">
-                <div class="module-row"><span class="module-name">Moderasi<span class="module-desc">Warn, timeout, kick</span></span><span class="status green">Aktif</span></div>
-                <div class="module-row"><span class="module-name">Logging<span class="module-desc">Catatan server</span></span><span class="status green">Aktif</span></div>
-                <div class="module-row"><span class="module-name">Welcome<span class="module-desc">Pesan anggota baru</span></span><span class="status green">Aktif</span></div>
-                <div class="module-row"><span class="module-name">AutoMod<span class="module-desc">Filter otomatis</span></span><span class="status amber">Preview</span></div>
+                <div class="module-row"><span class="module-name">Moderation<span class="module-desc">Warn, timeout, kick</span></span><span class="status green">Enabled</span></div>
+                <div class="module-row"><span class="module-name">Logging<span class="module-desc">Server records</span></span><span class="status green">Enabled</span></div>
+                <div class="module-row"><span class="module-name">Welcome<span class="module-desc">New member message</span></span><span class="status green">Enabled</span></div>
+                <div class="module-row"><span class="module-name">AutoMod<span class="module-desc">Automatic filters</span></span><span class="status amber">Preview</span></div>
               </div>
             </section>
             <section class="premium-card">
               <div class="premium-title"><span class="premium-gem">✧</span>Premium <span class="nav-tag">KONSEP</span></div>
-              <p>Opsi fitur tambahan buat server yang butuh kontrol lebih lengkap.</p>
-              <ul><li>Pengaturan lanjutan</li><li>Log lebih lengkap</li><li>Modul premium tertentu</li></ul>
-              <button class="primary-button" type="button" data-view-target="premium">Lihat konsep Premium</button>
+              <p>Additional tools for servers that need more control.</p>
+              <ul><li>Advanced settings</li><li>Expanded logs</li><li>Selected premium modules</li></ul>
+              <button class="primary-button" type="button" data-view-target="premium">View Premium plans</button>
             </section>
           </div>
         </div>
       </section>
 
-      <section class="view" id="view-moderation" data-title="Moderasi">
-        <div class="page-head"><div><div class="eyebrow">Moderation tools</div><h1>Moderasi</h1><p class="page-description">Rancangan tampilan untuk riwayat dan pengelolaan moderasi.</p></div><span class="date-chip">Simulasi</span></div>
+      <section class="view" id="view-moderation" data-title="Moderation">
+        <div class="page-head"><div><div class="eyebrow">Moderation tools</div><h1>Moderation</h1><p class="page-description">A preview of moderation history and controls.</p></div><span class="date-chip">Simulation</span></div>
         <div class="stats">
-          <article class="stat-card"><div class="stat-top">Peringatan</div><div class="stat-value">24</div><div class="stat-change">Contoh data</div></article>
-          <article class="stat-card"><div class="stat-top">Timeout</div><div class="stat-value">8</div><div class="stat-change">Contoh data</div></article>
-          <article class="stat-card"><div class="stat-top">Kick</div><div class="stat-value">3</div><div class="stat-change">Contoh data</div></article>
-          <article class="stat-card"><div class="stat-top">Ban</div><div class="stat-value">2</div><div class="stat-change">Contoh data</div></article>
+          <article class="stat-card"><div class="stat-top">Warnings</div><div class="stat-value">24</div><div class="stat-change">Sample data</div></article>
+          <article class="stat-card"><div class="stat-top">Timeout</div><div class="stat-value">8</div><div class="stat-change">Sample data</div></article>
+          <article class="stat-card"><div class="stat-top">Kick</div><div class="stat-value">3</div><div class="stat-change">Sample data</div></article>
+          <article class="stat-card"><div class="stat-top">Ban</div><div class="stat-value">2</div><div class="stat-change">Sample data</div></article>
         </div>
         <section class="panel">
-          <div class="panel-head"><div><h2>Riwayat moderasi</h2><p class="panel-sub">Belum terhubung ke data server</p></div><button class="small-button" type="button" data-demo-action>Export log</button></div>
-          <div class="table-wrap"><table><thead><tr><th>Pengguna</th><th>Tindakan</th><th>Alasan</th><th>Moderator</th><th>Waktu</th></tr></thead>
+          <div class="panel-head"><div><h2>Moderation history</h2><p class="panel-sub">Not connected to server data</p></div><button class="small-button" type="button" data-demo-action>Export logs</button></div>
+          <div class="table-wrap"><table><thead><tr><th>User</th><th>Action</th><th>Reason</th><th>Moderator</th><th>Time</th></tr></thead>
             <tbody>
-              <tr><td>member_01</td><td><span class="status amber">Timeout</span></td><td class="muted">Spam berulang</td><td>mod.locally</td><td class="muted">Hari ini</td></tr>
-              <tr><td>member_02</td><td><span class="status blue">Warn</span></td><td class="muted">Pelanggaran aturan chat</td><td>mod.sample</td><td class="muted">Kemarin</td></tr>
-              <tr><td>member_03</td><td><span class="status amber">Kick</span></td><td class="muted">Perilaku mengganggu</td><td>mod.locally</td><td class="muted">2 hari lalu</td></tr>
+              <tr><td>member_01</td><td><span class="status amber">Timeout</span></td><td class="muted">Spam berulang</td><td>mod.locally</td><td class="muted">Today</td></tr>
+              <tr><td>member_02</td><td><span class="status blue">Warn</span></td><td class="muted">Pelanggaran aturan chat</td><td>mod.sample</td><td class="muted">Yesterday</td></tr>
+              <tr><td>member_03</td><td><span class="status amber">Kick</span></td><td class="muted">Perilaku mengganggu</td><td>mod.locally</td><td class="muted">2 days ago</td></tr>
             </tbody>
           </table></div>
         </section>
       </section>
 
       <section class="view" id="view-logs" data-title="Log aktivitas">
-        <div class="page-head"><div><div class="eyebrow">Server activity</div><h1>Log aktivitas</h1><p class="page-description">Contoh pencatatan pesan, anggota, dan tindakan moderator.</p></div><button class="small-button" type="button" data-demo-action>Filter log</button></div>
+        <div class="page-head"><div><div class="eyebrow">Server activity</div><h1>Activity logs</h1><p class="page-description">Sample records for messages, members, and moderator actions.</p></div><button class="small-button" type="button" data-demo-action>Filter logs</button></div>
         <section class="panel">
-          <div class="panel-head"><div><h2>Semua aktivitas</h2><p class="panel-sub">Data contoh · urutan terbaru</p></div><input class="search-box" style="max-width:220px" placeholder="Cari log..." aria-label="Cari log"></div>
-          <div class="table-wrap"><table><thead><tr><th>Kategori</th><th>Detail</th><th>Channel</th><th>Waktu</th></tr></thead><tbody>
-            <tr><td><span class="status blue">Message</span></td><td>Pesan dihapus oleh moderator</td><td>#general</td><td class="muted">10:42</td></tr>
-            <tr><td><span class="status green">Member</span></td><td>Anggota baru bergabung</td><td>—</td><td class="muted">10:30</td></tr>
-            <tr><td><span class="status amber">Moderation</span></td><td>Timeout diberikan</td><td>#moderator-log</td><td class="muted">10:18</td></tr>
-            <tr><td><span class="status blue">Role</span></td><td>Role diperbarui</td><td>—</td><td class="muted">09:56</td></tr>
+          <div class="panel-head"><div><h2>All activity</h2><p class="panel-sub">Sample data · newest first</p></div><input class="search-box" style="max-width:220px" placeholder="Search logs..." aria-label="Search logs"></div>
+          <div class="table-wrap"><table><thead><tr><th>Category</th><th>Details</th><th>Channel</th><th>Time</th></tr></thead><tbody>
+            <tr><td><span class="status blue">Message</span></td><td>Message deleted oleh moderator</td><td>#general</td><td class="muted">10:42</td></tr>
+            <tr><td><span class="status green">Member</span></td><td>New member joined</td><td>—</td><td class="muted">10:30</td></tr>
+            <tr><td><span class="status amber">Moderation</span></td><td>Timeout issued</td><td>#moderator-log</td><td class="muted">10:18</td></tr>
+            <tr><td><span class="status blue">Role</span></td><td>Role updated</td><td>—</td><td class="muted">09:56</td></tr>
           </tbody></table></div>
         </section>
       </section>
 
       <section class="view" id="view-automod" data-title="AutoMod">
-        <div class="page-head"><div><div class="eyebrow">Automatic moderation</div><h1>AutoMod</h1><p class="page-description">Contoh pengaturan filter otomatis. Toggle hanya mengubah tampilan preview.</p></div><span class="date-chip">Konsep fitur</span></div>
+        <div class="page-head"><div><div class="eyebrow">Automatic moderation</div><h1>AutoMod</h1><p class="page-description">Sample automatic moderation settings. Toggles only change this preview.</p></div><span class="date-chip">Feature preview</span></div>
         <div class="simple-grid">
           <section class="panel">
-            <div class="panel-head"><div><h2>Filter pesan</h2><p class="panel-sub">Atur kategori filter yang ingin dipakai</p></div></div>
-            <div class="toggle-row"><div class="toggle-copy"><strong>Anti-spam</strong><small>Deteksi pesan berulang dalam waktu singkat.</small></div><label class="switch"><input type="checkbox" checked><span class="switch-track"></span></label></div>
-            <div class="toggle-row"><div class="toggle-copy"><strong>Anti-link</strong><small>Filter tautan yang tidak diizinkan.</small></div><label class="switch"><input type="checkbox"><span class="switch-track"></span></label></div>
-            <div class="toggle-row"><div class="toggle-copy"><strong>Filter kata</strong><small>Daftar kata yang perlu ditinjau.</small></div><label class="switch"><input type="checkbox" checked><span class="switch-track"></span></label></div>
-            <div class="toggle-row"><div class="toggle-copy"><strong>Mention limit</strong><small>Batasi mention berlebihan.</small></div><label class="switch"><input type="checkbox" checked><span class="switch-track"></span></label></div>
+            <div class="panel-head"><div><h2>Message filters</h2><p class="panel-sub">Choose which filters to enable</p></div></div>
+            <div class="toggle-row"><div class="toggle-copy"><strong>Anti-spam</strong><small>Detect repeated messages in a short period.</small></div><label class="switch"><input type="checkbox" checked><span class="switch-track"></span></label></div>
+            <div class="toggle-row"><div class="toggle-copy"><strong>Anti-link</strong><small>Filter links that are not allowed.</small></div><label class="switch"><input type="checkbox"><span class="switch-track"></span></label></div>
+            <div class="toggle-row"><div class="toggle-copy"><strong>Filter kata</strong><small>A list of words to review.</small></div><label class="switch"><input type="checkbox" checked><span class="switch-track"></span></label></div>
+            <div class="toggle-row"><div class="toggle-copy"><strong>Mention limit</strong><small>Limit excessive mentions.</small></div><label class="switch"><input type="checkbox" checked><span class="switch-track"></span></label></div>
           </section>
           <section class="panel">
-            <div class="panel-head"><div><h2>Pengaturan respons</h2><p class="panel-sub">Contoh pilihan tindakan</p></div></div>
-            <div class="form-field"><label for="automodAction">Tindakan awal</label><select id="automodAction"><option>Hapus pesan dan catat</option><option>Kirim peringatan</option><option>Kirim ke moderator</option></select></div>
-            <div class="form-field"><label for="mentionLimit">Batas mention</label><input id="mentionLimit" type="number" value="5" min="1" max="20"></div>
-            <button class="primary-button" type="button" data-demo-action>Simpan pengaturan (preview)</button>
+            <div class="panel-head"><div><h2>Response settings</h2><p class="panel-sub">Sample action options</p></div></div>
+            <div class="form-field"><label for="automodAction">Action awal</label><select id="automodAction"><option>Delete message and log it</option><option>Send a warning</option><option>Notify moderators</option></select></div>
+            <div class="form-field"><label for="mentionLimit">Mention limit</label><input id="mentionLimit" type="number" value="5" min="1" max="20"></div>
+            <button class="primary-button" type="button" data-demo-action>Save settings (preview)</button>
           </section>
         </div>
       </section>
 
       <section class="view" id="view-welcome" data-title="Welcome">
-        <div class="page-head"><div><div class="eyebrow">Member experience</div><h1>Welcome</h1><p class="page-description">Konsep pengaturan pesan sambutan untuk anggota baru.</p></div><span class="date-chip">Belum tersambung</span></div>
+        <div class="page-head"><div><div class="eyebrow">Member experience</div><h1>Welcome</h1><p class="page-description">Configure welcome messages for new members.</p></div><span class="date-chip">Not connected</span></div>
         <div class="simple-grid">
           <section class="panel">
-            <div class="panel-head"><div><h2>Pesan sambutan</h2><p class="panel-sub">Contoh template welcome</p></div><span class="status green">Aktif · demo</span></div>
-            <div class="form-field"><label for="welcomeChannel">Channel tujuan</label><select id="welcomeChannel"><option>#welcome</option><option>#general</option></select></div>
-            <div class="form-field"><label for="welcomeMessage">Isi pesan</label><input id="welcomeMessage" value="Selamat datang, {user}! Semoga betah di sini."></div>
-            <button class="primary-button" type="button" data-demo-action>Simpan template (preview)</button>
+            <div class="panel-head"><div><h2>Welcome message</h2><p class="panel-sub">Sample welcome template</p></div><span class="status green">Enabled · demo</span></div>
+            <div class="form-field"><label for="welcomeChannel">Destination channel</label><select id="welcomeChannel"><option>#welcome</option><option>#general</option></select></div>
+            <div class="form-field"><label for="welcomeMessage">Message content</label><input id="welcomeMessage" value="Selamat datang, {user}! Semoga betah di sini."></div>
+            <button class="primary-button" type="button" data-demo-action>Save template (preview)</button>
           </section>
           <section class="panel">
-            <div class="panel-head"><div><h2>Preview pesan</h2><p class="panel-sub">Tampilan contoh di Discord</p></div></div>
-            <div class="welcome-preview"><strong>👋 Selamat datang, new_member!</strong><p>Senang kamu mampir. Cek peraturan server dan jangan ragu buat kenalan di #general.</p></div>
+            <div class="panel-head"><div><h2>Message preview</h2><p class="panel-sub">Sample Discord message</p></div></div>
+            <div class="welcome-preview"><strong>👋 Welcome, new_member!</strong><p>Glad you’re here. Check the server rules and introduce yourself in #general.</p></div>
           </section>
         </div>
       </section>
 
       <section class="view" id="view-settings" data-title="Pengaturan server">
-        <div class="page-head"><div><div class="eyebrow">Workspace settings</div><h1>Pengaturan server</h1><p class="page-description">Rancangan awal konfigurasi bot per server.</p></div><span class="date-chip">Contoh konfigurasi</span></div>
+        <div class="page-head"><div><div class="eyebrow">Workspace settings</div><h1>Server settings</h1><p class="page-description">Initial bot configuration for each server.</p></div><span class="date-chip">Sample configuration</span></div>
         <div class="simple-grid">
           <section class="panel">
-            <h2>Informasi bot</h2>
-            <div class="form-field"><label>Nama server contoh</label><input value="Shiroows Demo Server" readonly></div>
-            <div class="form-field"><label>Prefix legacy</label><input value="/" readonly></div>
-            <div class="form-field"><label>Zona waktu</label><select><option>Asia/Jakarta (WIB)</option></select></div>
+            <h2>Bot information</h2>
+            <div class="form-field"><label>Sample server name</label><input value="Shiroows Demo Server" readonly></div>
+            <div class="form-field"><label>Legacy prefix</label><input value="/" readonly></div>
+            <div class="form-field"><label>Time zone</label><select><option>Asia/Jakarta (WIB)</option></select></div>
           </section>
           <section class="panel">
-            <h2>Akses dashboard</h2>
-            <div class="toggle-row"><div class="toggle-copy"><strong>Owner server</strong><small>Bisa mengatur semua modul.</small></div><span class="status green">Admin</span></div>
-            <div class="toggle-row"><div class="toggle-copy"><strong>Moderator</strong><small>Akses sesuai izin yang diberikan.</small></div><span class="status blue">Terbatas</span></div>
-            <div class="toggle-row"><div class="toggle-copy"><strong>Member</strong><small>Tidak punya akses konfigurasi.</small></div><span class="status">Tidak ada</span></div>
+            <h2>Dashboard access</h2>
+            <div class="toggle-row"><div class="toggle-copy"><strong>Server owner</strong><small>Can manage all modules.</small></div><span class="status green">Admin</span></div>
+            <div class="toggle-row"><div class="toggle-copy"><strong>Moderator</strong><small>Access depends on assigned permissions.</small></div><span class="status blue">Limited</span></div>
+            <div class="toggle-row"><div class="toggle-copy"><strong>Member</strong><small>No configuration access.</small></div><span class="status">None</span></div>
           </section>
         </div>
       </section>
 
-      <section class="view" id="view-premium" data-title="Premium">
-        <div class="page-head"><div><div class="eyebrow">More room to manage</div><h1>Premium</h1><p class="page-description">Konsep paket dan fitur tambahan. Belum ada harga atau pembayaran aktif.</p></div><span class="date-chip">Rancangan awal</span></div>
-        <div class="plan-grid">
-          <article class="plan-card"><span class="plan-label">PAKET DASAR</span><h3>Free</h3><p>Fitur dasar buat mulai mengelola server.</p><ul><li>Logging inti</li><li>Command moderasi dasar</li><li>Welcome message sederhana</li><li>Pengaturan satu server sesuai batas paket</li></ul><button class="small-button" type="button" data-demo-action>Sudah termasuk</button></article>
-          <article class="plan-card featured"><span class="plan-label">OPSIONAL · KONSEP</span><h3>Premium</h3><p>Fitur ekstra buat server yang butuh pengaturan lebih lengkap.</p><ul><li>Pengaturan AutoMod lanjutan</li><li>Log dan riwayat lebih lengkap</li><li>Komponen embed tambahan</li><li>Kuota server lebih besar sesuai paket final</li></ul><button class="primary-button" type="button" data-demo-action>Belum tersedia</button></article>
+      <section class="view" id="view-reaction-roles" data-title="Reaction roles">
+        <div class="page-head"><div><div class="eyebrow">Self-service roles</div><h1>Reaction roles</h1><p class="page-description">Let members assign approved roles from a message or button panel.</p></div><span class="date-chip">Preview configuration</span></div>
+        <div class="simple-grid">
+          <section class="panel">
+            <div class="panel-head"><div><h2>Role panels</h2><p class="panel-sub">Sample role selection groups</p></div><span class="status">2 panels</span></div>
+            <div class="toggle-row"><div class="toggle-copy"><strong>Game notifications</strong><small>Game updates and event pings.</small></div><span class="status">#roles</span></div>
+            <div class="toggle-row"><div class="toggle-copy"><strong>Platform selection</strong><small>PC, mobile, and console roles.</small></div><span class="status">#roles</span></div>
+            <button class="primary-button" type="button" data-demo-action>Create role panel (preview)</button>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><div><h2>Panel behavior</h2><p class="panel-sub">Choose how roles are assigned</p></div></div>
+            <div class="toggle-row"><div class="toggle-copy"><strong>Allow multiple roles</strong><small>Members can select more than one option.</small></div><label class="switch"><input type="checkbox" checked><span class="switch-track"></span></label></div>
+            <div class="toggle-row"><div class="toggle-copy"><strong>Remove role when deselected</strong><small>Keep role assignments in sync.</small></div><label class="switch"><input type="checkbox" checked><span class="switch-track"></span></label></div>
+            <div class="form-field"><label>Target channel</label><select><option>#roles</option><option>#welcome</option></select></div>
+          </section>
         </div>
-        <p class="page-description" style="margin-top:14px">Detail paket, batas server, dan fitur final masih bisa berubah sebelum rilis.</p>
+      </section>
+
+      <section class="view" id="view-autoroles" data-title="Autoroles">
+        <div class="page-head"><div><div class="eyebrow">Member onboarding</div><h1>Autoroles</h1><p class="page-description">Assign roles automatically when members join or complete verification.</p></div><span class="date-chip">Preview configuration</span></div>
+        <div class="simple-grid">
+          <section class="panel"><h2>Join roles</h2>
+            <div class="toggle-row"><div class="toggle-copy"><strong>Member</strong><small>Assigned to every new member.</small></div><span class="status">Enabled</span></div>
+            <div class="toggle-row"><div class="toggle-copy"><strong>Unverified</strong><small>Temporary role before verification.</small></div><span class="status">Enabled</span></div>
+            <div class="form-field"><label>Verification role</label><select><option>Verified</option><option>Member</option></select></div>
+            <button class="primary-button" type="button" data-demo-action>Save autoroles (preview)</button>
+          </section>
+          <section class="panel"><h2>Automation rules</h2>
+            <div class="toggle-row"><div class="toggle-copy"><strong>Assign default role</strong><small>Add a role after a member joins.</small></div><label class="switch"><input type="checkbox" checked><span class="switch-track"></span></label></div>
+            <div class="toggle-row"><div class="toggle-copy"><strong>Remove temporary role</strong><small>Remove the unverified role after verification.</small></div><label class="switch"><input type="checkbox" checked><span class="switch-track"></span></label></div>
+            <div class="toggle-row"><div class="toggle-copy"><strong>Ignore bots</strong><small>Do not assign member roles to bots.</small></div><label class="switch"><input type="checkbox" checked><span class="switch-track"></span></label></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="view-commands" data-title="Custom commands">
+        <div class="page-head"><div><div class="eyebrow">Server automation</div><h1>Custom commands</h1><p class="page-description">Build server-specific commands with reusable responses and permission rules.</p></div><button class="small-button" type="button" data-demo-action>Create command</button></div>
+        <section class="panel">
+          <div class="panel-head"><div><h2>Command library</h2><p class="panel-sub">Sample commands · not registered with Discord</p></div><span class="status">3 examples</span></div>
+          <div class="table-wrap"><table><thead><tr><th>Command</th><th>Response type</th><th>Access</th><th>Status</th></tr></thead><tbody>
+            <tr><td>/rules</td><td>Embed response</td><td>Everyone</td><td><span class="status">Enabled</span></td></tr>
+            <tr><td>/socials</td><td>Text response</td><td>Everyone</td><td><span class="status">Enabled</span></td></tr>
+            <tr><td>/staffhelp</td><td>Private response</td><td>Staff</td><td><span class="status">Enabled</span></td></tr>
+          </tbody></table></div>
+        </section>
+        <div class="simple-grid" style="margin-top:13px">
+          <section class="panel"><h2>Command permissions</h2><div class="toggle-row"><div class="toggle-copy"><strong>Staff-only commands</strong><small>Restrict selected commands to staff roles.</small></div><label class="switch"><input type="checkbox" checked><span class="switch-track"></span></label></div><div class="toggle-row"><div class="toggle-copy"><strong>Cooldowns</strong><small>Prevent repeated command use.</small></div><label class="switch"><input type="checkbox" checked><span class="switch-track"></span></label></div></section>
+          <section class="panel"><h2>Response defaults</h2><div class="form-field"><label>Default response</label><select><option>Public message</option><option>Ephemeral response</option></select></div><div class="form-field"><label>Default cooldown</label><input type="number" value="5" min="0"></div><button class="primary-button" type="button" data-demo-action>Save command settings (preview)</button></section>
+        </div>
+      </section>
+
+      <section class="view" id="view-embeds" data-title="Embed builder">
+        <div class="page-head"><div><div class="eyebrow">Message design</div><h1>Embed builder</h1><p class="page-description">Create reusable announcement, rules, and information embeds.</p></div><span class="date-chip">Preview editor</span></div>
+        <div class="simple-grid">
+          <section class="panel"><h2>Embed content</h2>
+            <div class="form-field"><label for="embedTitle">Title</label><input id="embedTitle" value="Server information"></div>
+            <div class="form-field"><label for="embedDescription">Description</label><input id="embedDescription" value="Read the rules and choose your roles to get started."></div>
+            <div class="form-field"><label for="embedChannel">Destination channel</label><select id="embedChannel"><option>#announcements</option><option>#rules</option><option>#general</option></select></div>
+            <button class="primary-button" type="button" data-demo-action>Save embed (preview)</button>
+          </section>
+          <section class="panel"><div class="panel-head"><div><h2>Live preview</h2><p class="panel-sub">Sample Discord-style message</p></div></div>
+            <div class="welcome-preview"><strong id="embedPreviewTitle">Server information</strong><p id="embedPreviewDescription">Read the rules and choose your roles to get started.</p></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="view-tickets" data-title="Tickets">
+        <div class="page-head"><div><div class="eyebrow">Member support</div><h1>Tickets</h1><p class="page-description">Set up private support channels with staff assignment and transcripts.</p></div><span class="date-chip">Preview setup</span></div>
+        <div class="simple-grid">
+          <section class="panel"><h2>Ticket system</h2>
+            <div class="toggle-row"><div class="toggle-copy"><strong>Enable ticket panel</strong><small>Let members open a private support ticket.</small></div><label class="switch"><input type="checkbox"><span class="switch-track"></span></label></div>
+            <div class="form-field"><label>Support category</label><select><option>Support Tickets</option><option>Member Help</option></select></div>
+            <div class="form-field"><label>Staff role</label><select><option>Support Team</option><option>Moderators</option></select></div>
+          </section>
+          <section class="panel"><h2>Ticket settings</h2>
+            <div class="toggle-row"><div class="toggle-copy"><strong>Save transcripts</strong><small>Keep a transcript when a ticket closes.</small></div><label class="switch"><input type="checkbox" checked><span class="switch-track"></span></label></div>
+            <div class="toggle-row"><div class="toggle-copy"><strong>Allow one open ticket</strong><small>Prevent duplicate open tickets per member.</small></div><label class="switch"><input type="checkbox" checked><span class="switch-track"></span></label></div>
+            <button class="primary-button" type="button" data-demo-action>Save ticket settings (preview)</button>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="view-starboard" data-title="Starboard">
+        <div class="page-head"><div><div class="eyebrow">Community highlights</div><h1>Starboard</h1><p class="page-description">Collect highly-rated messages in one channel.</p></div><span class="date-chip">Preview setup</span></div>
+        <div class="simple-grid">
+          <section class="panel"><h2>Starboard settings</h2>
+            <div class="toggle-row"><div class="toggle-copy"><strong>Enable starboard</strong><small>Track messages that receive enough reactions.</small></div><label class="switch"><input type="checkbox" checked><span class="switch-track"></span></label></div>
+            <div class="form-field"><label>Destination channel</label><select><option>#highlights</option><option>#community</option></select></div>
+            <div class="form-field"><label>Reaction threshold</label><input type="number" value="5" min="1" max="50"></div>
+          </section>
+          <section class="panel"><h2>Filters</h2>
+            <div class="toggle-row"><div class="toggle-copy"><strong>Ignore staff messages</strong><small>Skip messages sent by staff members.</small></div><label class="switch"><input type="checkbox"><span class="switch-track"></span></label></div>
+            <div class="toggle-row"><div class="toggle-copy"><strong>Ignore bot messages</strong><small>Do not add bot messages to the starboard.</small></div><label class="switch"><input type="checkbox" checked><span class="switch-track"></span></label></div>
+            <button class="primary-button" type="button" data-demo-action>Save starboard settings (preview)</button>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="view-suggestions" data-title="Suggestions">
+        <div class="page-head"><div><div class="eyebrow">Community feedback</div><h1>Suggestions</h1><p class="page-description">Collect member ideas and let the community review them.</p></div><span class="date-chip">Preview setup</span></div>
+        <div class="simple-grid">
+          <section class="panel"><h2>Suggestion system</h2>
+            <div class="toggle-row"><div class="toggle-copy"><strong>Enable suggestions</strong><small>Accept ideas from members in a dedicated channel.</small></div><label class="switch"><input type="checkbox"><span class="switch-track"></span></label></div>
+            <div class="form-field"><label>Suggestion channel</label><select><option>#suggestions</option><option>#community</option></select></div>
+            <div class="form-field"><label>Review role</label><select><option>Staff</option><option>Moderators</option></select></div>
+          </section>
+          <section class="panel"><h2>Voting options</h2>
+            <div class="toggle-row"><div class="toggle-copy"><strong>Allow member voting</strong><small>Members can react to approve or decline an idea.</small></div><label class="switch"><input type="checkbox" checked><span class="switch-track"></span></label></div>
+            <div class="toggle-row"><div class="toggle-copy"><strong>Anonymous submissions</strong><small>Hide the submitter from public suggestion posts.</small></div><label class="switch"><input type="checkbox"><span class="switch-track"></span></label></div>
+            <button class="primary-button" type="button" data-demo-action>Save suggestion settings (preview)</button>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="view-premium" data-title="Plans">
+        <div class="page-head"><div><div class="eyebrow">More room to manage</div><h1>Plans</h1><p class="page-description">Plan comparison preview. Pricing and payments are not available yet.</p></div><span class="date-chip">Initial plan outline</span></div>
+        <div class="plan-grid">
+          <article class="plan-card">
+            <span class="plan-label">STARTER</span><h3>Free</h3><p>Core tools for approved servers.</p>
+            <ul><li>Server-owner approval required</li><li>Core moderation and logging</li><li>Basic AutoMod and welcome tools</li><li>One approved server</li></ul>
+            <button class="small-button" type="button" data-demo-action>Included</button>
+          </article>
+          <article class="plan-card">
+            <span class="plan-label">ADVANCED</span><h3>Premium</h3><p>More control and deeper configuration for one server.</p>
+            <ul><li>Advanced AutoMod rules</li><li>Expanded audit logs</li><li>Custom commands and embeds</li><li>Advanced role tools</li><li>One server</li></ul>
+            <button class="primary-button" type="button" data-demo-action>Coming soon</button>
+          </article>
+          <article class="plan-card featured">
+            <span class="plan-label">EXTENDED</span><h3>Premium+</h3><p>Higher limits and expanded tools for growing communities.</p>
+            <ul><li>Everything in Premium</li><li>Up to three servers</li><li>Advanced automation and role management</li><li>Extended log retention</li><li>Priority configuration support</li></ul>
+            <button class="primary-button" type="button" data-demo-action>Coming soon</button>
+          </article>
+        </div>
+        <p class="page-description" style="margin-top:14px">Server limits, features, and prices may change before release. No payments are enabled.</p>
       </section>
     </div>
   </main>
 
-  <div class="toast" id="toast" role="status" aria-live="polite" hidden>Ini masih preview. Belum ada perubahan yang dikirim ke Discord.</div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>This is a preview. No changes have been sent to Discord.</div>
 
   <script>
     (function () {
@@ -452,7 +642,7 @@
         menuButton.setAttribute("aria-expanded","true");
       }
       function showToast(message){
-        toast.textContent=message || "Ini masih preview. Belum ada perubahan yang dikirim ke Discord.";
+        toast.textContent=message || "This is a preview. No changes have been sent to Discord.";
         toast.hidden=false;
         window.clearTimeout(toastTimeout);
         toastTimeout=window.setTimeout(function(){toast.hidden=true;},2800);
@@ -480,12 +670,26 @@
       document.querySelectorAll("[data-demo-action]").forEach(function(button){
         button.addEventListener("click",function(event){
           event.preventDefault();
-          showToast("Ini masih preview. Belum ada perubahan yang dikirim ke Discord.");
+          showToast("This is a preview. No changes have been sent to Discord.");
         });
       });
+      const embedTitle = document.getElementById("embedTitle");
+      const embedDescription = document.getElementById("embedDescription");
+      const embedPreviewTitle = document.getElementById("embedPreviewTitle");
+      const embedPreviewDescription = document.getElementById("embedPreviewDescription");
+      if (embedTitle && embedPreviewTitle) {
+        embedTitle.addEventListener("input", function () {
+          embedPreviewTitle.textContent = embedTitle.value || "Server information";
+        });
+      }
+      if (embedDescription && embedPreviewDescription) {
+        embedDescription.addEventListener("input", function () {
+          embedPreviewDescription.textContent = embedDescription.value || "Add an embed description.";
+        });
+      }
       document.querySelectorAll(".switch input").forEach(function(toggle){
         toggle.addEventListener("change",function(){
-          showToast("Pengaturan berubah di tampilan preview saja.");
+          showToast("Settings only change in this preview.");
         });
       });
       const search=document.querySelector(".search-box");
