@@ -150,7 +150,11 @@
     @media(max-width:760px){ .plans-grid{grid-template-columns:1fr 1fr;} }
     @media(max-width:560px){ .plans-grid{grid-template-columns:1fr;} }
 
-  </style>
+  
+    /* Keyboard focus: maintain a visible, high-contrast outline in the monochrome theme. */
+    :focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { border-radius: 4px; }
+</style>
 </head>
 <body>
   <header class="site-header">
