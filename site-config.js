@@ -1,9 +1,9 @@
 /* SHIROOWS SITE CONFIG
    Edit this file to change the site's language, text, links, and owner profile.
-   Available languages: "id" and "en".
+   Available language: "en".
 */
 window.SHIROOWS_CONFIG = {
-  language: "id",
+  language: "en",
   supabaseUrl: "https://woofpetixocdymxxstsc.supabase.co",
   supabasePublishableKey: "sb_publishable_UsIMS36vcOT8T2lWjpqVhQ_bhGZliud",
   storageBucket: "avatars",
@@ -19,38 +19,8 @@ window.SHIROOWS_CONFIG = {
     botStatusApi: "https://shiroows-api.ahdaismyname.workers.dev/bot-status"
   },
   text: {
-    id: {
-      navHome: "Beranda", navProjects: "Proyek", navServices: "Layanan", navAbout: "Tentang",
-      login: "Masuk dengan Discord", accountSettings: "Pengaturan akun", logout: "Keluar",
-      ownerProfile: "Atur profil pemilik", copiedHint: "Data profil siap disalin.",
-      heroEyebrow: "Hai, aku Locally.", heroTitle: "Sudut kecil buat hal-hal yang lagi aku kerjain.",
-      heroDescription: "Aku lagi belajar bikin website, bot Discord, dan berbagai hal kecil lainnya. Di sini kamu bisa lihat apa yang lagi aku kerjain.",
-      viewProjects: "Lihat proyek", aboutMe: "Kenalan dulu",
-      projectsEyebrow: "Yang lagi aku kerjain", projectsTitle: "Proyek",
-      projectsDescription: "Beberapa ide, eksperimen, dan proyek yang lagi aku usahain.",
-      botProjectTitle: "Discord Bot Dashboard", botProjectDescription: "Dashboard buat ngatur bot dan fitur server. Masih aku usahain.",
-      botProjectState: "Lagi aku usahain :D", plannedState: "Masih rencana",
-      robloxProjectTitle: "Roblox games", robloxProjectDescription: "Masih sebatas rencana. Aku pengen coba bikin game sendiri di Roblox Studio nanti.",
-      webProjectTitle: "Websites and tools", webProjectDescription: "Kumpulan ide website dan tools kecil yang mungkin bakal aku bikin nanti.",
-      dashboardPreview: "Lihat konsep dashboard",
-      dashboardEyebrow: "Yang tersedia", dashboardTitle: "Layanan",
-      dashboardDescription: "Beberapa layanan dan fitur yang lagi disiapin di Shiroows.",
-      botStatusTitle: "Status bot", botStatusDescription: "Status layanan bot Discord Shiroows.",
-      checking: "Lagi ngecek...", online: "Online", offline: "Offline", unavailable: "Status belum tersedia",
-      waitingHeartbeat: "Nunggu heartbeat terbaru.", lastHeartbeat: "Heartbeat terakhir",
-      premiumTitle: "Premium", premiumDescription: "Fitur tambahan buat server yang butuh pengaturan dan kontrol lebih.",
-      comingSoon: "Segera hadir", discordTitle: "Discord Community", discordDescription: "Tempat ngobrol, kasih saran, dan lihat update proyek.",
-      joinDiscord: "Gabung Discord",
-      aboutEyebrow: "Sedikit tentang aku", aboutTitle: "Tentang aku",
-      aboutBody: "Aku Locally. Lagi belajar bikin website, bot Discord, dan hal-hal lain lewat proyek kecil. Kadang update-nya nggak rutin karena aku juga punya kegiatan sekolah dan kesibukan lain.",
-      footerNote: "Dibuat sendiri, pelan-pelan.",
-      authChecking: "Lagi ngecek sesi...", authConnected: "Terhubung", authFallback: "Pakai info profil Discord yang tersimpan.",
-      authUnavailable: "Layanan login belum bisa dihubungi. Coba lagi sebentar, ya.",
-      loginError: "Login gagal", logoutError: "Belum berhasil keluar",
-      ownerBadge: "Pemilik website", accountLabel: "Akun"
-    },
     en: {
-      navHome: "Home", navProjects: "Projects", navServices: "Services", navAbout: "About",
+      navHome: "Home", navProjects: "Projects", navServices: "Features", navAbout: "About",
       login: "Sign in with Discord", accountSettings: "Account settings", logout: "Sign out",
       ownerProfile: "Copy owner profile", copiedHint: "Profile data is ready to copy.",
       heroEyebrow: "Hi, I'm Locally.", heroTitle: "A small space for things I'm making.",
@@ -59,7 +29,7 @@ window.SHIROOWS_CONFIG = {
       projectsEyebrow: "What I'm working on", projectsTitle: "Projects",
       projectsDescription: "A few things I'm building, learning, or still working on.",
       botProjectTitle: "Discord bot dashboard", botProjectDescription: "A dashboard for bot configuration and server features. Still working to make it happen.",
-      botProjectState: "Still working on it :D", plannedState: "Still planned",
+      botProjectState: "Still working on it :D", dashboardPreview: "View dashboard preview", plannedState: "Still planned",
       robloxProjectTitle: "Roblox games", robloxProjectDescription: "Ideas for Roblox games I may develop in the future.",
       webProjectTitle: "Websites and tools", webProjectDescription: "Websites and tools I may build once the ideas and timing are right.",
       dashboardEyebrow: "Status and services", dashboardTitle: "Services",
@@ -67,7 +37,7 @@ window.SHIROOWS_CONFIG = {
       botStatusTitle: "Bot status", botStatusDescription: "Current status of Shiroows Discord bot services.",
       checking: "Checking...", online: "Online", offline: "Offline", unavailable: "Status unavailable",
       waitingHeartbeat: "Waiting for the latest heartbeat.", lastHeartbeat: "Last heartbeat",
-      premiumTitle: "Premium", premiumDescription: "Extra features for servers that need more control.",
+      premiumTitle: "Premium", premiumDescription: "Advanced controls and expanded tools for one server.",
       comingSoon: "Coming soon", discordTitle: "Discord community", discordDescription: "Project updates, suggestions, and conversations.",
       joinDiscord: "Open Discord server",
       aboutEyebrow: "A little about me", aboutTitle: "About",
@@ -80,24 +50,6 @@ window.SHIROOWS_CONFIG = {
     }
   },
   accountText: {
-    id: {
-      back: "← Balik ke website", eyebrow: "Akun kamu", title: "Pengaturan akun",
-      intro: "Atur profil dan sesi Discord yang kamu pakai di Shiroows.",
-      loading: "Lagi ngecek sesi...", signedOutTitle: "Kamu belum login",
-      signedOutDescription: "Login pakai Discord dari halaman utama dulu buat buka pengaturan akun.",
-      goHome: "Balik ke beranda", connectedAccount: "Akun yang terhubung", provider: "Login lewat",
-      userId: "ID pengguna", created: "Akun dibuat", lastSignIn: "Terakhir login",
-      profileSettings: "Profil di website", displayNameLabel: "Nama tampilan",
-      displayNameHelp: "Kosongkan kalau mau pakai nama Discord.", avatarLabel: "Foto profil",
-      avatarHelp: "PNG, JPG, atau WebP. Maksimal 2 MB.", save: "Simpan perubahan",
-      useDiscord: "Pakai foto Discord", session: "Sesi akun", copyId: "Salin ID akun",
-      logout: "Keluar", footer: "Pengaturan akun", saving: "Lagi nyimpan...", saved: "Profil berhasil disimpan.",
-      avatarSaved: "Foto profil berhasil diupload.", reset: "Foto profil Discord dipakai lagi.",
-      badFile: "Pilih gambar PNG, JPG, atau WebP dengan ukuran maksimal 2 MB.",
-      failed: "Belum berhasil menyimpan profil", signedOut: "Kamu sudah keluar.",
-      copied: "ID berhasil disalin.", copyFailed: "ID belum bisa disalin.",
-      serviceUnavailable: "Layanan login belum bisa dihubungi. Coba lagi nanti."
-    },
     en: {
       back: "← Back to website", eyebrow: "Personal account", title: "Account settings",
       intro: "Manage the Discord profile and session connected to Shiroows.",
