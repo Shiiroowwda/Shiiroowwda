@@ -229,6 +229,23 @@
       let activeUser = null;
       let discordAvatarUrl = "";
 
+      function safeImageUrl(value) {
+        if (!value) return "";
+        try {
+          const url = new URL(String(value), window.location.origin);
+          if (url.protocol !== "https:") return "";
+          if (url.hostname === "cdn.discordapp.com" || url.hostname === "media.discordapp.net") {
+            return url.href;
+          }
+          const supabaseHost = new URL(config.supabaseUrl).hostname;
+          if (url.hostname === supabaseHost &&
+              url.pathname.startsWith("/storage/v1/object/public/avatars/")) return url.href;
+          return "";
+        } catch (_error) {
+          return "";
+        }
+      }
+
       function formatDate(value) {
         if (!value) return "—";
         const date = new Date(value);
@@ -251,7 +268,7 @@
         const data = identity && identity.identity_data ? identity.identity_data : {};
         const discordName = metadata.global_name || data.global_name || metadata.full_name || metadata.name || "Discord";
         discordAvatarUrl = metadata.avatar_url || metadata.picture || data.avatar_url || "";
-        const avatarUrl = metadata.shiroows_avatar_url || discordAvatarUrl;
+        const avatarUrl = safeImageUrl(metadata.shiroows_avatar_url || discordAvatarUrl);
         displayNameInput.value = metadata.shiroows_display_name || "";
         document.getElementById("displayName").textContent = metadata.shiroows_display_name || discordName;
         document.getElementById("username").textContent = metadata.user_name || metadata.preferred_username || data.username || "Discord";
