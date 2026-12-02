@@ -3,7 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080808">
+  <meta name="theme-color" content="#11120f">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.discordapp.com https://media.discordapp.net https://woofpetixocdymxxstsc.supabase.co; connect-src 'self' https://woofpetixocdymxxstsc.supabase.co wss://woofpetixocdymxxstsc.supabase.co https://shiroows-api.ahdaismyname.workers.dev; font-src 'self' data:; frame-src 'none'; form-action 'self';">
   <meta name="description" content="Shiroows Discord bot dashboard preview.">
   <meta name="robots" content="noindex, nofollow">
   <title>Bot Dashboard — Shiroows</title>
@@ -408,6 +410,28 @@
       .content { padding-inline:14px; }
       .topbar { padding-inline:14px; }
     }
+
+
+    /* Softer charcoal and warm grey accents */
+    :root { --bg:#11120f; --sidebar:#141511; --panel:#191a17; --panel-2:#20221e; --line:#383a34; --text:#deded5; --muted:#a5a69b; --blue:#b8bcae; --blue-bg:#24271f; --green:#b7bcae; --amber:#c0b69f; --red:#c3aaa5; }
+    body,.main,.content { background:#11120f; color:#deded5; }
+    .sidebar { background:#141511; border-color:#33362f; }
+    .topbar { background:rgba(17,18,15,.96)!important; border-color:#33362f!important; }
+    .panel,.stat-card,.server-switch,.sidebar-note { background:#191a17!important; border-color:#383a34!important; }
+    .nav-item.active,.nav-item:hover { color:#deded5!important; background:#24271f!important; border-color:#53584b!important; }
+    .top-link,.icon-button,.small-button,.form-field input,.form-field select,.search-box { color:#d4d5cb!important; background:#191a17!important; border-color:#55594e!important; }
+    .primary-button { color:#181a15!important; background:#c5c8bb!important; border-color:#c5c8bb!important; }
+    .primary-button:hover { background:#d0d2c7!important; border-color:#d0d2c7!important; }
+    .preview-banner { color:#c7c8bd!important; background:#20221e!important; border-color:#41443b!important; }
+    .preview-banner strong { color:#e0e0d7!important; }
+    .preview-banner p,.page-description,.panel-sub,.stat-top,.stat-change,.muted { color:#a5a69b!important; }
+    .status,.status.green,.status.amber,.status.blue { color:#c9cabf!important; background:#24271f!important; border-color:#4a4e43!important; }
+    .bot-state { background:#20221e!important; border-color:#4a4e43!important; }
+    .bot-dot { background:#b8bcae!important; box-shadow:0 0 0 4px rgba(184,188,174,.08)!important; }
+    .plan-card.featured { background:transparent!important; border-color:#3a3d35!important; }
+    .plan-label { color:#a5a69b!important; }
+    .toast { color:#deded5!important; background:#20221e!important; border-color:#55594e!important; }
+    :focus-visible { outline:2px solid #aeb4a3; outline-offset:3px; }
 
   </style>
 </head>
