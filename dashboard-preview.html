@@ -253,11 +253,15 @@
     .nav-list { padding-bottom:15px; }
     @media(max-width:650px) { .plan-grid { grid-template-columns:1fr; } }
 
-  </style>
+  
+    /* Keyboard focus: maintain a visible, high-contrast outline in the monochrome theme. */
+    :focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { border-radius: 4px; }
+</style>
 </head>
 <body>
   <div class="backdrop" id="backdrop"></div>
-  <aside class="sidebar" id="sidebar" aria-label="Navigasi dashboard">
+  <aside class="sidebar" id="sidebar" aria-label="Dashboard navigation">
     <a class="brand" href="./index.html">
       <span class="brand-mark">S</span>
       <span class="brand-name">shiroows<span class="brand-sub">bot dashboard</span></span>
@@ -339,7 +343,7 @@
           <div class="stack">
             <section class="panel">
               <div class="panel-head"><div><h2>Server activity</h2><p class="panel-sub">Weekly message chart · sample data</p></div><a class="text-link" href="#" data-demo-action>View details</a></div>
-              <div class="chart" aria-label="Grafik aktivitas contoh">
+              <div class="chart" aria-label="Sample activity chart">
                 <div class="chart-column"><div class="bar-pair" style="--h:47%;--alt:58%"><i class="bar"></i><i class="bar alt"></i></div><small>Sen</small></div>
                 <div class="chart-column"><div class="bar-pair" style="--h:65%;--alt:49%"><i class="bar"></i><i class="bar alt"></i></div><small>Sel</small></div>
                 <div class="chart-column"><div class="bar-pair" style="--h:58%;--alt:71%"><i class="bar"></i><i class="bar alt"></i></div><small>Rab</small></div>
@@ -414,7 +418,7 @@
       <section class="view" id="view-logs" data-title="Log aktivitas">
         <div class="page-head"><div><div class="eyebrow">Server activity</div><h1>Activity logs</h1><p class="page-description">Sample records for messages, members, and moderator actions.</p></div><button class="small-button" type="button" data-demo-action>Filter logs</button></div>
         <section class="panel">
-          <div class="panel-head"><div><h2>All activity</h2><p class="panel-sub">Sample data · newest first</p></div><input class="search-box" style="max-width:220px" placeholder="Search logs..." aria-label="Cari log"></div>
+          <div class="panel-head"><div><h2>All activity</h2><p class="panel-sub">Sample data · newest first</p></div><input class="search-box" style="max-width:220px" placeholder="Search logs..." aria-label="Search logs"></div>
           <div class="table-wrap"><table><thead><tr><th>Category</th><th>Details</th><th>Channel</th><th>Time</th></tr></thead><tbody>
             <tr><td><span class="status blue">Message</span></td><td>Message deleted oleh moderator</td><td>#general</td><td class="muted">10:42</td></tr>
             <tr><td><span class="status green">Member</span></td><td>New member joined</td><td>—</td><td class="muted">10:30</td></tr>
