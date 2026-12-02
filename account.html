@@ -3,7 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080808">
+  <meta name="theme-color" content="#11120f">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.discordapp.com https://media.discordapp.net https://woofpetixocdymxxstsc.supabase.co; connect-src 'self' https://woofpetixocdymxxstsc.supabase.co wss://woofpetixocdymxxstsc.supabase.co https://shiroows-api.ahdaismyname.workers.dev; font-src 'self' data:; frame-src 'none'; form-action 'self';">
   <title>Account Settings — Shiroows</title>
   <style>
     :root {
@@ -106,6 +108,21 @@
     .message { font-size:.77rem; color:#aaa69d; }
     footer { border-color:#34312d; color:#88847c; }
     @media(max-width:600px) { .wrap { width:calc(100% - 32px); } main { padding-top:55px; } }
+
+
+    /* Softer neutral palette */
+    :root { --bg:#11120f; --surface:#191a17; --surface2:#20221e; --line:#383a34; --text:#deded5; --muted:#a5a69b; --accent:#b8bcae; --blue:#c5c8bb; }
+    body { background:var(--bg); color:var(--text); }
+    header { background:#11120f; border-color:#30322c; }
+    .panel { border-color:#383a34; }
+    .field input,.detail { color:#deded5; background:#191a17; border-color:#42453c; }
+    .field input:focus { border-color:#999f8d; }
+    .btn { color:#d3d4ca; background:#191a17; border-color:#54574d; }
+    .btn.primary { color:#171813; background:#c5c8bb; border-color:#c5c8bb; }
+    .btn.primary:hover { background:#d0d2c7; border-color:#d0d2c7; }
+    .btn.danger { color:#c5c4bb; background:#191a17; border-color:#66695e; }
+    .avatar { background:#20221e; border-color:#484b42; }
+    :focus-visible { outline:2px solid #aeb4a3; outline-offset:3px; }
 
   </style>
 </head>
