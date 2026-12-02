@@ -4,6 +4,11 @@ Status: product proposal / not implemented as a complete live service.
 
 This document is the current source of truth for the planned public plan limits and feature scope. The static website and dashboard are previews; they do not grant entitlements, change Discord servers, or process payments.
 
+## People behind Shiroows
+
+- **Locally — Founder / project direction:** works on the ideas, design, website and overall direction.
+- **Zaderoith — Developer / coding and English:** helps with coding, technical ideas and English writing.
+
 ## Plan limits
 
 | Plan | Server limit | Approval |
@@ -42,7 +47,7 @@ Includes Free, plus:
 
 Includes Advanced, plus:
 
-- Unlimited servers subject to fair-use and resource-protection controls.
+- Unlimited servers, with fair-use limits to protect the service.
 - Multi-server workspace, shared templates and bulk configuration.
 - Automation workflows with multiple conditions and actions.
 - Configuration backup, change history and guided restore.
