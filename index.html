@@ -138,17 +138,6 @@
     .status-pill,.status-pill.online,.status-pill.offline,.status-pill.error { color:#e0e0e0; border-color:#666666; }
     .status-dot,.status-pill.online .status-dot { background:#ffffff; }
     .status-pill.offline .status-dot,.status-pill.error .status-dot { background:#aaaaaa; }
-    .plans-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px; }
-    .plan-card { display:flex; flex-direction:column; min-height:100%; }
-    .plan-card h3 { margin:9px 0 4px; font-size:1.18rem; }
-    .plan-card p { margin:0; color:var(--muted); font-size:.9rem; }
-    .plan-label { color:var(--muted); font-size:.68rem; letter-spacing:.12em; font-weight:750; }
-    .plan-card ul { margin:17px 0; padding-left:18px; color:var(--muted); font-size:.86rem; }
-    .plan-card li+li { margin-top:6px; }
-    .plan-note { display:inline-flex; align-self:flex-start; margin-top:auto; padding:5px 9px; color:var(--text); border:1px solid var(--line); border-radius:7px; font-size:.75rem; }
-    .plan-card.featured { border-color:#ffffff; background:#171717; }
-    @media(max-width:760px){ .plans-grid{grid-template-columns:1fr 1fr;} }
-    @media(max-width:560px){ .plans-grid{grid-template-columns:1fr;} }
 
   
     /* Keyboard focus: maintain a visible, high-contrast outline in the monochrome theme. */
@@ -177,7 +166,7 @@
     .hero { grid-template-columns:minmax(0,1.5fr) minmax(230px,.7fr); gap:9vw; padding:112px 0 96px; align-items:end; }
     .hero-copy { max-width:720px; }
     .eyebrow { color:#c9c5bb; font-size:.68rem; letter-spacing:.18em; font-weight:600; }
-    h1 { max-width:760px; margin:18px 0 22px; font-family:Georgia,"Times New Roman",serif; font-weight:400; font-size:clamp(3.1rem,7.8vw,6.4rem); line-height:.98; letter-spacing:-.065em; }
+    h1 { max-width:760px; margin:18px 0 22px; font-family:Georgia,"Times New Roman",serif; font-weight:400; font-size:clamp(3rem,6.4vw,5.2rem); line-height:1.04; letter-spacing:-.065em; }
     .lead { max-width:510px; font-size:1rem; line-height:1.8; color:#aaa79f; }
     .hero-actions { align-items:center; gap:22px; margin-top:30px; }
     .text-link { color:#dedbd2; font-size:.88rem; border-bottom:1px solid #67645e; padding-bottom:4px; }
@@ -209,16 +198,19 @@
     .card p { color:#aaa79f; line-height:1.8; }
     .tags { margin-top:13px; }
     .tag { padding:2px 0; margin-right:12px; color:#918e86; background:none; border-radius:0; font-size:.69rem; }
-    .project-state { margin-top:15px; padding:4px 0; border:0; border-bottom:1px solid #555; border-radius:0; color:#cac6bd; font-size:.68rem; }
+    #projects .project-state, #projects .project-state.planned, #projects .project-state.working {
+      display:inline-flex; justify-self:start; width:max-content; max-width:100%;
+      margin-top:15px; padding:4px 0; color:#cac6bd; background:transparent;
+      border:0; border-bottom:1px solid #555; border-radius:0; font-size:.68rem;
+    }
     #projects .hero-actions { margin-top:18px; }
     #projects .hero-actions .btn { margin-top:0; }
     #services .grid { grid-template-columns:1.1fr .9fr .9fr; gap:0; border-top:1px solid #464646; border-bottom:1px solid #343434; }
     #services .card { padding:25px 24px 27px 0; border:0; border-right:1px solid #343434; border-radius:0; background:transparent; }
     #services .card+ .card { padding-left:24px; }
     #services .card:last-child { border-right:0; }
-    #services .card h3 { margin:20px 0 8px; font-family:Georgia,"Times New Roman",serif; font-size:1.3rem; font-weight:400; }
+    #services .card h3 { margin:20px 0 8px; font-family:Arial,Helvetica,sans-serif; font-size:1rem; font-weight:600; }
     .status-pill { border-radius:2px; }
-    .plans-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:0; border-top:1px solid #666; }
     .plan-card { min-height:100%; padding:22px 25px 24px 0; background:transparent; border:0; border-right:1px solid #343434; border-radius:0; }
     .plan-card+.plan-card { padding-left:25px; }
     .plan-card:last-child { border-right:0; }
@@ -245,8 +237,6 @@
       #projects .card:first-child { padding-right:24px; }
       #services .card { padding-right:16px; }
       #services .card+.card { padding-left:16px; }
-      .plan-card { padding-right:16px; }
-      .plan-card+.plan-card { padding-left:16px; }
     }
     @media(max-width:650px) {
       .wrap { width:calc(100% - 32px); }
@@ -255,7 +245,7 @@
       .nav-links { gap:12px; }
       .nav-links a { font-size:.75rem; }
       .hero { grid-template-columns:1fr; gap:42px; padding:70px 0 58px; }
-      h1 { font-size:clamp(3rem,14vw,4.8rem); }
+      h1 { font-size:clamp(2.85rem,12vw,4.2rem); }
       .profile { margin:0; max-width:100%; padding-left:17px; }
       #projects .grid { grid-template-columns:1fr; }
       #projects .card:first-child { grid-row:auto; padding-right:0; border-right:0; border-bottom:1px solid #343434; }
@@ -265,10 +255,6 @@
       #services .card,#services .card+.card { padding:20px 0; border-right:0; border-bottom:1px solid #343434; }
       #services .card:last-child { border-bottom:0; }
       .section-heading { flex-direction:column; align-items:flex-start; gap:11px; }
-      .plans-grid { grid-template-columns:1fr; }
-      .plan-card,.plan-card+.plan-card { padding:22px 0; border-right:0; border-bottom:1px solid #343434; }
-      .plan-card ul { min-height:0; }
-      .plan-card p { min-height:0; }
       .profile-identity { gap:12px; }
     }
     @media(max-width:430px) {
@@ -278,6 +264,21 @@
       .nav-links a { font-size:.72rem; }
       .account-trigger { font-size:.75rem; }
       .hero { padding-top:52px; }
+    }
+
+    /* People section */
+    #team .team-list { border-top:1px solid #464646; }
+    #team .team-member { display:grid; grid-template-columns:minmax(190px,1fr) minmax(190px,.8fr) minmax(220px,1.2fr); align-items:center; gap:20px; padding:19px 0; border-bottom:1px solid #343434; }
+    .team-person { display:flex; align-items:center; gap:12px; }
+    .team-avatar { display:grid; place-items:center; flex:0 0 42px; width:42px; height:42px; border:1px solid #5a5750; border-radius:50%; color:#eeeae1; font-size:.9rem; }
+    .team-avatar.owner { background:#191919; }
+    .team-person h3 { margin:0; font-size:.91rem; font-weight:600; }
+    .team-handle { margin:3px 0 0!important; color:#8f8b83!important; font-size:.7rem!important; }
+    .team-role { color:#dedad1; font-size:.76rem; }
+    .team-bio { margin:0; color:#99958d; font-size:.76rem; line-height:1.65; }
+    @media(max-width:760px) {
+      #team .team-member { grid-template-columns:28px minmax(0,1fr); gap:10px 13px; }
+      .team-role,.team-bio { grid-column:2; }
     }
 
   </style>
@@ -292,6 +293,7 @@
           <a href="#projects" data-text="navProjects">Projects</a>
           <a href="#services" data-text="navServices">Features</a>
           <a href="#about" data-text="navAbout">About</a>
+          <a href="#team">People</a>
         </nav>
         <select class="language" id="languageSelect" aria-label="Language" hidden><option value="en">EN</option></select>
         <div class="account-area">
@@ -325,7 +327,7 @@
         </div>
       </div>
       <aside class="profile" aria-label="Website owner profile">
-        <div class="profile-topline"><span>THE PERSON BEHIND THIS</span><span>01 / 03</span></div>
+        <div class="profile-topline"><span>MADE BY LOCALLY</span></div>
         <div class="profile-identity">
           <div class="avatar-wrap">
             <img class="owner-avatar" id="ownerAvatar" alt="Owner profile picture" decoding="async" fetchpriority="high" hidden>
@@ -334,7 +336,7 @@
           </div>
           <div><h2 id="ownerName">『Łocally』</h2><p id="ownerHandle">@.locally.</p></div>
         </div>
-        <div class="profile-note"><span class="note-label">CURRENTLY INTO</span><p>Building small things, learning how they work, and making the next version a little better.</p></div>
+        <div class="profile-note"><span class="note-label">WHAT I DO</span><p>I work on the ideas, design and direction behind Shiroows.</p></div>
       </aside>
     </section>
 
@@ -381,9 +383,9 @@
           <p class="status-detail" id="botLastSeen" data-text="waitingHeartbeat">Waiting for the latest heartbeat.</p>
         </article>
         <article class="card">
-          <span class="card-mark">✦</span><h3 data-text="premiumTitle">Premium</h3>
-          <p data-text="premiumDescription">Extra features for servers that need more control.</p>
-          <div class="tags"><span class="tag" data-text="comingSoon">Coming soon</span></div>
+          <span class="card-mark">✦</span><h3>Server tools</h3>
+          <p>Tools to help keep a Discord server safe, clear and easy to manage.</p>
+          <div class="tags"><span class="tag">Moderation</span><span class="tag">Welcome</span><span class="tag">AutoMod</span></div>
         </article>
         <article class="card">
           <span class="card-mark">↗</span><h3 data-text="discordTitle">Discord community</h3>
@@ -393,57 +395,6 @@
       </div>
     </section>
 
-    <section id="plans">
-      <div class="section-heading">
-        <div><div class="eyebrow">Plans / at a glance</div><h2 class="section-title">Room to grow, without the guesswork.</h2></div>
-        <p class="section-description">Pick the amount of control you need. These are planned limits; pricing and activation are not available yet.</p>
-      </div>
-      <div class="plans-grid">
-        <article class="card plan-card">
-          <span class="plan-label">01 — THE BASICS</span><h3>Free</h3>
-          <div class="plan-limit"><strong>2</strong><span>servers</span></div>
-          <p>Useful everyday tools, with no approval step.</p>
-          <ul>
-            <li>Moderation commands and case history</li>
-            <li>Essential logs and spam filters</li>
-            <li>Welcome, rules and basic verification</li>
-            <li>Autoroles and simple role menus</li>
-            <li>Quick-start presets</li>
-          </ul>
-          <span class="plan-note">Free to use · no approval</span>
-        </article>
-        <article class="card plan-card">
-          <span class="plan-label">02 — MORE CONTROL</span><h3>Advanced</h3>
-          <div class="plan-limit"><strong>6</strong><span>servers</span></div>
-          <p>More room for communities that need deeper setup.</p>
-          <ul>
-            <li>Everything in Free</li>
-            <li>Advanced AutoMod and anti-raid rules</li>
-            <li>Searchable logs and export tools</li>
-            <li>Custom commands and embed builder</li>
-            <li>Tickets, polls, suggestions and starboard</li>
-            <li>Reusable settings across servers</li>
-          </ul>
-          <span class="plan-note">Planned</span>
-        </article>
-        <article class="card plan-card featured">
-          <span class="plan-label">03 — FULL WORKSPACE</span><h3>Premium+</h3>
-          <div class="plan-limit"><strong>∞</strong><span>servers</span></div>
-          <p>For people managing several communities at once.</p>
-          <ul>
-            <li>Everything in Advanced</li>
-            <li>Unlimited servers, subject to fair use</li>
-            <li>Multi-server templates and bulk setup</li>
-            <li>Automation workflows and scheduled posts</li>
-            <li>Configuration backup and restore</li>
-            <li>Extended history and advanced insights</li>
-          </ul>
-          <span class="plan-note">Planned</span>
-        </article>
-      </div>
-      <p class="plan-footnote">Plan features are a product proposal, not an active entitlement yet. Payments are not enabled.</p>
-    </section>
-
     <section id="about">
       <div class="section-heading">
         <div><div class="eyebrow" data-text="aboutEyebrow">A little about me</div><h2 class="section-title" data-text="aboutTitle">About</h2></div>
@@ -451,6 +402,34 @@
       <div class="about-grid">
         <article class="card"><h3 id="aboutName">Locally</h3><p data-text="aboutBody">I’m Locally. I enjoy learning by building websites, Discord bots, and small personal projects.</p></article>
 
+      </div>
+    </section>
+
+    <section id="team">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow">The people behind it</div>
+          <h2 class="section-title">Made by two people.</h2>
+        </div>
+        <p class="section-description">Shiroows is a small project, built with different strengths and a shared interest in making things.</p>
+      </div>
+      <div class="team-list">
+        <article class="team-member">
+          <div class="team-person">
+            <div class="team-avatar owner">L</div>
+            <div><h3>Locally</h3><p class="team-handle">@.locally.</p></div>
+          </div>
+          <div class="team-role">Founder · Project direction</div>
+          <p class="team-bio">Works on the ideas, design, website and the main direction of Shiroows.</p>
+        </article>
+        <article class="team-member">
+          <div class="team-person">
+            <div class="team-avatar">Z</div>
+            <div><h3>Zaderoith</h3><p class="team-handle">@zaderoith</p></div>
+          </div>
+          <div class="team-role">Developer · Coding and English</div>
+          <p class="team-bio">Helps with coding, technical ideas and English writing.</p>
+        </article>
       </div>
     </section>
   </main>
