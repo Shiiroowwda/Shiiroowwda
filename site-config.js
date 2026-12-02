@@ -14,6 +14,9 @@ window.SHIROOWS_CONFIG = {
     avatarUrl: "https://cdn.discordapp.com/avatars/1347469355062919278/eeda8d58a95e5f81bcb74e338116dd44.png?size=128",
     decorationUrl: "https://cdn.discordapp.com/avatar-decoration-presets/a_c7d0b92c2c06bbb3fed297b34a51d5e5.png?size=256"
   },
+  team: {
+    zaderoithDiscordId: "1287292316410712109"
+  },
   links: {
     discord: "https://discord.gg/MS2serV3Vu",
     botStatusApi: "https://shiroows-api.ahdaismyname.workers.dev/bot-status"

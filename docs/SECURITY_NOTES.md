@@ -26,7 +26,12 @@ This is a practical checklist for the current static website and the planned bot
 
 ## Discord team profile note
 
-The owner profile can use the official Discord `/users/@me` response after owner OAuth login and the public profile record synced to Supabase. The Worker does not currently expose a public Discord user lookup route. Zaderoith's public avatar and display name must not be guessed. Add the Discord numeric user ID to the allow-list and implement the lookup server-side with a Worker secret before marking that profile as verified.
+- The public owner profile is read from `public.site_owner_profile` and only the owner account can update it.
+- Zaderoith's profile is stored in `public.team_profiles`. The public role can read only the display fields; the internal Supabase user UUID is not granted to public API roles.
+- RLS pins the update policy to the verified Supabase Auth user UUID and Discord user ID for Zaderoith. No insert or delete permission is granted to browser users.
+- When that exact account signs in, the page fetches `/users/@me` from Discord using the Supabase provider token and updates only the profile fields. The public card reads the resulting row.
+- Avatar and decoration URLs are restricted to HTTPS Discord CDN hosts by both database checks and frontend validation.
+- The verified Discord identity is already present in `auth.identities`; the page no longer relies on a hard-coded placeholder to show the public profile.
 
 ## Current deployment limits
 
