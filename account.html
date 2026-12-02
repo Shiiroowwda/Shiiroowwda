@@ -69,7 +69,11 @@
     .btn:not(.primary):hover { background:#191919; border-color:#ffffff; }
     .avatar { background:#191919; border-color:#555555; }
 
-  </style>
+  
+    /* Keyboard focus: maintain a visible, high-contrast outline in the monochrome theme. */
+    :focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { border-radius: 4px; }
+</style>
 </head>
 <body>
   <header>
