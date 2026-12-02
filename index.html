@@ -154,7 +154,133 @@
     /* Keyboard focus: maintain a visible, high-contrast outline in the monochrome theme. */
     :focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; }
     a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { border-radius: 4px; }
-</style>
+
+    /* Editorial layout: deliberately varied rhythm, fewer repeated dashboard-style cards. */
+    :root {
+      --bg:#080808; --surface:#111111; --surface-raised:#191919; --line:#343434;
+      --text:#f2f0eb; --muted:#aaa79f; --accent:#e9e5dc; --accent-strong:#f2f0eb;
+      --success:#d4d1c8; --danger:#c9c6bd; --radius:3px; --width:1120px;
+    }
+    body { background:var(--bg); color:var(--text); font-family:Arial,Helvetica,sans-serif; }
+    .wrap { width:min(var(--width),calc(100% - 64px)); }
+    .site-header { background:rgba(8,8,8,.96); border-bottom:1px solid #292929; }
+    .nav { min-height:76px; }
+    .brand { font-size:1.28rem; letter-spacing:-.06em; }
+    .nav-links { gap:25px; }
+    .nav-links a { font-size:.82rem; letter-spacing:.01em; }
+    .btn { min-height:43px; padding:10px 16px; border-radius:2px; background:#101010; border-color:#666; }
+    .btn:hover { background:#1a1a1a; border-color:#dedbd2; }
+    .btn.primary { background:#eeeae1; color:#090909; border-color:#eeeae1; }
+    .btn.primary:hover { background:#d5d1c8; }
+    .account-trigger { border-radius:2px; border-color:#555; background:transparent; }
+    .account-menu { border-radius:2px; background:#111; border-color:#555; box-shadow:0 18px 44px rgba(0,0,0,.45); }
+    .hero { grid-template-columns:minmax(0,1.5fr) minmax(230px,.7fr); gap:9vw; padding:112px 0 96px; align-items:end; }
+    .hero-copy { max-width:720px; }
+    .eyebrow { color:#c9c5bb; font-size:.68rem; letter-spacing:.18em; font-weight:600; }
+    h1 { max-width:760px; margin:18px 0 22px; font-family:Georgia,"Times New Roman",serif; font-weight:400; font-size:clamp(3.1rem,7.8vw,6.4rem); line-height:.98; letter-spacing:-.065em; }
+    .lead { max-width:510px; font-size:1rem; line-height:1.8; color:#aaa79f; }
+    .hero-actions { align-items:center; gap:22px; margin-top:30px; }
+    .text-link { color:#dedbd2; font-size:.88rem; border-bottom:1px solid #67645e; padding-bottom:4px; }
+    .profile { align-self:end; width:100%; max-width:300px; margin:0 0 8px auto; padding:0 0 0 22px; text-align:left; background:transparent; border:0; border-left:1px solid #555; border-radius:0; }
+    .profile-topline { display:flex; justify-content:space-between; gap:10px; margin-bottom:25px; color:#77746d; font-size:.58rem; letter-spacing:.14em; }
+    .profile-identity { display:flex; align-items:center; gap:15px; }
+    .avatar-wrap { width:76px; height:76px; flex:0 0 76px; margin:0; }
+    .owner-avatar,.owner-avatar-fallback { width:64px; height:64px; border-radius:16px; }
+    .owner-decoration { width:76px; height:76px; }
+    .owner-avatar-fallback { font-size:1.5rem; }
+    .profile h2 { font-family:Georgia,"Times New Roman",serif; font-size:1.1rem; font-weight:400; }
+    .profile p { color:#aaa79f; font-size:.82rem; }
+    .profile-note { margin-top:28px; padding-top:15px; border-top:1px solid #343434; }
+    .note-label { color:#77746d; font-size:.58rem; letter-spacing:.16em; }
+    .profile-note p { max-width:245px; margin:8px 0 0; line-height:1.7; color:#aaa79f; font-size:.78rem; }
+    section { padding:34px 0 66px; }
+    .section-heading { align-items:end; margin-bottom:27px; }
+    h2.section-title { max-width:570px; margin-top:9px; font-family:Georgia,"Times New Roman",serif; font-size:clamp(2rem,4.2vw,3.15rem); font-weight:400; line-height:1.05; letter-spacing:-.05em; }
+    .section-description { max-width:360px; font-size:.88rem; line-height:1.8; }
+    #projects .grid { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(260px,.75fr); gap:0 44px; border-top:1px solid #464646; }
+    #projects .card { padding:25px 0; border:0; border-bottom:1px solid #343434; border-radius:0; background:transparent; }
+    #projects .card:first-child { grid-row:span 2; padding-right:44px; border-right:1px solid #343434; border-bottom:0; }
+    #projects .card:first-child h3 { max-width:480px; margin:25px 0 12px; font-family:Georgia,"Times New Roman",serif; font-size:2.25rem; font-weight:400; letter-spacing:-.04em; }
+    #projects .card:not(:first-child) { display:grid; grid-template-columns:36px minmax(0,1fr); align-content:start; column-gap:13px; }
+    #projects .card:not(:first-child) .card-mark { grid-row:span 4; }
+    #projects .card:not(:first-child) h3 { margin:0 0 6px; }
+    .card-mark { color:#e8e4dc; background:transparent; border:1px solid #555; border-radius:2px; }
+    .card h3 { font-size:1rem; letter-spacing:-.02em; }
+    .card p { color:#aaa79f; line-height:1.8; }
+    .tags { margin-top:13px; }
+    .tag { padding:2px 0; margin-right:12px; color:#918e86; background:none; border-radius:0; font-size:.69rem; }
+    .project-state { margin-top:15px; padding:4px 0; border:0; border-bottom:1px solid #555; border-radius:0; color:#cac6bd; font-size:.68rem; }
+    #projects .hero-actions { margin-top:18px; }
+    #projects .hero-actions .btn { margin-top:0; }
+    #services .grid { grid-template-columns:1.1fr .9fr .9fr; gap:0; border-top:1px solid #464646; border-bottom:1px solid #343434; }
+    #services .card { padding:25px 24px 27px 0; border:0; border-right:1px solid #343434; border-radius:0; background:transparent; }
+    #services .card+ .card { padding-left:24px; }
+    #services .card:last-child { border-right:0; }
+    #services .card h3 { margin:20px 0 8px; font-family:Georgia,"Times New Roman",serif; font-size:1.3rem; font-weight:400; }
+    .status-pill { border-radius:2px; }
+    .plans-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:0; border-top:1px solid #666; }
+    .plan-card { min-height:100%; padding:22px 25px 24px 0; background:transparent; border:0; border-right:1px solid #343434; border-radius:0; }
+    .plan-card+.plan-card { padding-left:25px; }
+    .plan-card:last-child { border-right:0; }
+    .plan-card.featured { background:transparent; border-color:#343434; }
+    .plan-label { color:#8d8981; font-size:.61rem; letter-spacing:.14em; }
+    .plan-card h3 { margin:14px 0 0; font-family:Georgia,"Times New Roman",serif; font-size:1.7rem; font-weight:400; }
+    .plan-limit { display:flex; align-items:baseline; gap:9px; margin:10px 0 14px; }
+    .plan-limit strong { font-family:Georgia,"Times New Roman",serif; font-size:3.2rem; line-height:1; font-weight:400; letter-spacing:-.06em; }
+    .plan-limit span { color:#9b978e; font-size:.78rem; }
+    .plan-card p { min-height:48px; line-height:1.65; }
+    .plan-card ul { min-height:225px; margin:17px 0 20px; padding-left:17px; color:#aaa79f; font-size:.8rem; line-height:1.75; }
+    .plan-card li+li { margin-top:6px; }
+    .plan-note { padding:6px 0; border:0; border-top:1px solid #56534d; border-radius:0; color:#d6d2c9; font-size:.7rem; }
+    .plan-footnote { margin:15px 0 0; color:#77746d; font-size:.74rem; line-height:1.7; }
+    #about .section-heading { margin-bottom:18px; }
+    #about .card { max-width:720px; padding:21px 0 0; border:0; border-top:1px solid #555; border-radius:0; background:transparent; }
+    #about .card h3 { font-family:Georgia,"Times New Roman",serif; font-size:1.45rem; font-weight:400; }
+    #about .card p { max-width:680px; }
+    footer { margin-top:5px; border-color:#343434; font-size:.72rem; }
+    @media(max-width:850px) {
+      .wrap { width:min(var(--width),calc(100% - 42px)); }
+      .hero { gap:38px; padding:78px 0 70px; }
+      #projects .grid { gap:0 24px; }
+      #projects .card:first-child { padding-right:24px; }
+      #services .card { padding-right:16px; }
+      #services .card+.card { padding-left:16px; }
+      .plan-card { padding-right:16px; }
+      .plan-card+.plan-card { padding-left:16px; }
+    }
+    @media(max-width:650px) {
+      .wrap { width:calc(100% - 32px); }
+      .nav { min-height:66px; }
+      .nav-right { width:auto; margin-left:auto; }
+      .nav-links { gap:12px; }
+      .nav-links a { font-size:.75rem; }
+      .hero { grid-template-columns:1fr; gap:42px; padding:70px 0 58px; }
+      h1 { font-size:clamp(3rem,14vw,4.8rem); }
+      .profile { margin:0; max-width:100%; padding-left:17px; }
+      #projects .grid { grid-template-columns:1fr; }
+      #projects .card:first-child { grid-row:auto; padding-right:0; border-right:0; border-bottom:1px solid #343434; }
+      #projects .card:first-child h3 { font-size:1.8rem; }
+      #projects .card:not(:first-child) { grid-template-columns:36px minmax(0,1fr); }
+      #services .grid { grid-template-columns:1fr; }
+      #services .card,#services .card+.card { padding:20px 0; border-right:0; border-bottom:1px solid #343434; }
+      #services .card:last-child { border-bottom:0; }
+      .section-heading { flex-direction:column; align-items:flex-start; gap:11px; }
+      .plans-grid { grid-template-columns:1fr; }
+      .plan-card,.plan-card+.plan-card { padding:22px 0; border-right:0; border-bottom:1px solid #343434; }
+      .plan-card ul { min-height:0; }
+      .plan-card p { min-height:0; }
+      .profile-identity { gap:12px; }
+    }
+    @media(max-width:430px) {
+      .nav { align-items:flex-start; flex-direction:column; gap:8px; padding:12px 0; }
+      .nav-right { width:100%; justify-content:space-between; }
+      .nav-links { gap:9px; }
+      .nav-links a { font-size:.72rem; }
+      .account-trigger { font-size:.75rem; }
+      .hero { padding-top:52px; }
+    }
+
+  </style>
 </head>
 <body>
   <header class="site-header">
@@ -189,23 +315,26 @@
 
   <main class="wrap">
     <section class="hero" id="home">
-      <div>
+      <div class="hero-copy">
         <div class="eyebrow" data-text="heroEyebrow">Hi, I’m Locally.</div>
         <h1 data-text="heroTitle">A small space for things I’m making.</h1>
         <p class="lead" data-text="heroDescription">I’m learning to build websites, Discord bots, and small personal projects.</p>
         <div class="hero-actions">
           <a class="btn primary" href="#projects" data-text="viewProjects">View projects</a>
-          <a class="btn" href="#about" data-text="aboutMe">About me</a>
+          <a class="text-link" href="#about" data-text="aboutMe">A little about me ↗</a>
         </div>
       </div>
       <aside class="profile" aria-label="Website owner profile">
-        <div class="avatar-wrap">
-          <img class="owner-avatar" id="ownerAvatar" alt="Owner profile picture" decoding="async" fetchpriority="high" hidden>
-          <div class="owner-avatar-fallback" id="ownerAvatarFallback" aria-hidden="true">L</div>
-          <img class="owner-decoration" id="ownerDecoration" alt="" aria-hidden="true" hidden>
+        <div class="profile-topline"><span>THE PERSON BEHIND THIS</span><span>01 / 03</span></div>
+        <div class="profile-identity">
+          <div class="avatar-wrap">
+            <img class="owner-avatar" id="ownerAvatar" alt="Owner profile picture" decoding="async" fetchpriority="high" hidden>
+            <div class="owner-avatar-fallback" id="ownerAvatarFallback" aria-hidden="true">L</div>
+            <img class="owner-decoration" id="ownerDecoration" alt="" aria-hidden="true" hidden>
+          </div>
+          <div><h2 id="ownerName">『Łocally』</h2><p id="ownerHandle">@.locally.</p></div>
         </div>
-        <h2 id="ownerName">『Łocally』</h2>
-        <p id="ownerHandle">@.locally.</p>
+        <div class="profile-note"><span class="note-label">CURRENTLY INTO</span><p>Building small things, learning how they work, and making the next version a little better.</p></div>
       </aside>
     </section>
 
@@ -266,29 +395,53 @@
 
     <section id="plans">
       <div class="section-heading">
-        <div><div class="eyebrow">Plans</div><h2 class="section-title">Choose your level of control</h2></div>
-        <p class="section-description">Plan details are a preview. Pricing and activation are not available yet.</p>
+        <div><div class="eyebrow">Plans / at a glance</div><h2 class="section-title">Room to grow, without the guesswork.</h2></div>
+        <p class="section-description">Pick the amount of control you need. These are planned limits; pricing and activation are not available yet.</p>
       </div>
       <div class="plans-grid">
         <article class="card plan-card">
-          <span class="plan-label">STARTER</span><h3>Free</h3>
-          <p>Core tools for approved servers.</p>
-          <ul><li>Server-owner approval required</li><li>Core moderation and logging</li><li>Basic AutoMod and welcome tools</li><li>One approved server</li></ul>
-          <span class="plan-note">Approval required</span>
+          <span class="plan-label">01 — THE BASICS</span><h3>Free</h3>
+          <div class="plan-limit"><strong>2</strong><span>servers</span></div>
+          <p>Useful everyday tools, with no approval step.</p>
+          <ul>
+            <li>Moderation commands and case history</li>
+            <li>Essential logs and spam filters</li>
+            <li>Welcome, rules and basic verification</li>
+            <li>Autoroles and simple role menus</li>
+            <li>Quick-start presets</li>
+          </ul>
+          <span class="plan-note">Free to use · no approval</span>
         </article>
         <article class="card plan-card">
-          <span class="plan-label">ADVANCED</span><h3>Premium</h3>
-          <p>More control and deeper configuration for one server.</p>
-          <ul><li>Advanced AutoMod rules</li><li>Expanded audit logs</li><li>Custom commands and embeds</li><li>Advanced role tools</li><li>One server</li></ul>
-          <span class="plan-note">Coming soon</span>
+          <span class="plan-label">02 — MORE CONTROL</span><h3>Advanced</h3>
+          <div class="plan-limit"><strong>6</strong><span>servers</span></div>
+          <p>More room for communities that need deeper setup.</p>
+          <ul>
+            <li>Everything in Free</li>
+            <li>Advanced AutoMod and anti-raid rules</li>
+            <li>Searchable logs and export tools</li>
+            <li>Custom commands and embed builder</li>
+            <li>Tickets, polls, suggestions and starboard</li>
+            <li>Reusable settings across servers</li>
+          </ul>
+          <span class="plan-note">Planned</span>
         </article>
         <article class="card plan-card featured">
-          <span class="plan-label">EXTENDED</span><h3>Premium+</h3>
-          <p>Higher limits and expanded tools for growing communities.</p>
-          <ul><li>Everything in Premium</li><li>Up to three servers</li><li>Advanced automation and role management</li><li>Extended log retention</li><li>Priority configuration support</li></ul>
-          <span class="plan-note">Coming soon</span>
+          <span class="plan-label">03 — FULL WORKSPACE</span><h3>Premium+</h3>
+          <div class="plan-limit"><strong>∞</strong><span>servers</span></div>
+          <p>For people managing several communities at once.</p>
+          <ul>
+            <li>Everything in Advanced</li>
+            <li>Unlimited servers, subject to fair use</li>
+            <li>Multi-server templates and bulk setup</li>
+            <li>Automation workflows and scheduled posts</li>
+            <li>Configuration backup and restore</li>
+            <li>Extended history and advanced insights</li>
+          </ul>
+          <span class="plan-note">Planned</span>
         </article>
       </div>
+      <p class="plan-footnote">Plan features are a product proposal, not an active entitlement yet. Payments are not enabled.</p>
     </section>
 
     <section id="about">
