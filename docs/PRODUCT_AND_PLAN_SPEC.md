@@ -7,7 +7,7 @@ This document is the current source of truth for the planned public plan limits 
 ## People behind Shiroows
 
 - **Locally — Founder / project direction:** works on the ideas, design, website and overall direction.
-- **Zaderoith — Developer / coding and English:** helps with coding, technical ideas and English writing.
+- **Zaderoith — Developer / coding and English:** helps with coding, technical ideas and English writing. His public Discord profile is pending a verified Discord user ID; do not invent an avatar or provider identity.
 
 ## Plan limits
 

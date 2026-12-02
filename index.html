@@ -3,7 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080808">
+  <meta name="theme-color" content="#11120f">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.discordapp.com https://media.discordapp.net https://woofpetixocdymxxstsc.supabase.co; connect-src 'self' https://woofpetixocdymxxstsc.supabase.co wss://woofpetixocdymxxstsc.supabase.co https://shiroows-api.ahdaismyname.workers.dev https://discord.com; font-src 'self' data:; frame-src 'none'; form-action 'self';">
   <meta name="description" content="Shiroows — projects, Discord tools, and things in progress.">
   <title>Shiroows — Personal Space</title>
   <style>
@@ -281,6 +283,106 @@
       .team-role,.team-bio { grid-column:2; }
     }
 
+ 
+    /* Softer charcoal + warm sage palette. Keep contrast readable without pure-white panels. */
+    :root {
+      --bg:#11120f;
+      --surface:#191a17;
+      --surface-raised:#20221e;
+      --line:#383a34;
+      --text:#deded5;
+      --muted:#a5a69b;
+      --accent:#b8bcae;
+      --accent-strong:#c5c8bb;
+    }
+    body { background:var(--bg); color:var(--text); }
+    .site-header { background:rgba(17,18,15,.94); border-color:#30322c; }
+    .brand span,.eyebrow,.card-mark { color:#b8bcae; }
+    .btn,.account-trigger { color:#d7d8ce; background:#191a17; border-color:#50534a; }
+    .btn:hover,.btn:not(.primary):hover,.account-trigger:hover { background:#23251f; border-color:#777b6e; }
+    .btn.primary { color:#171813; background:#c5c8bb; border-color:#c5c8bb; }
+    .btn.primary:hover { background:#d0d2c7; border-color:#d0d2c7; }
+    .profile,.card,.account-menu { background:#171815; border-color:#34372f; }
+    .card-mark { color:#b8bcae; background:#20221e; border-color:#484b42; }
+    .tag,.project-state { color:#c2c4b9; background:#20221e; border-color:#42453c; }
+    .status-pill,.status-pill.online,.status-pill.offline,.status-pill.error { color:#c3c5ba; border-color:#51544b; }
+    .status-dot,.status-pill.online .status-dot { background:#b8bcae; }
+    .status-pill.offline .status-dot,.status-pill.error .status-dot { background:#8c8f84; }
+    .btn:focus-visible,.account-trigger:focus-visible,.profile-arrow:focus-visible,.profile-dot:focus-visible {
+      outline:2px solid #aeb4a3; outline-offset:3px;
+    }
+    .profile {
+      max-width:330px;
+      padding-left:24px;
+      border-left:1px solid #42453d;
+      border-radius:0;
+    }
+    :focus-visible { outline:2px solid #aeb4a3; outline-offset:3px; }
+    .profile-topline {
+      display:flex; justify-content:space-between; gap:12px; align-items:center;
+      margin-bottom:23px; color:#898d81; font-size:.58rem; letter-spacing:.13em;
+    }
+    .profile-slide-hint { color:#777b70; letter-spacing:.1em; }
+    .profile-slides { min-height:194px; }
+    .profile-slide { animation:profileIn .22s ease both; }
+    .profile-slide[hidden] { display:none!important; }
+    @keyframes profileIn { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+    .profile-identity { display:flex; align-items:center; gap:15px; min-height:76px; }
+    .avatar-wrap { position:relative; display:grid; place-items:center; width:76px; height:76px; flex:0 0 76px; margin:0; }
+    .owner-avatar,.owner-avatar-fallback { width:64px; height:64px; border-radius:17px; }
+    .owner-avatar { object-fit:cover; border:1px solid #46493f; background:#22241e; }
+    .owner-avatar-fallback {
+      display:grid; place-items:center; color:#deded5; background:#262920;
+      border:1px solid #4b4e44; font-size:1.4rem; font-weight:600;
+    }
+    .owner-avatar-fallback[hidden] { display:none!important; }
+    .owner-decoration { position:absolute; inset:0; width:76px; height:76px; object-fit:contain; pointer-events:none; }
+    .profile-person-copy { min-width:0; }
+    .profile h2 { margin:0; color:#e1e1d9; font-family:Arial,Helvetica,sans-serif; font-size:1rem; font-weight:650; letter-spacing:-.02em; }
+    .profile p { margin:3px 0 0; color:#a6a89d; font-size:.78rem; }
+    .profile-source { display:inline-block; margin-top:7px; color:#92978a; font-size:.61rem; letter-spacing:.04em; }
+    .profile-source.pending { color:#aaa18e; }
+    .profile-role { margin:22px 0 0; color:#c6c8bc; font-size:.8rem; font-weight:600; }
+    .profile-note { margin-top:18px; padding-top:13px; border-top:1px solid #34372f; }
+    .note-label { color:#85897d; font-size:.57rem; letter-spacing:.15em; }
+    .profile-note p { max-width:250px; margin:7px 0 0; color:#a9ab9f; font-size:.76rem; line-height:1.7; }
+    .profile-discord-link { display:inline-block; margin-top:14px; color:#b8bcae; font-size:.7rem; border-bottom:1px solid #55594e; padding-bottom:3px; }
+    .profile-discord-link:hover { color:#d4d6ca; border-color:#8b9180; }
+    .profile-controls { display:flex; align-items:center; justify-content:space-between; margin-top:19px; padding-top:13px; border-top:1px solid #30332d; }
+    .profile-arrow {
+      display:grid; place-items:center; width:34px; height:32px; color:#c5c8bb;
+      background:#1b1d18; border:1px solid #45483f; border-radius:2px;
+      transition:background .16s,border-color .16s,color .16s;
+    }
+    .profile-arrow:hover:not(:disabled) { color:#e3e3d9; background:#272a22; border-color:#73786a; }
+    .profile-arrow:disabled { opacity:.35; cursor:default; }
+    .profile-dots { display:flex; align-items:center; justify-content:center; gap:9px; }
+    .profile-dot { width:7px; height:7px; padding:0; background:#54584d; border:0; border-radius:50%; cursor:pointer; }
+    .profile-dot.is-active { width:19px; background:#b2b7a7; border-radius:10px; }
+    .profile-slide[hidden] { display:none!important; }
+    .hero { grid-template-columns:minmax(0,1.5fr) minmax(250px,.72fr); gap:8vw; }
+    h1 { color:#e1e0d8; }
+    h2.section-title,#projects .card:first-child h3,#about .card h3 { color:#d9d9d0; }
+    .lead,.section-description,.card p { color:#a7a99e; }
+    .text-link { color:#c5c8bb; border-color:#5a5e52; }
+    #projects .grid { border-color:#3a3d35; }
+    #projects .card,#services .card { border-color:#33362f; }
+    #projects .project-state,#projects .project-state.planned,#projects .project-state.working {
+      color:#adb1a3; border-color:#55594f; background:transparent;
+    }
+    #services .grid { border-color:#3a3d35; }
+    #services .card { border-right-color:#33362f; }
+    footer { border-color:#34372f; color:#96998e; }
+    @media(max-width:650px) {
+      .profile { max-width:100%; padding-left:17px; }
+      .profile-slides { min-height:0; }
+      .profile-role { margin-top:17px; }
+      .profile-note { margin-top:14px; }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      .profile-slide { animation:none; }
+    }
+
   </style>
 </head>
 <body>
@@ -293,7 +395,6 @@
           <a href="#projects" data-text="navProjects">Projects</a>
           <a href="#services" data-text="navServices">Features</a>
           <a href="#about" data-text="navAbout">About</a>
-          <a href="#team">People</a>
         </nav>
         <select class="language" id="languageSelect" aria-label="Language" hidden><option value="en">EN</option></select>
         <div class="account-area">
@@ -326,17 +427,64 @@
           <a class="text-link" href="#about" data-text="aboutMe">A little about me ↗</a>
         </div>
       </div>
-      <aside class="profile" aria-label="Website owner profile">
-        <div class="profile-topline"><span>MADE BY LOCALLY</span></div>
-        <div class="profile-identity">
-          <div class="avatar-wrap">
-            <img class="owner-avatar" id="ownerAvatar" alt="Owner profile picture" decoding="async" fetchpriority="high" hidden>
-            <div class="owner-avatar-fallback" id="ownerAvatarFallback" aria-hidden="true">L</div>
-            <img class="owner-decoration" id="ownerDecoration" alt="" aria-hidden="true" hidden>
-          </div>
-          <div><h2 id="ownerName">『Łocally』</h2><p id="ownerHandle">@.locally.</p></div>
+      <aside class="profile" aria-label="People behind Shiroows">
+        <div class="profile-topline">
+          <span>PEOPLE BEHIND SHIROOWS</span>
+          <span class="profile-slide-hint">MEET THE TEAM</span>
         </div>
-        <div class="profile-note"><span class="note-label">WHAT I DO</span><p>I work on the ideas, design and direction behind Shiroows.</p></div>
+
+        <div class="profile-slides" id="profileSlides" aria-live="polite">
+          <article class="profile-slide is-active" data-profile-slide="0">
+            <div class="profile-identity">
+              <div class="avatar-wrap">
+                <img class="owner-avatar" id="ownerAvatar" alt="Locally's Discord avatar" decoding="async" fetchpriority="high" hidden>
+                <div class="owner-avatar-fallback" id="ownerAvatarFallback" aria-hidden="true">L</div>
+                <img class="owner-decoration" id="ownerDecoration" alt="" aria-hidden="true" hidden>
+              </div>
+              <div class="profile-person-copy">
+                <h2 id="ownerName">『Łocally』</h2>
+                <p id="ownerHandle">@.locally.</p>
+                <span class="profile-source" id="ownerProfileSource">Discord profile</span>
+              </div>
+            </div>
+            <p class="profile-role">Founder · Project direction</p>
+            <div class="profile-note">
+              <span class="note-label">WHAT I DO</span>
+              <p>Ideas, design, website and the direction of Shiroows.</p>
+            </div>
+            <a class="profile-discord-link" id="ownerDiscordLink" href="https://discord.com/users/1347469355062919278" target="_blank" rel="noopener noreferrer">View Discord profile ↗</a>
+          </article>
+
+          <article class="profile-slide" data-profile-slide="1" hidden>
+            <div class="profile-identity">
+              <div class="avatar-wrap">
+                <img class="owner-avatar" id="zaderoithAvatar" alt="Zaderoith's Discord avatar" decoding="async" hidden>
+                <div class="owner-avatar-fallback" id="zaderoithAvatarFallback" aria-hidden="true">Z</div>
+                <img class="owner-decoration" id="zaderoithDecoration" alt="" aria-hidden="true" hidden>
+              </div>
+              <div class="profile-person-copy">
+                <h2 id="zaderoithName">Zaderoith</h2>
+                <p id="zaderoithHandle">@zaderoith</p>
+                <span class="profile-source pending" id="zaderoithProfileSource">Discord profile not linked yet</span>
+              </div>
+            </div>
+            <p class="profile-role">Developer · Coding and English</p>
+            <div class="profile-note">
+              <span class="note-label">WHAT HE DOES</span>
+              <p>Helps with coding, technical ideas and English writing.</p>
+            </div>
+            <a class="profile-discord-link" id="zaderoithDiscordLink" href="#" target="_blank" rel="noopener noreferrer" hidden>View Discord profile ↗</a>
+          </article>
+        </div>
+
+        <div class="profile-controls" aria-label="Team profile controls">
+          <button class="profile-arrow" id="profilePrevious" type="button" aria-label="Previous profile" disabled>←</button>
+          <div class="profile-dots">
+            <button class="profile-dot is-active" type="button" data-profile-index="0" aria-label="Show Locally profile" aria-pressed="true"></button>
+            <button class="profile-dot" type="button" data-profile-index="1" aria-label="Show Zaderoith profile" aria-pressed="false"></button>
+          </div>
+          <button class="profile-arrow" id="profileNext" type="button" aria-label="Next profile">→</button>
+        </div>
       </aside>
     </section>
 
@@ -405,33 +553,6 @@
       </div>
     </section>
 
-    <section id="team">
-      <div class="section-heading">
-        <div>
-          <div class="eyebrow">The people behind it</div>
-          <h2 class="section-title">Made by two people.</h2>
-        </div>
-        <p class="section-description">Shiroows is a small project, built with different strengths and a shared interest in making things.</p>
-      </div>
-      <div class="team-list">
-        <article class="team-member">
-          <div class="team-person">
-            <div class="team-avatar owner">L</div>
-            <div><h3>Locally</h3><p class="team-handle">@.locally.</p></div>
-          </div>
-          <div class="team-role">Founder · Project direction</div>
-          <p class="team-bio">Works on the ideas, design, website and the main direction of Shiroows.</p>
-        </article>
-        <article class="team-member">
-          <div class="team-person">
-            <div class="team-avatar">Z</div>
-            <div><h3>Zaderoith</h3><p class="team-handle">@zaderoith</p></div>
-          </div>
-          <div class="team-role">Developer · Coding and English</div>
-          <p class="team-bio">Helps with coding, technical ideas and English writing.</p>
-        </article>
-      </div>
-    </section>
   </main>
 
   <footer class="wrap">
@@ -491,6 +612,59 @@
         }
       }
 
+      function safeImageUrl(value) {
+        if (!value) return "";
+        try {
+          const url = new URL(String(value), window.location.origin);
+          if (url.protocol !== "https:") return "";
+          const discordHosts = ["cdn.discordapp.com", "media.discordapp.net"];
+          if (discordHosts.includes(url.hostname)) return url.href;
+          const supabaseHost = new URL(config.supabaseUrl).hostname;
+          if (url.hostname === supabaseHost &&
+              url.pathname.startsWith("/storage/v1/object/public/avatars/")) return url.href;
+          return "";
+        } catch (_error) {
+          return "";
+        }
+      }
+
+      const profileSlides = Array.from(document.querySelectorAll("[data-profile-slide]"));
+      const profileDots = Array.from(document.querySelectorAll("[data-profile-index]"));
+      const profilePrevious = document.getElementById("profilePrevious");
+      const profileNext = document.getElementById("profileNext");
+      let activeProfileIndex = 0;
+
+      function showTeamProfile(nextIndex) {
+        if (!profileSlides.length) return;
+        activeProfileIndex = (nextIndex + profileSlides.length) % profileSlides.length;
+        profileSlides.forEach(function(slide, index) {
+          const active = index === activeProfileIndex;
+          slide.hidden = !active;
+          slide.classList.toggle("is-active", active);
+          slide.setAttribute("aria-hidden", String(!active));
+        });
+        profileDots.forEach(function(dot, index) {
+          const active = index === activeProfileIndex;
+          dot.classList.toggle("is-active", active);
+          dot.setAttribute("aria-pressed", String(active));
+        });
+        profilePrevious.disabled = activeProfileIndex === 0;
+        profileNext.disabled = activeProfileIndex === profileSlides.length - 1;
+      }
+
+      profilePrevious.addEventListener("click", function() {
+        showTeamProfile(activeProfileIndex - 1);
+      });
+      profileNext.addEventListener("click", function() {
+        showTeamProfile(activeProfileIndex + 1);
+      });
+      profileDots.forEach(function(dot) {
+        dot.addEventListener("click", function() {
+          showTeamProfile(Number(dot.dataset.profileIndex));
+        });
+      });
+      showTeamProfile(0);
+
       function setMessage(message) { authMessage.textContent = message || ""; }
 
       function getDiscordId(user) {
@@ -507,6 +681,11 @@
         document.getElementById("ownerName").textContent = displayName;
         document.getElementById("aboutName").textContent = displayName;
         document.getElementById("ownerHandle").textContent = owner.username ? "@" + owner.username : getText("ownerBadge");
+        const ownerDiscordLink = document.getElementById("ownerDiscordLink");
+        if (ownerDiscordLink && /^\d{17,20}$/.test(String(config.ownerDiscordId || ""))) {
+          ownerDiscordLink.href = "https://discord.com/users/" + config.ownerDiscordId;
+          ownerDiscordLink.hidden = false;
+        }
 
         const avatar = document.getElementById("ownerAvatar");
         const fallback = document.getElementById("ownerAvatarFallback");
@@ -523,8 +702,9 @@
           fallback.hidden = true;
         };
 
-        if (owner.avatarUrl) {
-          avatar.src = owner.avatarUrl;
+        const safeAvatarUrl = safeImageUrl(owner.avatarUrl);
+        if (safeAvatarUrl) {
+          avatar.src = safeAvatarUrl;
           avatar.hidden = false;
         } else {
           avatar.removeAttribute("src");
@@ -533,8 +713,9 @@
         }
 
         decoration.onerror = function () { decoration.hidden = true; };
-        if (owner.decorationUrl) {
-          decoration.src = owner.decorationUrl;
+        const safeDecorationUrl = safeImageUrl(owner.decorationUrl);
+        if (safeDecorationUrl) {
+          decoration.src = safeDecorationUrl;
           decoration.hidden = false;
         } else {
           decoration.removeAttribute("src");
@@ -624,8 +805,9 @@
           accountAvatar.hidden = false;
           avatarFallback.hidden = true;
         };
-        if (profile.avatarUrl) {
-          accountAvatar.src = profile.avatarUrl;
+        const visitorAvatarUrl = safeImageUrl(profile.avatarUrl);
+        if (visitorAvatarUrl) {
+          accountAvatar.src = visitorAvatarUrl;
           accountAvatar.hidden = false;
         } else {
           accountAvatar.removeAttribute("src");
@@ -679,6 +861,8 @@
           }
         }
 
+        profile.avatarUrl = safeImageUrl(profile.avatarUrl) || null;
+        profile.decorationUrl = safeImageUrl(profile.decorationUrl) || null;
         localStorage.setItem(VISITOR_CACHE_KEY, JSON.stringify(profile));
         renderVisitor(profile);
 
