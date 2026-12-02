@@ -37,7 +37,7 @@ window.SHIROOWS_CONFIG = {
       botStatusTitle: "Bot status", botStatusDescription: "Current status of Shiroows Discord bot services.",
       checking: "Checking...", online: "Online", offline: "Offline", unavailable: "Status unavailable",
       waitingHeartbeat: "Waiting for the latest heartbeat.", lastHeartbeat: "Last heartbeat",
-      premiumTitle: "Premium", premiumDescription: "Advanced controls and expanded tools for one server.",
+      premiumTitle: "More tools", premiumDescription: "Compare Free, Advanced and Premium+ to find the right setup for your communities.",
       comingSoon: "Coming soon", discordTitle: "Discord community", discordDescription: "Project updates, suggestions, and conversations.",
       joinDiscord: "Open Discord server",
       aboutEyebrow: "A little about me", aboutTitle: "About",

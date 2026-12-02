@@ -73,7 +73,41 @@
     /* Keyboard focus: maintain a visible, high-contrast outline in the monochrome theme. */
     :focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; }
     a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { border-radius: 4px; }
-</style>
+
+    /* Account settings uses the same restrained, editorial treatment as the rest of the site. */
+    :root { --bg:#080808; --surface:#111; --surface2:#191919; --line:#373737; --text:#f1efe9; --muted:#a29f97; --accent:#e8e4da; --blue:#eeeae1; --radius:2px; --width:980px; }
+    body { background:#080808; color:#f1efe9; font-family:Arial,Helvetica,sans-serif; }
+    .wrap { width:min(var(--width),calc(100% - 64px)); }
+    header { border-color:#333; }
+    nav { min-height:76px; }
+    .brand { font-size:1.28rem; letter-spacing:-.06em; }
+    .back { font-size:.8rem; }
+    main { padding:84px 0 80px; }
+    .eyebrow { color:#99958c; font-size:.65rem; letter-spacing:.18em; }
+    h1 { max-width:700px; margin:13px 0 12px; font-family:Georgia,"Times New Roman",serif; font-size:clamp(2.8rem,7vw,5rem); font-weight:400; line-height:1; letter-spacing:-.06em; }
+    .intro { max-width:580px; margin-bottom:38px; color:#aaa69d; line-height:1.8; }
+    .panel { padding:24px 0; margin-top:0; border:0; border-top:1px solid #48453f; border-radius:0; background:transparent!important; }
+    .panel h2 { margin:0 0 18px; font-family:Georgia,"Times New Roman",serif; font-size:1.35rem; font-weight:400; }
+    .profile { gap:17px; }
+    .avatar { width:68px; height:68px; border-radius:14px; background:#191919; border-color:#4b4842; }
+    .profile-name { font-family:Georgia,"Times New Roman",serif; font-size:1.2rem; font-weight:400; }
+    .muted { color:#99958c; }
+    .details { gap:0 24px; border-top:1px solid #34312d; border-bottom:1px solid #34312d; }
+    .detail { padding:13px 0; border:0; border-bottom:1px solid #34312d; border-radius:0; background:transparent!important; }
+    .detail-label { color:#89857d; font-size:.67rem; letter-spacing:.06em; text-transform:uppercase; }
+    .detail-value { margin-top:3px; font-size:.82rem; }
+    .fields { gap:22px; }
+    .field label { color:#aaa69d; font-size:.77rem; }
+    .field input { padding:12px 0; border:0; border-bottom:1px solid #5a5750; border-radius:0; background:transparent!important; }
+    .field input:focus { border-color:#eeeae1; }
+    .btn { min-height:40px; padding:9px 15px; border:1px solid #6a665e; border-radius:2px; color:#eeeae1; background:transparent; }
+    .btn.primary { color:#080808; background:#eeeae1; border-color:#eeeae1; }
+    .btn.danger { color:#d0ccc3; background:transparent; border-color:#6a665e; }
+    .message { font-size:.77rem; color:#aaa69d; }
+    footer { border-color:#34312d; color:#88847c; }
+    @media(max-width:600px) { .wrap { width:calc(100% - 32px); } main { padding-top:55px; } }
+
+  </style>
 </head>
 <body>
   <header>
