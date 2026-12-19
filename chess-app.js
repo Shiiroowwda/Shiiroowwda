@@ -15,6 +15,11 @@ const state = {
   selectedKey: null,
   selectedMoves: [],
   selectedFen: null,
+  selectedStartFen: null,
+  currentMoveIndex: 0,
+  boardFlipped: false,
+  gameSearch: "",
+  gameFilter: "all",
   engineWorker: null,
   enginePromise: null,
   pendingSearch: null,
@@ -30,6 +35,7 @@ const PIECES = {
 };
 const PIECE_VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 };
 const CATEGORY_ORDER = ["Brilliant", "Best", "Great", "Excellent", "Good", "Inaccuracy", "Mistake", "Blunder"];
+const GAME_METRICS = [{"key":"Brilliant","icon":"✦","label":"Brilliant"},{"key":"Best","icon":"★","label":"Best"},{"key":"Great","icon":"◆","label":"Great"},{"key":"Excellent","icon":"✓","label":"Excellent"},{"key":"Good","icon":"●","label":"Good"},{"key":"Inaccuracy","icon":"!","label":"Inaccuracy"},{"key":"Mistake","icon":"?!","label":"Mistake"},{"key":"Blunder","icon":"×","label":"Blunder"},{"key":"Tricky","icon":"⚡","label":"Tricky"}];
 
 function setStatus(message, kind) {
   const el = $("statusMessage");
