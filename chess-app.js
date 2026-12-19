@@ -170,7 +170,7 @@ function renderConnection() {
   $("connectionState").textContent = state.user ? "Cloud saving on" : "Temporary session";
   $("accountHint").textContent = state.user
     ? "Your imported accounts and game reviews are private to your Discord-linked account."
-    : "Sign in with Discord to save imported games across devices. Local imports still work without signing in.";
+    : "Sign in before importing to save games across devices. Signed-out imports stay only in this browser tab."
 }
 function renderAccounts() {
   const host = $("connectedAccounts");
