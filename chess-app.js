@@ -167,6 +167,7 @@ function renderConnection() {
   $("loginButton").hidden = Boolean(state.user);
   $("signedInLabel").hidden = !state.user;
   $("signedInLabel").textContent = state.user ? "Saved to your Shiroows account" : "Local session only";
+  $("connectionState").textContent = state.user ? "Cloud saving on" : "Temporary session";
   $("accountHint").textContent = state.user
     ? "Your imported accounts and game reviews are private to your Discord-linked account."
     : "Sign in with Discord to save imported games across devices. Local imports still work without signing in.";
@@ -683,7 +684,7 @@ async function connectProfile() {
     const first = result.games[0] || state.games[0];
     if (first) await selectGame(gameKey(first));
     setImportStatus("Imported " + result.games.length + " games from " + result.account.username + "." +
-      (state.user ? " Saved to your account." : " Sign in to save them permanently."));
+      (state.user ? " Saved to your account." : " Temporary in this tab. Sign in before importing to save permanently."));
   } catch (error) {
     setImportStatus(error.message || "Profile import failed.");
   } finally {
@@ -722,7 +723,7 @@ async function importPgnFile(file) {
     }
     await selectGame(gameKey(imported[0]));
     setImportStatus("Imported " + imported.length + " game(s) from " + file.name +
-      (state.user ? " and saved them to your account." : ". Sign in to save them permanently."));
+      (state.user ? " and saved them to your account." : ". Temporary in this tab. Sign in before importing to save permanently."));
   } catch (error) {
     setImportStatus(error.message || "Could not import this PGN file.");
   } finally {
