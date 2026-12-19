@@ -266,16 +266,27 @@ function renderStats() {
 function renderGameList() {
   const host = $("gameList");
   host.replaceChildren();
-  const sorted = state.games.slice().sort((a, b) => new Date(b.played_at || 0) - new Date(a.played_at || 0));
-  $("gameCountLabel").textContent = sorted.length + (sorted.length === 1 ? " game" : " games");
-  if (!sorted.length) {
+  const allGames = state.games.slice().sort((a, b) => new Date(b.played_at || 0) - new Date(a.played_at || 0));
+  const query = String(state.gameSearch || "").trim().toLowerCase();
+  const games = allGames.filter((game) => {
+    const searchable = [game.white_username, game.black_username, game.opponent, game.opening, game.platform, game.time_class, game.result].filter(Boolean).join(" ").toLowerCase();
+    if (query && !searchable.includes(query)) return false;
+    if (state.gameFilter === "win" && game.result !== "win") return false;
+    if (state.gameFilter === "loss" && game.result !== "loss") return false;
+    if (state.gameFilter === "draw" && game.result !== "draw") return false;
+    if (state.gameFilter === "analysed" && game.analysis_status !== "complete") return false;
+    if (state.gameFilter === "unanalysed" && game.analysis_status === "complete") return false;
+    return true;
+  });
+  $("gameCountLabel").textContent = games.length === allGames.length ? games.length + (games.length === 1 ? " game" : " games") : games.length + " of " + allGames.length + " games";
+  if (!games.length) {
     const empty = document.createElement("div");
     empty.className = "empty-state";
-    empty.textContent = "Connect a public Chess.com or Lichess profile, or import a PGN file to see your games here.";
+    empty.textContent = allGames.length ? "No games match these filters." : "Connect a public chess profile or import a PGN file to get started."; 
     host.append(empty);
     return;
   }
-  sorted.forEach((game) => {
+  games.forEach((game) => {
     const item = document.createElement("button");
     item.type = "button";
     item.className = "game-row" + (state.selectedKey === gameKey(game) ? " is-selected" : "");
@@ -287,18 +298,34 @@ function renderGameList() {
     const meta = document.createElement("small");
     meta.textContent = formatDate(game.played_at) + " · " + (game.time_class || game.platform || "PGN").toUpperCase();
     main.append(players, meta);
+    const counts = (game.analysis_summary && game.analysis_summary.counts) || {};
+    const tricky = Number((game.analysis_summary && game.analysis_summary.trickyCount) || (game.move_analysis || []).filter((entry) => entry.tricky).length || 0);
+    const metrics = document.createElement("span");
+    metrics.className = "game-category-counts";
+    metrics.setAttribute("aria-label", "Move category counts");
+    GAME_METRICS.forEach((metric) => {
+      const amount = metric.key === "Tricky" ? tricky : Number(counts[metric.key] || 0);
+      const count = document.createElement("span");
+      count.className = "game-category-count " + metric.key.toLowerCase();
+      count.title = metric.label + ": " + amount;
+      count.setAttribute("aria-label", metric.label + ": " + amount);
+      const icon = document.createElement("i");
+      icon.textContent = metric.icon;
+      const number = document.createElement("b");
+      number.textContent = String(amount);
+      count.append(icon, number);
+      metrics.append(count);
+    });
+    const side = document.createElement("span");
+    side.className = "game-side";
     const result = document.createElement("span");
     result.className = "game-result " + (game.result || "unknown");
     result.textContent = (game.result || "unknown").toUpperCase();
     const status = document.createElement("small");
     status.className = "game-analysis-state";
-    status.textContent = game.analysis_status === "complete"
-      ? "Analysed · " + Number(game.accuracy).toFixed(1) + "%"
-      : game.analysis_status === "failed" ? "Analysis failed" : "Not analysed";
-    const side = document.createElement("span");
-    side.className = "game-side";
+    status.textContent = game.analysis_status === "complete" ? "Analysed · " + Number(game.accuracy).toFixed(1) + "%" : game.analysis_status === "failed" ? "Analysis failed" : "Not analysed";
     side.append(result, status);
-    item.append(main, side);
+    item.append(main, metrics, side);
     host.append(item);
   });
 }
