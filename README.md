@@ -18,6 +18,7 @@ This branch contains the English monochrome UI direction:
 - `account.html` — Discord account session and website profile settings
 - `dashboard-preview.html` — responsive dashboard concept
 - `chess.html`, `chess-app.js`, `chess-engine-worker.js` — post-game Chess Analytics
+- Supabase Edge Function `chess-proxy` — authenticated Lichess profile and PGN export proxy
 - `site-config.js` — public site configuration and copy
 
 The dashboard deliberately labels itself as a preview. Numbers and events are sample content, and controls do not write to Discord or the database.
