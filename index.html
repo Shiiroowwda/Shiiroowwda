@@ -154,7 +154,39 @@
     /* Keyboard focus: maintain a visible, high-contrast outline in the monochrome theme. */
     :focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; }
     a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { border-radius: 4px; }
-</style>
+
+    /* Softer controls: the focus ring follows each control's actual silhouette. */
+    .btn, #discordLogin, .account-trigger {
+      border-radius: 999px !important;
+    }
+    .profile-arrow {
+      border-radius: 50% !important;
+    }
+    .btn:focus-visible, #discordLogin:focus-visible, .account-trigger:focus-visible {
+      outline: 2px solid #c5c8bb;
+      outline-offset: 3px;
+      border-radius: 999px !important;
+    }
+    .profile-arrow:focus-visible {
+      outline: 2px solid #c5c8bb;
+      outline-offset: 3px;
+      border-radius: 50% !important;
+    }
+    input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid #c5c8bb;
+      outline-offset: 2px;
+      border-radius: 10px;
+    }
+    #projects .chess-project .card-mark {
+      border-radius: 50%;
+      color: #d6d9ca;
+    }
+    #projects .chess-project .project-state {
+      color: #c7d2bd;
+      border-color: #59624f;
+    }
+
+  </style>
 </head>
 <body>
   <header class="site-header">
