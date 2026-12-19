@@ -19,6 +19,8 @@ const state = {
   enginePromise: null,
   pendingSearch: null,
   cancelAnalysis: false,
+  stopBatch: false,
+  batchAnalysis: false,
   analysing: false
 };
 
@@ -377,7 +379,7 @@ function renderReview(game) {
       if (analysis) {
         const badge = document.createElement("small");
         badge.className = "move-category " + analysis.category.toLowerCase();
-        badge.textContent = analysis.category;
+        badge.textContent = analysis.category + " · " + Number(analysis.accuracy || 0).toFixed(0) + "%";
         button.append(badge);
       }
       $("moveList").append(button);
@@ -408,6 +410,13 @@ function renderSummary(summary, moveAnalysis) {
     chip.textContent = category + " · " + count;
     $("categoryBreakdown").append(chip);
   });
+  const trickyCount = moveAnalysis.filter((entry) => entry.tricky).length;
+  if (trickyCount) {
+    const trickyChip = document.createElement("span");
+    trickyChip.className = "category-chip tricky";
+    trickyChip.textContent = "Tricky · " + trickyCount;
+    $("categoryBreakdown").append(trickyChip);
+  }
   $("analysisDepthLabel").textContent = "Stockfish 19 lite · " + safeText(summary.depth, "quick") + " depth";
 }
 function renderProgress(done, total, label) {
@@ -500,6 +509,14 @@ async function removeAccount(platform) {
   renderAll();
 }
 
+function mergeImportedGames(incoming) {
+  const merged = new Map(state.games.map((game) => [gameKey(game), game]));
+  incoming.forEach((game) => merged.set(gameKey(game), game));
+  state.games = Array.from(merged.values()).sort((a, b) => new Date(b.played_at || 0) - new Date(a.played_at || 0));
+  renderStats();
+  renderGameList();
+}
+
 async function importChessCom(username, limit) {
   const user = encodeURIComponent(username.trim().toLowerCase());
   const profile = await fetchJson("https://api.chess.com/pub/player/" + user);
@@ -513,6 +530,12 @@ async function importChessCom(username, limit) {
     current_rating: rapid.last && rapid.last.rating ? rapid.last.rating : null,
     profile_data: { country: profile.country || null, title: profile.title || null, url: profile.url || null, stats: stats }
   };
+  state.accounts = state.accounts.filter((item) => item.platform !== account.platform);
+  state.accounts.push(account);
+  renderAccounts();
+  renderStats();
+  if (state.user) await saveAccounts();
+
   const imported = [];
   const archiveUrls = (archives.archives || []).slice().reverse();
   for (const archiveUrl of archiveUrls) {
@@ -538,6 +561,7 @@ async function importChessCom(username, limit) {
       }, account.username);
       imported.push(game);
     }
+    mergeImportedGames(imported);
   }
   return { account, games: imported, profileUrl: profile.url || null };
 }
@@ -560,6 +584,12 @@ async function importLichess(username, limit) {
       profileUrl: "https://lichess.org/@/" + encodeURIComponent(profile.username || username)
     }
   };
+  state.accounts = state.accounts.filter((item) => item.platform !== account.platform);
+  state.accounts.push(account);
+  renderAccounts();
+  renderStats();
+  if (state.user) await saveAccounts();
+
   const imported = [];
   let until = null;
   let requestCount = 0;
@@ -606,6 +636,7 @@ async function importLichess(username, limit) {
       }, account.username);
       imported.push(game);
     }
+    mergeImportedGames(imported);
     requestCount += 1;
     if (blocks.length < batchSize || oldest === null) break;
     until = oldest - 1;
@@ -854,8 +885,15 @@ async function analyseGame(game, depth) {
     const actual = move.from + move.to + (move.promotion || "");
     let playedScore = scoreToCp(before.score);
     if (actual !== before.bestmove) {
-      const after = await searchPosition(move.after, depth);
-      playedScore = -scoreToCp(after.score);
+      const afterPosition = new Chess(move.after);
+      if (afterPosition.isCheckmate()) {
+        playedScore = 10000;
+      } else if (afterPosition.isStalemate()) {
+        playedScore = 0;
+      } else {
+        const after = await searchPosition(move.after, depth);
+        playedScore = -scoreToCp(after.score);
+      }
     }
     const entry = classifyMove(move, {
       ply: index + 1,
@@ -906,7 +944,7 @@ async function persistAnalysis(game, result) {
     if (error) throw error;
   }
 }
-async function analyseSelected() {
+async function analyseSelected(keepEngine) {
   const game = getSelectedGame();
   if (!game || state.analysing) return;
   if (!game.pgn) {
@@ -947,28 +985,48 @@ async function analyseSelected() {
     $("analyzeSelectedButton").disabled = false;
     $("analyzeAllButton").disabled = false;
     $("stopAnalysisButton").hidden = true;
-    if (state.engineWorker) {
-      state.engineWorker.postMessage("quit");
-      state.engineWorker.terminate();
-      state.engineWorker = null;
-      state.engineReady = false;
-      state.enginePromise = null;
-      state.pendingSearch = null;
-    }
+    if (!keepEngine) terminateEngine();
+    if (!state.batchAnalysis) state.stopBatch = false;
   }
 }
+function terminateEngine() {
+  if (state.engineWorker) {
+    state.engineWorker.postMessage("quit");
+    state.engineWorker.terminate();
+  }
+  state.engineWorker = null;
+  state.engineReady = false;
+  state.enginePromise = null;
+  state.pendingSearch = null;
+  $("engineStatus").textContent = "Engine not loaded";
+}
+
 async function analyseAll() {
-  if (state.analysing) return;
+  if (state.analysing || state.batchAnalysis) return;
   const queue = state.games.filter((game) => game.analysis_status !== "complete");
   if (!queue.length) {
     setAnalysisStatus("All imported games have already been analysed.");
     return;
   }
-  for (let index = 0; index < queue.length; index += 1) {
-    if (state.cancelAnalysis) break;
-    await selectGame(gameKey(queue[index]));
-    setAnalysisStatus("Game " + (index + 1) + " of " + queue.length + " · " + safeText(queue[index].opponent));
-    await analyseSelected();
+  state.batchAnalysis = true;
+  state.stopBatch = false;
+  state.cancelAnalysis = false;
+  try {
+    for (let index = 0; index < queue.length; index += 1) {
+      if (state.stopBatch) break;
+      await selectGame(gameKey(queue[index]));
+      setAnalysisStatus("Game " + (index + 1) + " of " + queue.length + " · " + safeText(queue[index].opponent));
+      await analyseSelected(true);
+      if (state.stopBatch) break;
+    }
+    if (state.stopBatch) setAnalysisStatus("Batch analysis stopped.");
+    else setAnalysisStatus("Finished analysing the selected game library.");
+  } finally {
+    state.batchAnalysis = false;
+    state.stopBatch = false;
+    state.cancelAnalysis = false;
+    terminateEngine();
+    $("analyzeAllButton").disabled = false;
   }
 }
 
@@ -993,7 +1051,7 @@ async function signIn() {
     provider: "discord",
     options: {
       scopes: "identify",
-      redirectTo: window.location.href
+      redirectTo: new URL("./", window.location.href).toString()
     }
   });
   if (error) setStatus(error.message, "error");
@@ -1010,6 +1068,7 @@ $("analyzeSelectedButton").addEventListener("click", analyseSelected);
 $("analyzeAllButton").addEventListener("click", analyseAll);
 $("stopAnalysisButton").addEventListener("click", () => {
   state.cancelAnalysis = true;
+  if (state.batchAnalysis) state.stopBatch = true;
   setAnalysisStatus("Stopping after the current engine search…");
   if (state.engineWorker) state.engineWorker.postMessage("stop");
 });
