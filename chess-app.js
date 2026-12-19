@@ -163,6 +163,27 @@ async function fetchJson(url) {
   return response.json();
 }
 
+async function requestLichessProxy(mode, username, options) {
+  if (!supabase || !state.user) {
+    throw new Error("Sign in with Discord before importing Lichess games. You can still import PGN files without signing in.");
+  }
+  const { data, error } = await supabase.functions.invoke("chess-proxy", {
+    body: Object.assign({ mode: mode, username: username }, options || {})
+  });
+  if (error) {
+    let detail = "";
+    if (error.context && typeof error.context.json === "function") {
+      try {
+        const payload = await error.context.json();
+        detail = payload && payload.error ? payload.error : "";
+      } catch (_) {}
+    }
+    throw new Error(detail || error.message || "Lichess proxy request failed.");
+  }
+  if (!data || data.error) throw new Error(data && data.error ? data.error : "Lichess returned an invalid response.");
+  return data;
+}
+
 function renderConnection() {
   $("loginButton").hidden = Boolean(state.user);
   $("signedInLabel").hidden = !state.user;
@@ -484,7 +505,7 @@ async function loadSavedData() {
       supabase.from("chess_games")
         .select("platform, external_id, game_url, played_at, white_username, black_username, white_rating, black_rating, user_color, opponent, result, opening, time_class, analysis_status, accuracy, analysis_summary")
         .order("played_at", { ascending: false })
-        .limit(500)
+        .limit(1000)
     ]);
     if (accountResult.error) throw accountResult.error;
     if (gameResult.error) throw gameResult.error;
@@ -527,22 +548,31 @@ function mergeImportedGames(incoming) {
 async function importChessCom(username, limit) {
   const user = encodeURIComponent(username.trim().toLowerCase());
   const profile = await fetchJson("https://api.chess.com/pub/player/" + user);
-  const stats = await fetchJson("https://api.chess.com/pub/player/" + user + "/stats");
-  const archives = await fetchJson("https://api.chess.com/pub/player/" + user + "/games/archives");
-  const rapid = stats.chess_rapid || stats.chess_blitz || stats.chess_bullet || {};
   const account = {
     platform: "chess.com",
     username: profile.username || username,
     display_name: profile.name || profile.username || username,
-    current_rating: rapid.last && rapid.last.rating ? rapid.last.rating : null,
-    profile_data: { country: profile.country || null, title: profile.title || null, url: profile.url || null, stats: stats }
+    current_rating: null,
+    profile_data: { country: profile.country || null, title: profile.title || null, url: profile.url || null }
   };
+
+  // Show the profile as soon as the public player endpoint responds.
   state.accounts = state.accounts.filter((item) => item.platform !== account.platform);
   state.accounts.push(account);
   renderAccounts();
   renderStats();
   if (state.user) await saveAccounts();
 
+  setImportStatus("Profile loaded. Fetching rating and game archives…");
+  const stats = await fetchJson("https://api.chess.com/pub/player/" + user + "/stats");
+  const rapid = stats.chess_rapid || stats.chess_blitz || stats.chess_bullet || {};
+  account.current_rating = rapid.last && rapid.last.rating ? rapid.last.rating : null;
+  account.profile_data.stats = stats;
+  renderAccounts();
+  renderStats();
+  if (state.user) await saveAccounts();
+
+  const archives = await fetchJson("https://api.chess.com/pub/player/" + user + "/games/archives");
   const imported = [];
   const archiveUrls = (archives.archives || []).slice().reverse();
   for (const archiveUrl of archiveUrls) {
@@ -576,7 +606,8 @@ function parseLichessDate(headers) {
   return headerDate(headers);
 }
 async function importLichess(username, limit) {
-  const profile = await fetchJson("https://lichess.org/api/user/" + encodeURIComponent(username.trim()));
+  const profilePayload = await requestLichessProxy("profile", username.trim());
+  const profile = profilePayload.profile;
   const perfs = profile.perfs || {};
   const preference = perfs.rapid || perfs.blitz || perfs.bullet || perfs.classical || {};
   const account = {
@@ -611,8 +642,11 @@ async function importLichess(username, limit) {
     });
     if (until) params.set("until", String(until));
     setImportStatus("Downloading Lichess games · " + imported.length + " / " + limit + "…");
-    const response = await fetchResponse("https://lichess.org/api/games/user/" + encodeURIComponent(account.username) + "?" + params.toString(), "application/x-chess-pgn");
-    const raw = await response.text();
+    const exportData = await requestLichessProxy("games", account.username, {
+      max: batchSize,
+      until: until
+    });
+    const raw = exportData.pgn || "";
     const blocks = splitPgn(raw);
     if (!blocks.length) break;
     let oldest = null;
@@ -665,6 +699,9 @@ async function connectProfile() {
   $("importButton").disabled = true;
   setImportStatus("Loading public chess profile…");
   try {
+    if (platform === "lichess" && !state.user) {
+      throw new Error("Sign in with Discord before importing a Lichess profile. PGN import and Chess.com profile import remain available without sign-in.");
+    }
     const result = platform === "chess.com"
       ? await importChessCom(username, limit)
       : await importLichess(username, limit);
@@ -1100,7 +1137,10 @@ async function init() {
     setStatus("Could not restore your Shiroows session: " + error.message, "error");
   }
   supabase.auth.onAuthStateChange((_event, session) => {
-    void handleAuthChange(session);
+    // Defer database reads until Supabase has released the auth-state lock.
+    window.setTimeout(() => {
+      void handleAuthChange(session);
+    }, 0);
   });
 }
 void init();
