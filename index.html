@@ -540,6 +540,19 @@
       #services .card,#services .card+.card { padding:18px 0!important; border-right:0!important; border-bottom:1px solid #33382f!important; }
       #services .card:last-child { border-bottom:0!important; }
     }
+
+/* Project grid correction: compact cards, no artificial multi-row layout. */
+#projects .grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:auto!important;grid-auto-flow:row!important;align-items:start!important;gap:12px!important}
+#projects .card,#projects .card:first-child,#projects .card:not(:first-child){display:block!important;position:relative!important;height:auto!important;min-height:0!important;padding:16px!important;border:1px solid var(--line)!important;border-radius:7px!important}
+#projects .card-mark{display:inline-grid!important;vertical-align:middle!important;border-radius:5px!important}
+#projects .card h3{display:inline-block!important;vertical-align:middle!important;margin:0 0 0 9px!important}
+#projects .card p{margin-top:9px!important}
+#projects .tags{margin-top:11px!important}
+#projects .project-state{display:inline-flex!important;min-height:28px!important;align-items:center!important;margin:11px 0 0!important;padding:5px 11px!important;border:1px solid #50564a!important;border-radius:5px!important;line-height:1.2!important}
+#projects .hero-actions{margin-top:11px!important}
+#projects .btn,#projects .project-state{border-radius:5px!important}
+@media(max-width:650px){#projects .grid{grid-template-columns:1fr!important}#projects .card,#projects .card:first-child,#projects .card:not(:first-child){padding:14px!important}}
+
 </style>
 </head>
 <body>
