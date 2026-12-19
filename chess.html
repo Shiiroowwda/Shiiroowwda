@@ -208,6 +208,35 @@
     .move-category.tricky,.category-chip.tricky{background:#39372b;color:#d8d0a5;border-color:#5a553d}
 
 </style>
+<style id="chess-refinement">
+:root{--radius:6px;--content:1220px}
+html,body{font-family:Arial,Helvetica,sans-serif!important;background:#10110f;color:#e7e8df}
+h1,h2,h3,.stat-value,.summary-stat strong{font-family:Arial,Helvetica,sans-serif!important;letter-spacing:-.02em!important}
+h1{font-size:clamp(2rem,4vw,3.1rem);font-weight:650;line-height:1.08}
+.panel,.summary-stat,.analysis-prompt,.empty-state{border-radius:6px!important;box-shadow:none!important}
+.button,.pill,.field-row select,.field-row input,.review-controls select,.game-row,.category-chip,.move-item,.library-filters input,.library-filters select{border-radius:5px!important}
+.button{min-height:35px;padding:7px 11px}.button.primary{background:#c4c9b8;border-color:#c4c9b8;color:#181a15}
+.button.quiet{background:#1d201a;border-color:#454b3f;color:#d4d8cc}
+.field-row{display:grid;grid-template-columns:minmax(130px,.6fr) minmax(170px,1.3fr) auto;gap:9px}
+.field-row input,.field-row select,.review-controls select,.library-filters input,.library-filters select{min-width:0;min-height:37px;padding:8px 10px;color:var(--text);background:#11130f;border:1px solid #41473b}
+.library-filters{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:7px;margin:0 0 11px}
+.workspace{grid-template-columns:minmax(285px,.84fr) minmax(0,1.55fr);gap:13px}
+.game-row{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"main side" "metrics side";gap:7px 9px;padding:9px!important;background:#141611;border:1px solid #30362c}
+.game-main{grid-area:main}.game-side{grid-area:side}.game-category-counts{grid-area:metrics;display:flex;flex-wrap:wrap;gap:5px 8px;min-width:0}
+.game-category-count{display:inline-flex;align-items:center;gap:3px;color:#aeb5a5;font-size:.61rem;white-space:nowrap}
+.game-category-count i{min-width:10px;color:#d4d8c9;font-style:normal;font-weight:800;text-align:center}.game-category-count b{font-weight:600;font-variant-numeric:tabular-nums}
+.game-category-count.brilliant i{color:#dbcf91}.game-category-count.blunder i,.game-category-count.mistake i{color:#d39c93}.game-category-count.tricky i{color:#d6c789}
+.chess-board{border:4px solid #191b17!important;border-radius:0!important;box-shadow:none!important}
+.square.light{background:#eeeed2!important}.square.dark{background:#769656!important}
+.square.last-from{box-shadow:inset 0 0 0 100px rgba(246,246,105,.35)!important}.square.last-to{box-shadow:inset 0 0 0 100px rgba(246,246,105,.55)!important}
+.piece{font-family:"Segoe UI Symbol","DejaVu Sans",sans-serif!important}.white-piece{color:#fff!important;text-shadow:0 1px 2px #54584a,1px 1px 1px #54584a!important}.black-piece{color:#20231c!important}
+.coordinate{color:rgba(36,63,28,.78)!important;font-size:.58rem;font-weight:700}
+.board-tools{display:flex;justify-content:space-between;flex-wrap:wrap;gap:7px;margin-top:10px}.board-nav-group{display:flex;gap:5px}.board-tools .button{min-height:31px;padding:6px 9px}
+.move-item.is-current{background:#262c1e;border-color:#74805f}.summary-stat{border-radius:5px!important}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #b5bea5;outline-offset:2px;border-radius:5px!important}
+@media(max-width:980px){.workspace{grid-template-columns:minmax(250px,.8fr) minmax(0,1.2fr)}.review-content{grid-template-columns:1fr}.board-area{max-width:500px}}
+@media(max-width:700px){.field-row,.library-filters{grid-template-columns:1fr}.workspace{grid-template-columns:1fr}.review-controls{width:100%;flex-wrap:wrap}.board-tools{align-items:stretch}.board-nav-group{flex:1}.board-nav-group .button{flex:1}}
+</style>
 </head>
 <body>
   <header class="topbar">
@@ -296,6 +325,17 @@
           <h2>Game library</h2>
           <span class="count" id="gameCountLabel">0 games</span>
         </div>
+        <div class="library-filters">
+          <input id="gameSearchInput" type="search" placeholder="Search games or players" aria-label="Search games or players">
+          <select id="gameFilterSelect" aria-label="Filter games">
+            <option value="all">All games</option>
+            <option value="win">Wins</option>
+            <option value="loss">Losses</option>
+            <option value="draw">Draws</option>
+            <option value="analysed">Analysed</option>
+            <option value="unanalysed">Not analysed</option>
+          </select>
+        </div>
         <p id="libraryLoading" hidden>Loading your saved games…</p>
         <div class="game-list" id="gameList">
           <div class="empty-state">Connect a profile or import a PGN file to get started.</div>
@@ -314,8 +354,9 @@
           <div class="review-controls">
             <select id="analysisDepth" aria-label="Analysis strength">
               <option value="8">Quick · depth 8</option>
-              <option value="10" selected>Standard · depth 10</option>
-              <option value="12">Deeper · depth 12</option>
+              <option value="10">Standard · depth 10</option>
+              <option value="12" selected>Deep · depth 12</option>
+              <option value="14">Maximum · depth 14</option>
             </select>
             <button class="button small primary" id="analyzeSelectedButton" type="button">Analyze game</button>
             <button class="button small danger" id="stopAnalysisButton" type="button" hidden>Stop</button>
@@ -330,7 +371,19 @@
                 <span id="currentMoveLabel">Final position</span>
               </div>
               <div class="chess-board" id="chessBoard" aria-label="Chessboard"></div>
-              <p class="board-caption">Select any move to inspect the position after it.</p>
+              <div class="board-tools">
+                <div class="board-nav-group" aria-label="Move navigation">
+                  <button class="button small quiet" id="firstMoveButton" type="button" aria-label="Starting position">|◀</button>
+                  <button class="button small quiet" id="previousMoveButton" type="button" aria-label="Previous move">◀</button>
+                  <button class="button small quiet" id="nextMoveButton" type="button" aria-label="Next move">▶</button>
+                  <button class="button small quiet" id="lastMoveButton" type="button" aria-label="Final position">▶|</button>
+                </div>
+                <div class="board-nav-group">
+                  <button class="button small quiet" id="flipBoardButton" type="button">Flip board</button>
+                  <button class="button small quiet" id="downloadPgnButton" type="button">Download PGN</button>
+                </div>
+              </div>
+              <p class="board-caption">Choose a move or use the controls to step through the game.</p>
             </div>
             <div class="move-area">
               <h3>Move timeline <span class="count" id="moveCount">0</span></h3>
