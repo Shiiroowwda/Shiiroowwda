@@ -555,6 +555,16 @@ body{font-family:Arial,Helvetica,sans-serif!important}h1,h2.section-title,#proje
 #services .card h3{font-size:.94rem!important;font-weight:650!important}#services .service-tags{display:flex;flex-wrap:wrap;gap:6px!important}#services .service-tags .tag{min-height:26px!important;padding:4px 8px!important;font-size:.65rem!important}#services .hero-actions{margin-top:13px!important}
 @media(max-width:900px){#services .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}#services .card:nth-child(2){border-right:0!important}#services .card:nth-child(-n+2){border-bottom:1px solid #33382f!important}}
 @media(max-width:650px){#projects .grid,#services .grid{grid-template-columns:1fr!important}#projects .card,#projects .card:first-child,#projects .card:not(:first-child){min-height:0;padding:16px!important}#services .card,#services .card+.card{padding:18px 0!important;border-right:0!important;border-bottom:1px solid #33382f!important}#services .card:last-child{border-bottom:0!important}}
+/* Compact project layout and readable status labels. */
+#projects .grid{align-items:start!important;grid-auto-flow:row!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+#projects .card{height:auto!important;min-height:0!important;padding:17px!important;min-width:0!important}
+#projects .card h3{margin:9px 0 5px!important}
+#projects .card .tags{margin-top:10px!important}
+#projects .project-state,#projects .project-state.planned,#projects .project-state.working{display:inline-flex!important;align-items:center!important;justify-self:start!important;width:max-content!important;min-height:27px!important;margin:10px 0 0!important;padding:5px 11px!important;border:1px solid #55594f!important;border-radius:5px!important;background:#20231d!important;color:#d0d2c7!important;line-height:1.2!important}
+#projects .card.chess-project{display:flex!important;flex-direction:column!important;align-items:flex-start!important}
+#projects .card.chess-project .hero-actions{margin-top:12px!important}
+@media(max-width:700px){#projects .grid{grid-template-columns:1fr!important}}
+
 </style>
 </style>
 </head>
