@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11120f">
+  <meta name="description" content="Review your chess games, track performance, and understand every move with Shiroows Chess.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.discordapp.com https://media.discordapp.net; connect-src 'self' https://woofpetixocdymxxstsc.supabase.co wss://woofpetixocdymxxstsc.supabase.co https://api.chess.com https://lichess.org https://cdn.jsdelivr.net; worker-src 'self' blob:; font-src 'self' data:; frame-src 'none'; form-action 'self';">
+  <title>Chess Analytics — Shiroows</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg:#11120f;
+      --surface:#191a17;
+      --surface-raised:#20221e;
+      --line:#383a34;
+      --text:#deded5;
+      --muted:#a5a69b;
+      --accent:#c5c8bb;
+      --accent-soft:#8e9683;
+      --good:#a9c6a1;
+      --warn:#d4b987;
+      --bad:#d18f89;
+      --radius:14px;
+      --content:1180px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:14px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    a{color:inherit;text-decoration:none}
+    button,input,select{font:inherit}
+    button{cursor:pointer}
+    .wrap{width:min(var(--content),calc(100% - 42px));margin:0 auto}
+    .topbar{position:sticky;top:0;z-index:10;background:rgba(17,18,15,.94);border-bottom:1px solid #30322c;backdrop-filter:blur(16px)}
+    .nav{min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+    .brand{font-weight:800;font-size:1.12rem;letter-spacing:-.05em}
+    .brand span{color:#b8bcae}
+    .nav-right{display:flex;align-items:center;gap:14px}
+    .back-link{color:var(--muted);font-size:.86rem}
+    .back-link:hover{color:var(--text)}
+    .button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:9px 16px;border:1px solid #505348;border-radius:999px;color:var(--text);background:#1b1d18;transition:background .16s,border-color .16s,transform .16s}
+    .button:hover:not(:disabled){background:#262920;border-color:#858b78;transform:translateY(-1px)}
+    .button.primary{background:var(--accent);color:#171813;border-color:var(--accent);font-weight:700}
+    .button.primary:hover:not(:disabled){background:#d5d7cc;border-color:#d5d7cc}
+    .button:disabled{opacity:.52;cursor:not-allowed;transform:none}
+    .button.small{min-height:34px;padding:6px 12px;font-size:.78rem}
+    .button.quiet{background:transparent;border-color:#484b42}
+    .button.danger{color:#dfb0aa;border-color:#604541;background:#241b19}
+    .button:focus-visible,.text-button:focus-visible,input:focus-visible,select:focus-visible,.move-item:focus-visible{outline:2px solid #c5c8bb;outline-offset:3px;border-radius:inherit}
+    :focus-visible{outline-offset:3px}
+    main{padding:44px 0 76px}
+    .hero{display:flex;align-items:flex-end;justify-content:space-between;gap:25px;margin-bottom:27px}
+    .eyebrow{color:#9ca18f;font-size:.66rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+    h1{margin:8px 0 8px;font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.055em;font-size:clamp(2.5rem,5.5vw,4.1rem);line-height:1.06}
+    .lead{max-width:620px;margin:0;color:var(--muted);font-size:.95rem}
+    .hero-note{max-width:280px;color:#92968a;font-size:.78rem;line-height:1.65;text-align:right}
+    .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+    .panel-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:15px}
+    .panel-heading h2,.panel h2{margin:0;font-size:1rem;font-weight:650;letter-spacing:-.02em}
+    .panel-heading p{margin:5px 0 0;color:var(--muted);font-size:.8rem}
+    .import-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(250px,.8fr);gap:22px}
+    .field-row{display:grid;grid-template-columns:150px minmax(130px,1fr) auto;gap:9px;align-items:center}
+    input,select{width:100%;min-height:41px;padding:9px 12px;border:1px solid #44473e;border-radius:10px;background:#11130f;color:var(--text);outline:none}
+    input::placeholder{color:#73776d}
+    input:focus,select:focus{border-color:#aeb4a3}
+    .field-label{display:block;margin-bottom:7px;color:#aeb1a5;font-size:.76rem}
+    .import-tools{display:flex;align-items:center;gap:9px;margin-top:12px;flex-wrap:wrap}
+    .file-input{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+    .import-message{min-height:20px;margin:10px 0 0;color:#adb0a4;font-size:.78rem;overflow-wrap:anywhere}
+    .message{min-height:18px;margin:10px 0 0;color:#aeb2a6;font-size:.78rem;overflow-wrap:anywhere}
+    .message[data-kind="error"]{color:#dfa49e}
+    .message[data-kind="warning"]{color:#d8c18f}
+    .account-hint{margin:0;color:#8e9387;font-size:.76rem;line-height:1.6}
+    .account-row{margin-top:16px;padding-top:13px;border-top:1px solid #33362f;display:flex;justify-content:space-between;align-items:center;gap:14px}
+    .connected-accounts{display:grid;gap:8px;min-width:0;flex:1}
+    .connected-account{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 11px;border:1px solid #373a32;border-radius:10px;background:#151713}
+    .connected-account strong{display:block;font-size:.82rem}
+    .connected-account span{display:block;color:var(--muted);font-size:.72rem}
+    .text-button{padding:5px 8px;border:0;border-radius:8px;color:#b6baa9;background:transparent;font-size:.74rem}
+    .text-button:hover{background:#282b23}
+    .muted{color:var(--muted)}
+    .small{font-size:.76rem}
+    .stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;margin:18px 0 24px;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--line)}
+    .stat{min-height:97px;padding:15px;background:#171915}
+    .stat-label{display:block;color:#969b8e;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase}
+    .stat-value{display:block;margin-top:8px;color:#e2e2d9;font-family:Georgia,"Times New Roman",serif;font-size:1.75rem;line-height:1}
+    .stat-note{display:block;margin-top:6px;color:#7f8578;font-size:.66rem}
+    .workspace{display:grid;grid-template-columns:minmax(270px,.78fr) minmax(0,1.5fr);gap:18px;align-items:start}
+    .game-library{min-height:420px}
+    .library-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
+    .library-top h2{margin:0;font-size:1rem}
+    .count{color:#999e92;font-size:.72rem}
+    .game-list{display:grid;gap:7px;max-height:680px;overflow:auto;padding-right:2px}
+    .game-row{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;text-align:left;border:1px solid transparent;border-radius:10px;background:#151713;color:var(--text);transition:background .15s,border-color .15s}
+    .game-row:hover{background:#20231d;border-color:#454a3e}
+    .game-row.is-selected{background:#22261e;border-color:#737b66}
+    .game-main{display:grid;min-width:0;gap:3px}
+    .game-main strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.79rem;font-weight:600}
+    .game-main small,.game-analysis-state{color:#92978b;font-size:.66rem}
+    .game-side{display:grid;justify-items:end;gap:3px;flex:none}
+    .game-result{font-size:.67rem;font-weight:750;letter-spacing:.05em}
+    .game-result.win{color:#b7c9aa}
+    .game-result.loss{color:#d19a92}
+    .game-result.draw{color:#c4c4b8}
+    .game-result.unknown{color:#888d81}
+    .empty-state{padding:30px 16px;color:#92978a;text-align:center;font-size:.82rem;border:1px dashed #484b42;border-radius:10px}
+    #libraryLoading{color:#aeb1a5;font-size:.75rem;margin:0 0 9px}
+    .review-panel{min-width:0}
+    .review-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:15px}
+    .review-heading h2{font-size:1.08rem;margin:0}
+    .review-heading p{margin:4px 0 0;color:var(--muted);font-size:.75rem}
+    .review-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+    .review-controls select{width:auto;min-width:114px;min-height:35px;font-size:.74rem}
+    .review-content{display:grid;grid-template-columns:minmax(230px,.9fr) minmax(220px,1.1fr);gap:17px;align-items:start}
+    .board-area{min-width:0}
+    .board-topline{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px;color:#969b8d;font-size:.7rem}
+    .chess-board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:100%;aspect-ratio:1;border:5px solid #292c25;border-radius:8px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.18)}
+    .square{position:relative;display:grid;place-items:center;min-width:0;aspect-ratio:1}
+    .square.light{background:#d8d5c8}
+    .square.dark{background:#73796c}
+    .square.last-from{box-shadow:inset 0 0 0 100px rgba(224,197,104,.32)}
+    .square.last-to{box-shadow:inset 0 0 0 100px rgba(224,197,104,.52)}
+    .piece{position:relative;z-index:1;display:block;font-family:"Segoe UI Symbol","DejaVu Sans",serif;font-size:clamp(1.25rem,4vw,2.65rem);line-height:1;user-select:none}
+    .white-piece{color:#fbfaf4;text-shadow:0 1px 1px #36372f,1px 1px 1px #36372f,-1px -1px 1px #36372f}
+    .black-piece{color:#191a17;text-shadow:0 1px 1px rgba(255,255,255,.25)}
+    .coordinate{position:absolute;left:4px;top:2px;color:rgba(30,31,26,.65);font-size:.55rem;line-height:1}
+    .board-caption{margin-top:8px;color:#94998d;font-size:.68rem}
+    .move-area{min-width:0}
+    .move-area h3{margin:0 0 8px;font-size:.82rem}
+    .move-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;max-height:366px;overflow:auto;padding-right:2px}
+    .move-item{display:flex;justify-content:space-between;align-items:center;gap:6px;min-width:0;padding:7px 8px;border:1px solid #363930;border-radius:8px;color:#d4d5cb;background:#151713;text-align:left;font-size:.72rem}
+    .move-item:hover{background:#22251e;border-color:#646b58}
+    .move-item span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .move-category{flex:none;padding:2px 5px;border-radius:5px;background:#292d25;color:#bfc4b4;font-size:.56rem}
+    .move-category.brilliant,.category-chip.brilliant{background:#34442f;color:#d1e3c2}
+    .move-category.blunder,.category-chip.blunder{background:#4a2926;color:#e6aaa2}
+    .move-category.mistake,.category-chip.mistake{background:#49382a;color:#dfbd91}
+    .move-category.inaccuracy,.category-chip.inaccuracy{background:#413d2a;color:#d9ce9e}
+    .summary{margin-top:15px;padding-top:14px;border-top:1px solid #383b33}
+    .summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+    .summary-stat{padding:10px;background:#151713;border:1px solid #383b33;border-radius:9px}
+    .summary-stat span{display:block;color:#92978b;font-size:.64rem}
+    .summary-stat strong{display:block;margin-top:4px;font-family:Georgia,"Times New Roman",serif;font-size:1.3rem;font-weight:400}
+    .category-breakdown{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+    .category-chip{display:inline-flex;padding:4px 8px;border:1px solid #3c4036;border-radius:999px;background:#22251e;color:#bfc3b6;font-size:.64rem}
+    .analysis-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:13px;color:#969b8e;font-size:.68rem}
+    .analysis-prompt{margin-top:14px;padding:12px 13px;border:1px dashed #464a40;border-radius:10px;color:#a2a699;font-size:.76rem}
+    .progress{margin-top:13px}
+    .progress-track{height:6px;overflow:hidden;border-radius:99px;background:#34372f}
+    .progress-bar{height:100%;width:0;background:#b9c0a9;transition:width .18s}
+    .progress-text{display:block;margin-top:6px;color:#a7ac9f;font-size:.7rem}
+    .engine-status{color:#92988b;font-size:.68rem}
+    .footer{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-top:34px;padding:20px 0;border-top:1px solid #34372f;color:#898e82;font-size:.72rem}
+    .disclaimer{max-width:760px}
+    [hidden]{display:none!important}
+    @media(max-width:980px){
+      .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+      .workspace{grid-template-columns:minmax(240px,.72fr) minmax(0,1.28fr)}
+      .review-content{grid-template-columns:1fr}
+      .board-area{max-width:480px}
+      .move-list{max-height:260px}
+    }
+    @media(max-width:700px){
+      .wrap{width:min(var(--content),calc(100% - 26px))}
+      main{padding-top:32px}
+      .hero{align-items:flex-start;flex-direction:column}
+      .hero-note{text-align:left;max-width:520px}
+      .import-grid{grid-template-columns:1fr}
+      .workspace{grid-template-columns:1fr}
+      .game-library{min-height:0}
+      .game-list{max-height:380px}
+      .review-heading{flex-direction:column}
+      .review-controls{justify-content:flex-start}
+      .review-content{grid-template-columns:1fr}
+      .board-area{width:min(100%,480px);margin:0 auto}
+      .move-list{max-height:300px}
+    }
+    @media(max-width:480px){
+      .nav{min-height:62px}
+      .back-link{font-size:.75rem}
+      .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .stat{min-height:88px;padding:12px}
+      .stat-value{font-size:1.55rem}
+      .field-row{grid-template-columns:1fr 1fr}
+      .field-row .button{grid-column:1/-1;width:100%}
+      .account-row{align-items:flex-start;flex-direction:column}
+      .panel{padding:15px}
+      .move-list{grid-template-columns:1fr}
+      .summary-grid{grid-template-columns:1fr 1fr}
+      .review-controls .button{flex:1}
+    }
+    @media(prefers-reduced-motion:reduce){
+      html{scroll-behavior:auto}
+      *,*::before,*::after{transition:none!important}
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap nav">
+      <a class="brand" href="./index.html">shiroows<span>.</span></a>
+      <div class="nav-right">
+        <a class="back-link" href="./index.html">← Back to website</a>
+        <button class="button small primary" id="loginButton" type="button">Sign in with Discord</button>
+        <span class="count" id="signedInLabel" hidden>Saved to your Shiroows account</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">A Shiroows project</div>
+        <h1>Chess, understood.</h1>
+        <p class="lead">Bring your finished games together, review every move, and follow your progress over time. You choose when analysis runs.</p>
+      </div>
+      <p class="hero-note">Game imports and analysis are started manually. Stockfish stays unloaded until you press Analyze, so it does not use CPU in the background.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="importTitle">
+      <div class="panel-heading">
+        <div>
+          <h2 id="importTitle">Connect a chess profile</h2>
+          <p>Import public game history or add PGN files from your device.</p>
+        </div>
+        <span class="pill" id="connectionState">Profile import</span>
+      </div>
+      <div class="import-grid">
+        <div>
+          <label class="field-label" for="platformSelect">Chess platform</label>
+          <div class="field-row">
+            <select id="platformSelect" aria-label="Chess platform">
+              <option value="chess.com">Chess.com</option>
+              <option value="lichess">Lichess</option>
+            </select>
+            <input id="usernameInput" type="text" maxlength="64" autocomplete="off" placeholder="Chess username" aria-label="Chess username">
+            <button class="button primary" id="importButton" type="button">Import games</button>
+          </div>
+          <div class="import-tools">
+            <label class="field-label" for="gameLimit" style="margin:0">Games to import</label>
+            <select id="gameLimit" style="width:auto;min-width:120px">
+              <option value="25">Latest 25</option>
+              <option value="50" selected>Latest 50</option>
+              <option value="100">Latest 100</option>
+              <option value="250">Latest 250</option>
+              <option value="1000">Up to 1,000</option>
+            </select>
+          </div>
+          <p class="import-message" id="importMessage" aria-live="polite"></p>
+        </div>
+        <div>
+          <label class="field-label">Import a PGN file</label>
+          <p class="account-hint">PGN lets you add games from other sources too. Files up to 5 MB are supported.</p>
+          <input class="file-input" id="pgnFileInput" type="file" accept=".pgn,text/plain">
+          <div class="import-tools">
+            <button class="button quiet" id="pgnImportButton" type="button">Choose PGN file</button>
+            <span class="small muted">Multiple games per file supported</span>
+          </div>
+        </div>
+      </div>
+      <div class="account-row">
+        <div class="connected-accounts" id="connectedAccounts">
+          <p class="muted small">No chess profile connected yet.</p>
+        </div>
+        <p class="account-hint" id="accountHint">Sign in with Discord to save imported games across devices. Local imports work without signing in.</p>
+      </div>
+      <p class="message" id="statusMessage" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="stats" aria-label="Chess statistics">
+      <div class="stat"><span class="stat-label">Games</span><strong class="stat-value" id="statGames">0</strong><span class="stat-note">In your library</span></div>
+      <div class="stat"><span class="stat-label">Estimated accuracy</span><strong class="stat-value" id="statAccuracy">—</strong><span class="stat-note" id="statAccuracyNote">Appears after game analysis</span></div>
+      <div class="stat"><span class="stat-label">Win rate</span><strong class="stat-value" id="statWinRate">—</strong><span class="stat-note">Imported results</span></div>
+      <div class="stat"><span class="stat-label">Win streak</span><strong class="stat-value" id="statStreak">0</strong><span class="stat-note">Current</span></div>
+      <div class="stat"><span class="stat-label">Best streak</span><strong class="stat-value" id="statBestStreak">0</strong><span class="stat-note">Your record</span></div>
+      <div class="stat"><span class="stat-label">Latest rating</span><strong class="stat-value" id="statRating">—</strong><span class="stat-note">From connected profile</span></div>
+    </section>
+
+    <section class="workspace">
+      <aside class="panel game-library">
+        <div class="library-top">
+          <h2>Game library</h2>
+          <span class="count" id="gameCountLabel">0 games</span>
+        </div>
+        <p id="libraryLoading" hidden>Loading your saved games…</p>
+        <div class="game-list" id="gameList">
+          <div class="empty-state">Connect a profile or import a PGN file to get started.</div>
+        </div>
+        <div class="import-tools" style="margin-top:14px">
+          <button class="button small quiet" id="analyzeAllButton" type="button">Analyze all unreviewed</button>
+        </div>
+      </aside>
+
+      <section class="panel review-panel" aria-labelledby="reviewTitle">
+        <div class="review-heading">
+          <div>
+            <h2 id="reviewTitle">Game review</h2>
+            <p id="reviewMeta">Choose a game from your library.</p>
+          </div>
+          <div class="review-controls">
+            <select id="analysisDepth" aria-label="Analysis strength">
+              <option value="8">Quick · depth 8</option>
+              <option value="10" selected>Standard · depth 10</option>
+              <option value="12">Deeper · depth 12</option>
+            </select>
+            <button class="button small primary" id="analyzeSelectedButton" type="button">Analyze game</button>
+            <button class="button small danger" id="stopAnalysisButton" type="button" hidden>Stop</button>
+          </div>
+        </div>
+        <div id="reviewEmpty" class="empty-state">Select a game to open its move list and board.</div>
+        <div id="reviewContent" hidden>
+          <div class="review-content">
+            <div class="board-area">
+              <div class="board-topline">
+                <span id="reviewResult" class="pill result-pill unknown">UNKNOWN</span>
+                <span id="currentMoveLabel">Final position</span>
+              </div>
+              <div class="chess-board" id="chessBoard" aria-label="Chessboard"></div>
+              <p class="board-caption">Select any move to inspect the position after it.</p>
+            </div>
+            <div class="move-area">
+              <h3>Move timeline <span class="count" id="moveCount">0</span></h3>
+              <div class="move-list" id="moveList"></div>
+            </div>
+          </div>
+          <div class="summary" id="analysisSummary" hidden>
+            <div class="panel-heading">
+              <div>
+                <h2>Game performance</h2>
+                <p>Estimated from local Stockfish evaluation. It is not an official platform accuracy score.</p>
+              </div>
+              <span class="pill" id="analysisDepthLabel">Stockfish</span>
+            </div>
+            <div class="summary-grid">
+              <div class="summary-stat"><span>Game accuracy</span><strong id="gameAccuracy">—</strong></div>
+              <div class="summary-stat"><span>White accuracy</span><strong id="whiteAccuracy">—</strong></div>
+              <div class="summary-stat"><span>Black accuracy</span><strong id="blackAccuracy">—</strong></div>
+            </div>
+            <div class="category-breakdown" id="categoryBreakdown"></div>
+          </div>
+          <div class="analysis-prompt" id="analysisPrompt">This game has not been analysed. Press <strong>Analyze game</strong> when you're ready. The engine loads only after that action.</div>
+          <div class="progress" id="analysisProgress" hidden>
+            <div class="progress-track"><div class="progress-bar" id="analysisProgressBar"></div></div>
+            <span class="progress-text" id="analysisProgressText">Preparing analysis…</span>
+          </div>
+          <div class="analysis-footer">
+            <span class="engine-status" id="engineStatus">Engine not loaded</span>
+            <span id="analysisMessage" aria-live="polite"></span>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <footer class="footer">
+      <span>© <span id="year"></span> Shiroows · Chess Analytics</span>
+      <span class="disclaimer">Analysis runs in your browser after you request it. Accuracy and move labels are Shiroows estimates, not official Chess.com or Lichess statistics.</span>
+    </footer>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./site-config.js"></script>
+  <script type="module" src="./chess-app.js"></script>
+  <script>
+    document.getElementById("year").textContent = String(new Date().getFullYear());
+  </script>
+</body>
+</html>
