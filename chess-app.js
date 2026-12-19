@@ -420,7 +420,7 @@ function renderBoard(fen, move) {
       if (move && move.to === squareName) square.classList.add("last-to");
       square.setAttribute("aria-label", squareName + (piece ? " " + (piece.color === "w" ? "white " : "black ") + piece.type : " empty"));
       if (piece) {
-        const symbol = document.createElement("span");
+        const symbol = document.createElement("img");
         symbol.className = "piece-image";
         symbol.alt = (piece.color === "w" ? "White " : "Black ") + piece.type;
         symbol.src = "https://lichess1.org/assets/piece/cburnett/" + (piece.color === "w" ? "w" : "b") + piece.type.toUpperCase() + ".svg";
