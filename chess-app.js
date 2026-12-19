@@ -1080,6 +1080,7 @@ $("stopAnalysisButton").addEventListener("click", () => {
 });
 
 async function init() {
+  $("year").textContent = String(new Date().getFullYear());
   renderAll();
   $("reviewEmpty").hidden = false;
   $("reviewContent").hidden = true;
