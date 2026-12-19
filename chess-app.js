@@ -421,8 +421,10 @@ function renderBoard(fen, move) {
       square.setAttribute("aria-label", squareName + (piece ? " " + (piece.color === "w" ? "white " : "black ") + piece.type : " empty"));
       if (piece) {
         const symbol = document.createElement("span");
-        symbol.className = "piece " + (piece.color === "w" ? "white-piece" : "black-piece");
-        symbol.textContent = PIECES[piece.color + piece.type];
+        symbol.className = "piece-image";
+        symbol.alt = (piece.color === "w" ? "White " : "Black ") + piece.type;
+        symbol.src = "https://lichess1.org/assets/piece/cburnett/" + (piece.color === "w" ? "w" : "b") + piece.type.toUpperCase() + ".svg";
+        symbol.loading = "lazy";
         square.append(symbol);
       }
       if (file === 0 || rank === 7) {
