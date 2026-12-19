@@ -11,7 +11,7 @@ Shiroows Chess is a lightweight, post-game review page built for the existing st
 - Reviews every move on a board and shows a per-move quality estimate.
 - Saves connected accounts, imported PGNs, and completed analysis to Supabase when the visitor is signed in with Discord.
 
-The page is designed for review after a game has finished. It does not read an active game screen or provide live move suggestions.
+The page is an independent project and is not affiliated with, endorsed by, or sponsored by Chess.com or Lichess. It is designed for review after a game has finished. It does not read an active game screen or provide live move suggestions.
 
 ## Lightweight behaviour
 
@@ -42,12 +42,12 @@ Official overview: https://support.chess.com/en/articles/9650547-what-is-the-pub
 
 ### Lichess
 
-Uses the public Lichess API:
+Uses the public Lichess API through the authenticated Supabase Edge Function `chess-proxy`. The proxy sends the required Shiroows application User-Agent from the server side, because Chromium may drop a custom User-Agent set in browser JavaScript. It only allows fixed profile-lookup and PGN-export operations, validates usernames and page sizes, and does not accept arbitrary upstream URLs.
 
 - GET https://lichess.org/api/user/{username}
 - GET https://lichess.org/api/games/user/{username} with PGN output.
 
-Game export is sequential and paged by timestamp. If a source returns HTTP 429, the UI reports the rate limit and asks the visitor to retry after the provider's cooldown.
+The proxy requires a valid Supabase Auth JWT, so visitors must sign in with Discord before importing a Lichess profile. Game export is sequential and paged by timestamp. If Lichess returns HTTP 429, the UI asks the visitor to wait before retrying.
 
 Official API reference: https://lichess-org.github.io/api/
 
@@ -109,7 +109,7 @@ No service-role key is used in the browser. Signed-out users can still import an
 ## Known limits in this first version
 
 - Imported profile history is capped at 1,000 games per import.
-- The game library currently displays up to 500 saved game summaries.
+- The game library currently displays up to 1,000 saved game summaries per signed-in session.
 - Analysis is intentionally low-depth and single-threaded. Longer games and bulk analysis can take time.
 - Imported rating and results reflect the public profile snapshot and game archive; they are not refreshed continuously.
-- The page has not yet been verified against production browser sessions for Discord OAuth redirects, Chess.com and Lichess CORS behaviour, and Stockfish CDN availability.
+- The page has not yet been verified end-to-end in a real browser session for Discord OAuth redirects, Chess.com CORS behaviour, Lichess proxy responses, and Stockfish CDN availability.
