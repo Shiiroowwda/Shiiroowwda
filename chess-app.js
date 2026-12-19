@@ -100,6 +100,23 @@ function extractGameId(url, fallback) {
   return fallback;
 }
 
+function loadPgnSafely(chess, pgn) {
+  const source = String(pgn || "");
+  try {
+    chess.loadPgn(source, { strict: false });
+    return { usedStandardFallback: false };
+  } catch (originalError) {
+    // Recover standard games whose export contains a malformed castling field in its FEN header.
+    const fenMatch = source.match(/^\[FEN\s+"([^"]+)"\]\s*$/im);
+    if (!fenMatch) throw originalError;
+    const fields = fenMatch[1].trim().split(/\s+/);
+    const standardPlacement = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR";
+    if (fields[0] !== standardPlacement || fields[1] !== "w") throw originalError;
+    const cleaned = source.replace(/^\[(?:FEN|SetUp)\s+"[^"]*"\]\s*\r?\n/gim, "");
+    chess.loadPgn(cleaned, { strict: false });
+    return { usedStandardFallback: true };
+  }
+}
 function isUnsupportedVariant(pgn, rules) {
   const normalizedRules = String(rules || "").trim().toLowerCase();
   if (normalizedRules && normalizedRules !== "chess" && normalizedRules !== "standard") return true;
@@ -111,7 +128,7 @@ function isUnsupportedVariant(pgn, rules) {
 async function normalizePgn(pgn, meta, username) {
   if (isUnsupportedVariant(pgn)) throw new Error("Unsupported chess variant. Standard chess is currently supported.");
   const chess = new Chess();
-  chess.loadPgn(pgn, { strict: false });
+  loadPgnSafely(chess, pgn);
   const headers = chess.getHeaders();
   const white = (meta && meta.white && meta.white.username) || headers.White || null;
   const black = (meta && meta.black && meta.black.username) || headers.Black || null;
@@ -373,7 +390,7 @@ async function selectGame(key) {
     }
     if (!game.pgn) throw new Error("The PGN for this game is not available.");
     const chess = new Chess();
-    chess.loadPgn(game.pgn, { strict: false });
+    loadPgnSafely(chess, game.pgn);
     const headers = chess.getHeaders();
     state.selectedStartFen = headers.FEN || new Chess().fen();
     state.selectedMoves = chess.history({ verbose: true });
@@ -724,7 +741,7 @@ async function importLichess(username, limit) {
       }
       try {
         const parsed = new Chess();
-        parsed.loadPgn(pgn, { strict: false });
+        loadPgnSafely(parsed, pgn);
         const headers = parsed.getHeaders();
         const url = headers.Site || null;
         const game = await normalizePgn(pgn, {
@@ -986,7 +1003,7 @@ function average(values) {
 }
 async function analyseGame(game, depth) {
   const chess = new Chess();
-  chess.loadPgn(game.pgn, { strict: false });
+  loadPgnSafely(chess, game.pgn);
   const moves = chess.history({ verbose: true });
   if (!moves.length) throw new Error("This PGN has no moves to analyse.");
   const analyses = [];
