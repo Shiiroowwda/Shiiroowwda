@@ -381,6 +381,12 @@ function renderReview(game) {
         badge.className = "move-category " + analysis.category.toLowerCase();
         badge.textContent = analysis.category + " · " + Number(analysis.accuracy || 0).toFixed(0) + "%";
         button.append(badge);
+        if (analysis.tricky) {
+          const trickyBadge = document.createElement("small");
+          trickyBadge.className = "move-category tricky";
+          trickyBadge.textContent = "Tricky";
+          button.append(trickyBadge);
+        }
       }
       $("moveList").append(button);
     });
@@ -998,7 +1004,7 @@ function terminateEngine() {
   state.engineReady = false;
   state.enginePromise = null;
   state.pendingSearch = null;
-  $("engineStatus").textContent = "Engine not loaded";
+  $("engineStatus").textContent = "Engine unloaded · idle";
 }
 
 async function analyseAll() {
