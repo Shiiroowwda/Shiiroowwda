@@ -228,6 +228,16 @@ input,select{border-radius:5px!important;min-height:36px!important}
 @media(max-width:600px){.wrap{width:calc(100% - 16px)!important}.panel{padding:10px!important}}
 
 .piece-image{display:block;width:88%;height:88%;object-fit:contain;position:relative;z-index:1;pointer-events:none}
+
+/* Game Library is an independent scroll region; mouse wheel works while pointer is over history. */
+.workspace{align-items:start!important}
+.game-library{height:auto!important;min-height:0!important;max-height:calc(100vh - 170px)!important;align-self:start!important;overflow:hidden!important}
+.game-list{display:grid!important;max-height:calc(100vh - 285px)!important;min-height:180px!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;scrollbar-width:thin!important;scrollbar-color:#656b5b #20221e!important;padding:0 5px 2px 0!important}
+.game-list::-webkit-scrollbar{width:9px!important}
+.game-list::-webkit-scrollbar-track{background:#20221e!important;border-radius:4px!important}
+.game-list::-webkit-scrollbar-thumb{background:#656b5b!important;border:2px solid #20221e!important;border-radius:4px!important}
+@media(max-width:920px){.game-library{max-height:none!important;overflow:visible!important}.game-list{max-height:55vh!important;min-height:160px!important}}
+
 </style>
 <style id="chess-refinement">
 :root{--radius:6px;--content:1220px}
