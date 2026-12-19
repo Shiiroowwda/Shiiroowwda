@@ -19,11 +19,11 @@ The page is static HTML and JavaScript. It does not need a Node server or a back
 
 - The chess rules and PGN parser are loaded as a small pinned browser module.
 - The Stockfish worker is not created during page load.
-- Stockfish.js 19.0.2 Lite Single-Threaded is fetched from jsDelivr only after the visitor presses Analyze game or Analyze all unreviewed.
+- Stockfish.js 19.0.2 Lite Single-Threaded is fetched from the individual unpkg files only after the visitor presses Analyze game or Analyze all unreviewed. The package-level jsDelivr route is not used because the full npm package exceeds that CDN's per-package limit.
 - The lite single-threaded build is approximately 1.7 MB for its JavaScript and WebAssembly files and does not require cross-origin isolation.
 - Analysis depth can be set to 8, 10, or 12. Only one game is analysed at a time, and the engine worker is terminated when the requested analysis finishes or is stopped.
 
-The engine is external to this repository and is loaded as a separate dependency. It is licensed under GPL-3.0; see the [Stockfish.js source and license](https://github.com/nmrugg/stockfish.js).
+The engine is external to this repository and is loaded as a separate dependency from `https://unpkg.com/stockfish@19.0.2/bin/`. It is licensed under GPL-3.0; see the [Stockfish.js source and license](https://github.com/nmrugg/stockfish.js).
 
 ## Imports and public APIs
 
