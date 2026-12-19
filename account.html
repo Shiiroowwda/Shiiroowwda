@@ -153,7 +153,17 @@
     footer { border-color:#34382f; }
     @media(max-width:600px) { #signedOutPanel { padding:19px; } }
 
-  </style>
+  
+    /* Rounded buttons with focus rings that follow their outline. */
+    .btn { border-radius:999px !important; }
+    .btn:focus-visible {
+      outline:2px solid #c5c8bb; outline-offset:3px; border-radius:999px !important;
+    }
+    input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline:2px solid #c5c8bb; outline-offset:2px; border-radius:10px;
+    }
+
+</style>
 </head>
 <body>
   <header>

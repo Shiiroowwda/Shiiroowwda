@@ -442,7 +442,23 @@
     .primary-button:hover { background:#bbc2ae!important; border-color:#bbc2ae!important; }
     .plan-card .small-button { background:#20231d!important; color:#d1d3c8!important; border-color:#464b3e!important; }
 
-  </style>
+  
+    /* Softer dashboard controls; retain rounded rectangular fields. */
+    .top-link,.icon-button,.small-button,.primary-button,.menu-button {
+      border-radius:999px !important;
+    }
+    .top-link:focus-visible,.icon-button:focus-visible,.small-button:focus-visible,
+    .primary-button:focus-visible,.menu-button:focus-visible {
+      outline:2px solid #c5c8bb; outline-offset:3px; border-radius:999px !important;
+    }
+    .form-field input,.form-field select,.search-box {
+      border-radius:10px !important;
+    }
+    .form-field input:focus-visible,.form-field select:focus-visible,.search-box:focus-visible {
+      outline:2px solid #c5c8bb; outline-offset:2px; border-radius:10px !important;
+    }
+
+</style>
 </head>
 <body>
   <div class="backdrop" id="backdrop"></div>

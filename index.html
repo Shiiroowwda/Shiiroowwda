@@ -484,7 +484,23 @@
       .profile-slide,.profile-arrow,.profile-dot { transition:none!important; filter:none!important; }
     }
 
-  </style>
+  
+    /* Rounded controls and matching keyboard focus rings. */
+    .btn, #discordLogin, .account-trigger { border-radius:999px !important; }
+    .btn:focus-visible, #discordLogin:focus-visible, .account-trigger:focus-visible {
+      outline:2px solid #c5c8bb; outline-offset:3px; border-radius:999px !important;
+    }
+    .profile-arrow { border-radius:50% !important; }
+    .profile-arrow:focus-visible {
+      outline:2px solid #c5c8bb; outline-offset:3px; border-radius:50% !important;
+    }
+    input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline:2px solid #c5c8bb; outline-offset:2px; border-radius:10px;
+    }
+    #projects .chess-project .card-mark { color:#d6d9ca; border-radius:50%; }
+    #projects .chess-project .project-state { color:#c7d2bd; border-color:#59624f; }
+
+</style>
 </head>
 <body>
   <header class="site-header">
@@ -610,6 +626,13 @@
           <p data-text="webProjectDescription">Small websites and tools I may build in the future.</p>
           <div class="tags"><span class="tag">HTML</span><span class="tag">JavaScript</span></div>
           <span class="project-state planned" data-text="plannedState">Planned</span>
+        </article>
+        <article class="card chess-project">
+          <span class="card-mark">♟</span><h3>Chess analytics</h3>
+          <p>Import finished Chess.com or Lichess games, review every move, and track accuracy and streaks.</p>
+          <div class="tags"><span class="tag">Chess</span><span class="tag">Stockfish</span><span class="tag">PGN</span></div>
+          <span class="project-state working">Early access</span>
+          <div class="hero-actions"><a class="btn" href="./chess.html">Open Chess Analytics</a></div>
         </article>
       </div>
     </section>
