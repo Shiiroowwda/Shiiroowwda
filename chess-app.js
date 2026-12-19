@@ -311,7 +311,7 @@ async function selectGame(key) {
   renderGameList();
   const game = getSelectedGame();
   if (!game) return;
-  $("reviewTitle").textContent = safeText(game.opponent, "Game review");
+  $("reviewTitle").textContent = safeText(game.opponent, "Move review");
   $("reviewMeta").textContent = formatDate(game.played_at) + " · " + safeText(game.platform, "PGN");
   $("reviewEmpty").hidden = true;
   $("reviewContent").hidden = false;
@@ -371,7 +371,7 @@ function renderBoard(fen, move) {
   });
 }
 function renderReview(game) {
-  $("reviewTitle").textContent = safeText(game.opponent, "Game review");
+  $("reviewTitle").textContent = safeText(game.opponent, "Move review");
   $("reviewMeta").textContent = formatDate(game.played_at) + " · " +
     (game.platform === "pgn" ? "Imported PGN" : game.platform === "chess.com" ? "Chess.com" : "Lichess");
   $("reviewResult").textContent = (game.result || "unknown").toUpperCase();
