@@ -858,7 +858,7 @@ function ensureEngine() {
   if (state.engineWorker && state.engineReady) return Promise.resolve(state.engineWorker);
   if (state.enginePromise) return state.enginePromise;
   state.enginePromise = new Promise((resolve, reject) => {
-    const worker = new Worker("./chess-engine-worker.js");
+    const worker = new Worker("./chess-engine-worker.js#" + encodeURIComponent("https://unpkg.com/stockfish@19.0.2/bin/stockfish-19-lite-single.wasm"));
     state.engineWorker = worker;
     const timeout = setTimeout(() => {
       state.enginePromise = null;
