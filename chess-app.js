@@ -574,6 +574,7 @@ async function importChessCom(username, limit) {
 
   const archives = await fetchJson("https://api.chess.com/pub/player/" + user + "/games/archives");
   const imported = [];
+  const skipped = { unsupported: 0, invalid: 0 };
   const archiveUrls = (archives.archives || []).slice().reverse();
   for (const archiveUrl of archiveUrls) {
     if (imported.length >= limit) break;
@@ -583,8 +584,14 @@ async function importChessCom(username, limit) {
       .sort((a, b) => Number(b.end_time || 0) - Number(a.end_time || 0));
     for (const item of games) {
       if (imported.length >= limit) break;
+      const variantMatch = String(item.pgn || "").match(/^\[Variant\s+"([^"]+)"\]/im);
+      if (variantMatch && /960|fischer/i.test(variantMatch[1])) {
+        skipped.unsupported += 1;
+        continue;
+      }
       const playedAt = item.end_time ? new Date(item.end_time * 1000).toISOString() : null;
-      const game = await normalizePgn(item.pgn, {
+      try {
+        const game = await normalizePgn(item.pgn, {
         platform: "chess.com",
         externalId: item.uuid || item.url || String(item.end_time),
         url: item.url,
@@ -595,12 +602,16 @@ async function importChessCom(username, limit) {
         blackRating: item.black && item.black.rating,
         timeClass: item.time_class,
         opening: item.eco && item.eco.name
-      }, account.username);
-      imported.push(game);
+        }, account.username);
+        imported.push(game);
+      } catch (error) {
+        skipped.invalid += 1;
+        console.warn("Skipped an invalid Chess.com PGN:", item.uuid || item.url || "unknown", error);
+      }
     }
     mergeImportedGames(imported);
   }
-  return { account, games: imported, profileUrl: profile.url || null };
+  return { account, games: imported, skipped, profileUrl: profile.url || null };
 }
 function parseLichessDate(headers) {
   return headerDate(headers);
@@ -712,8 +723,11 @@ async function connectProfile() {
     }
     const first = result.games[0] || state.games[0];
     if (first) await selectGame(gameKey(first));
-    setImportStatus("Imported " + result.games.length + " games from " + result.account.username + "." +
-      (state.user ? " Saved to your account." : " Temporary in this tab. Sign in before importing to save permanently."));
+    const skipped = result.skipped || { unsupported: 0, invalid: 0 };
+    const skippedTotal = Number(skipped.unsupported || 0) + Number(skipped.invalid || 0);
+    const skippedText = skippedTotal ? " Skipped " + skippedTotal + " unsupported or invalid game(s); valid standard games were kept." : "";
+    setImportStatus("Imported " + result.games.length + " standard chess games from " + result.account.username + "." +
+      skippedText + (state.user ? " Saved to your account." : " Temporary in this tab. Sign in before importing to save permanently."));
   } catch (error) {
     setImportStatus(error.message || "Profile import failed.");
   } finally {
