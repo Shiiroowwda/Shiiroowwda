@@ -229,6 +229,27 @@ h1{font-family:Arial,Helvetica,sans-serif!important;font-size:clamp(1.8rem,3vw,2
 @media(max-width:900px){.workspace{grid-template-columns:minmax(0,1fr)!important}.review-content{grid-template-columns:minmax(0,1fr)!important}.board-area{max-width:560px!important}}
 @media(max-width:600px){.wrap{width:calc(100% - 18px)!important}.panel{padding:11px!important}}
 
+
+/* Dense, readable workspace; keep the full library in the page scroll, not a nested box. */
+:root{--radius:6px!important}
+body{font-family:Arial,Helvetica,sans-serif!important}
+.wrap{width:calc(100% - 24px)!important;max-width:1500px!important}
+main{padding:22px 0 38px!important}
+.panel{padding:13px!important;border-radius:6px!important}
+.workspace{grid-template-columns:minmax(310px,.82fr) minmax(0,1.65fr)!important;gap:11px!important;align-items:start!important}
+.game-library{min-height:0!important;height:auto!important;align-self:start!important}
+.game-list{display:grid!important;max-height:none!important;height:auto!important;overflow:visible!important;padding:0!important}
+.game-row{padding:8px 9px!important;border-radius:5px!important;gap:7px!important}
+.review-content{grid-template-columns:minmax(240px,.95fr) minmax(220px,1.05fr)!important;gap:11px!important}
+.chess-board{border-radius:3px!important;border-width:3px!important;box-shadow:none!important}
+.square{min-width:0!important}
+.piece-image{display:block!important;width:88%!important;height:88%!important;object-fit:contain!important;position:relative!important;z-index:1!important;pointer-events:none!important}
+.button,.field-row input,.field-row select,.review-controls select,.connected-account,.analysis-prompt,.summary-stat,.empty-state,.move-item{border-radius:5px!important}
+.button{min-height:34px!important;padding:6px 11px!important}
+input,select{border-radius:5px!important;min-height:36px!important}
+@media(max-width:920px){.workspace{grid-template-columns:minmax(0,1fr)!important}.review-content{grid-template-columns:minmax(0,1fr)!important}}
+@media(max-width:600px){.wrap{width:calc(100% - 16px)!important}.panel{padding:10px!important}}
+
 </style>
 <style id="chess-refinement">
 :root{--radius:6px;--content:1220px}
