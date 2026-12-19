@@ -1,71 +1,79 @@
-# Shiroows — Product and Plan Specification
+# Shiroows bot — feature and plan proposal
 
-**Status:** Proposed product scope. Premium activation, billing, and live bot configuration are not implemented.
+Status: product proposal / not implemented as a complete live service.
 
-## Product principles
+This document is the current source of truth for the planned public plan limits and feature scope. The static website and dashboard are previews; they do not grant entitlements, change Discord servers, or process payments.
 
-1. Keep the dashboard clear and quick to navigate.
-2. Make every control's state truthful: show whether it is live, saved, unavailable, or preview-only.
-3. Require explicit server-owner approval before a Free server is activated.
-4. Enforce feature access on the bot/API side, not only by hiding dashboard buttons.
-5. Keep server configuration isolated by Discord guild ID and enforce Discord role hierarchy and permissions.
+## People behind Shiroows
 
-## Feature catalogue
+- **Locally — Founder / project direction:** works on the ideas, design, website and overall direction.
+- **Zaderoith — Developer / coding and English:** helps with coding, technical ideas and English writing. His public Discord profile is pending a verified Discord user ID; do not invent an avatar or provider identity.
 
-| Area | Scope |
-| --- | --- |
-| Moderation | Warn, timeout, kick, ban, temporary ban, unban, bulk actions with permission checks, moderator attribution, and reason capture |
-| Moderation logs | Record who acted, target, reason, timestamp, and action result; allow filtering and export |
-| AutoMod | Configurable anti-spam, mention limits, invite/link filters, keyword rules, exemptions, and graduated actions |
-| Welcome | Join/leave messages, welcome embeds, onboarding prompts, and rules/verification links |
-| Reaction and button roles | Self-service role panels with allow-listed roles, single- or multi-select rules, and role hierarchy validation |
-| Autoroles | Assign approved roles on join or after a configured onboarding step |
-| Custom commands | Server-specific commands with response templates, cooldowns, and permission rules |
-| Embed builder | Reusable embed templates for announcements, rules, information, and welcome messages |
-| Tickets | Private support channels, staff assignment, close/reopen flow, and transcript export |
-| Starboard | Promote messages after a configurable reaction threshold to a selected channel |
-| Suggestions | Submit, review, accept/decline, and publish suggestions with configurable visibility |
-| Server settings | Module configuration, audit destinations, staff roles, and dashboard access |
+## Plan limits
 
-## Proposed plan entitlements
+| Plan | Server limit | Approval |
+|---|---:|---|
+| Free | 2 servers | No approval required |
+| Advanced | 6 servers | No manual approval step planned |
+| Premium+ | Unlimited* | No manual approval step planned |
 
-These are capability boundaries for product planning, not live subscriptions or final commercial terms.
+*Premium+ is intended to be unlimited for normal use, with fair-use and service-protection limits so one account cannot exhaust shared resources.
 
-| Capability | Free | Premium | Premium+ |
-| --- | --- | --- | --- |
-| Server access | One server, owner approval required | One server | Up to three servers |
-| Core moderation | Included | Included | Included |
-| Basic logs | Included | Included | Included |
-| Basic AutoMod and welcome | Included | Included | Included |
-| Advanced AutoMod rules | — | Included | Included |
-| Expanded audit-log controls | — | Included | Included |
-| Custom commands and embed templates | — | Included | Included |
-| Advanced role automation | — | Included | Included |
-| Expanded automation limits | — | — | Included |
-| Extended log retention | — | — | Included |
-| Priority configuration support | — | — | Included |
+## Free — everyday server tools
 
-Tickets, Starboard, and Suggestions should be assigned to a plan only after their operational cost and support requirements are understood. The dashboard may show their setup surfaces in preview mode before entitlements are activated.
+- Moderation commands: warn, timeout, kick, ban, unban, with a reason and moderator attribution.
+- Basic moderation case history and essential server logs.
+- Core AutoMod: spam, invite/link and mention-flood protection.
+- Welcome messages, rules panel, button verification and a default member role.
+- Basic autoroles and simple self-service role menus.
+- A guided setup checklist and starter presets.
+- One dashboard workspace for managing up to two servers.
 
-## Approval and access lifecycle
+## Advanced — deeper control
 
-1. A Discord server owner signs in with Discord.
-2. The dashboard identifies guilds the user can manage and asks them to select one.
-3. The bot is invited with only the permissions required by enabled modules.
-4. A Free activation request is recorded for the selected guild.
-5. The Shiroows owner approves or rejects it.
-6. Approval grants a Free entitlement for that guild; revocation disables configuration and bot actions for that guild.
-7. Paid plans, when introduced, must create a server-side entitlement record with an auditable status and expiry.
+Includes Free, plus:
 
-## Enforcement rules
+- Advanced AutoMod rules, keyword filters, raid signals and configurable escalation.
+- Searchable and filterable audit logs with export.
+- Bulk moderation tools with previews, permission checks and a final confirmation step.
+- Custom slash commands and reusable responses.
+- Embed builder with live message preview and reusable templates.
+- Tickets, suggestions, polls and starboard.
+- More flexible reaction-role panels and onboarding rules.
+- Scheduled announcements and reminders.
+- Reusable configuration templates across up to six servers.
 
-- Verify the user's Discord guild permissions server-side before showing or saving guild configuration.
-- Verify bot permissions and role hierarchy before executing a moderation or role action.
-- Check the guild entitlement on every privileged write and bot action.
-- Apply Discord API rate limits and per-module cooldowns.
-- Require confirmation for bulk moderation actions and write an audit record for every successful action.
-- Do not treat client-side feature flags as an authorization boundary.
+## Premium+ — multi-community workspace
 
-## User-facing state labels
+Includes Advanced, plus:
 
-Use explicit labels such as **Preview**, **Connected**, **Pending approval**, **Active**, **Expired**, and **Unavailable**. Do not display sample counts as live data. Keep the existing Preview notice in `dashboard-preview.html` until the bot API and guild database are connected.
+- Unlimited servers, with fair-use limits to protect the service.
+- Multi-server workspace, shared templates and bulk configuration.
+- Automation workflows with multiple conditions and actions.
+- Configuration backup, change history and guided restore.
+- Extended event history and broader activity insights.
+- Advanced verification and anti-raid configuration.
+- Larger automation and scheduling allowance, subject to published operational limits.
+
+## Convenience and usability requirements
+
+1. **First-run checklist:** guide an owner through log channels, verification, welcome messages and staff access.
+2. **Quick search / command palette:** search dashboard sections and jump to a setting with a keyboard shortcut.
+3. **Starter recipes:** one-click-to-configure examples for anti-spam, onboarding and warning escalation; always show the proposed changes before applying.
+4. **Reusable templates:** copy settings between servers without copying secrets or server-specific IDs blindly.
+5. **Permission-aware dashboard:** only show actions a signed-in user is allowed to use; verify every action again on the server.
+6. **Safer moderation:** show target, reason, scope and affected members before a bulk action; require an explicit confirmation.
+7. **Change history:** show who changed a setting, what changed and when. Provide a clear way to revert supported changes.
+8. **Useful search and filters:** searchable logs, saved filters, clear empty states and export where the plan allows it.
+9. **Consistent previews:** embed, welcome and announcement editors should preview the Discord message before publishing.
+10. **Clear setup feedback:** explain what is missing, why a setting is unavailable and how to fix it. Do not rely on generic success/failure toasts.
+
+## Implementation boundaries
+
+- Current HTML dashboard screens are visual previews only.
+- Do not treat sample member counts, activity, latency, uptime or module statuses as live data.
+- Plan entitlements must be enforced in the API/database, never only in frontend visibility.
+- Server caps must be checked server-side during bot installation, server linking and every configuration request.
+- OAuth identity and Discord guild permissions must be verified before exposing or changing a server configuration.
+- Do not expose bot tokens, Supabase service credentials, or other private credentials in browser code.
+- Billing, subscription state, backups, advanced automation and scheduled posts are not enabled by this proposal.
