@@ -633,14 +633,6 @@ async function importLichess(username, limit) {
   let requestCount = 0;
   while (imported.length < limit && requestCount < 8) {
     const batchSize = Math.min(300, limit - imported.length);
-    const params = new URLSearchParams({
-      max: String(batchSize),
-      opening: "true",
-      clocks: "false",
-      evals: "false",
-      moves: "true"
-    });
-    if (until) params.set("until", String(until));
     setImportStatus("Downloading Lichess games · " + imported.length + " / " + limit + "…");
     const exportData = await requestLichessProxy("games", account.username, {
       max: batchSize,
