@@ -1,0 +1,1039 @@
+import { Chess } from "https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm";
+
+const $ = (id) => document.getElementById(id);
+const config = window.SHIROOWS_CONFIG || {};
+const supabase = window.supabase && config.supabaseUrl && config.supabasePublishableKey
+  ? window.supabase.createClient(config.supabaseUrl, config.supabasePublishableKey, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    })
+  : null;
+
+const state = {
+  user: null,
+  accounts: [],
+  games: [],
+  selectedKey: null,
+  selectedMoves: [],
+  selectedFen: null,
+  engineWorker: null,
+  enginePromise: null,
+  pendingSearch: null,
+  cancelAnalysis: false,
+  analysing: false
+};
+
+const PIECES = {
+  wk: "♔", wq: "♕", wr: "♖", wb: "♗", wn: "♘", wp: "♙",
+  bk: "♚", bq: "♛", br: "♜", bb: "♝", bn: "♞", bp: "♟︎"
+};
+const PIECE_VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 };
+const CATEGORY_ORDER = ["Brilliant", "Best", "Great", "Excellent", "Good", "Inaccuracy", "Mistake", "Blunder"];
+
+function setStatus(message, kind) {
+  const el = $("statusMessage");
+  el.textContent = message || "";
+  el.dataset.kind = kind || "info";
+}
+function setImportStatus(message) {
+  $("importMessage").textContent = message || "";
+}
+function setAnalysisStatus(message) {
+  $("analysisMessage").textContent = message || "";
+}
+function safeText(value, fallback) {
+  return value === undefined || value === null || value === "" ? (fallback || "—") : String(value);
+}
+function gameKey(game) {
+  return String(game.platform) + "|" + String(game.external_id);
+}
+function accountFor(platform) {
+  return state.accounts.find((item) => item.platform === platform);
+}
+function formatDate(value) {
+  if (!value) return "Date unavailable";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Date unavailable";
+  return new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(date);
+}
+function formatRating(value) {
+  return Number.isFinite(Number(value)) ? Math.round(Number(value)).toLocaleString("en") : "—";
+}
+function escapeText(value) {
+  return String(value || "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[char]);
+}
+function normalizeResult(headerResult, color) {
+  if (headerResult === "1/2-1/2") return "draw";
+  if (headerResult === "1-0") return color === "white" ? "win" : color === "black" ? "loss" : "unknown";
+  if (headerResult === "0-1") return color === "black" ? "win" : color === "white" ? "loss" : "unknown";
+  return "unknown";
+}
+function headerDate(headers) {
+  const date = headers.UTCDate || headers.Date || "";
+  const time = headers.UTCTime || "00:00:00";
+  if (!/^\d{4}\.\d{2}\.\d{2}$/.test(date)) return null;
+  const iso = date.replace(/\./g, "-") + "T" + time + "Z";
+  const parsed = Date.parse(iso);
+  return Number.isFinite(parsed) ? new Date(parsed).toISOString() : null;
+}
+async function sha256(value) {
+  const bytes = new TextEncoder().encode(value);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest)).map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+function extractGameId(url, fallback) {
+  if (url) {
+    try {
+      const parts = new URL(url).pathname.split("/").filter(Boolean);
+      return parts[parts.length - 1] || fallback;
+    } catch (_) {}
+  }
+  return fallback;
+}
+
+async function normalizePgn(pgn, meta, username) {
+  const chess = new Chess();
+  chess.loadPgn(pgn, { strict: false });
+  const headers = chess.getHeaders();
+  const white = (meta && meta.white && meta.white.username) || headers.White || null;
+  const black = (meta && meta.black && meta.black.username) || headers.Black || null;
+  const normalizedUsername = String(username || "").toLowerCase();
+  let color = meta && meta.userColor ? meta.userColor : null;
+  if (!color && normalizedUsername && white && String(white).toLowerCase() === normalizedUsername) color = "white";
+  if (!color && normalizedUsername && black && String(black).toLowerCase() === normalizedUsername) color = "black";
+
+  const resultHeader = (meta && meta.result) || headers.Result || "*";
+  const sourcePlatform = (meta && meta.platform) || "pgn";
+  const gameUrl = (meta && meta.url) || headers.Site || null;
+  const externalId = (meta && meta.externalId) || extractGameId(gameUrl, await sha256(pgn));
+  const playedAt = (meta && meta.playedAt) || headerDate(headers);
+  const timeClass = (meta && meta.timeClass) || (
+    /bullet/i.test(headers.Event || "") ? "bullet" :
+    /blitz/i.test(headers.Event || "") ? "blitz" :
+    /rapid/i.test(headers.Event || "") ? "rapid" :
+    /classical/i.test(headers.Event || "") ? "classical" : null
+  );
+  const whiteRating = (meta && meta.whiteRating) || Number(headers.WhiteElo) || null;
+  const blackRating = (meta && meta.blackRating) || Number(headers.BlackElo) || null;
+
+  return {
+    platform: sourcePlatform,
+    external_id: String(externalId),
+    game_url: gameUrl,
+    played_at: playedAt,
+    white_username: white,
+    black_username: black,
+    white_rating: whiteRating,
+    black_rating: blackRating,
+    user_color: color,
+    opponent: color === "white" ? black : color === "black" ? white : (black || white || "Unknown opponent"),
+    result: normalizeResult(resultHeader, color),
+    opening: (meta && meta.opening) || headers.ECO || headers.Opening || null,
+    time_class: timeClass,
+    pgn: pgn.trim(),
+    analysis_status: "not_analyzed",
+    accuracy: null,
+    analysis_summary: {},
+    move_analysis: []
+  };
+}
+function splitPgn(text) {
+  const normalized = String(text || "").replace(/\r\n?/g, "\n").trim();
+  if (!normalized) return [];
+  const blocks = normalized.split(/(?=^\[Event\s)/m).map((part) => part.trim()).filter(Boolean);
+  return blocks.length ? blocks : [normalized];
+}
+async function fetchResponse(url, accept) {
+  const response = await fetch(url, {
+    method: "GET",
+    cache: "no-store",
+    headers: accept ? { Accept: accept } : {}
+  });
+  if (response.status === 429) {
+    throw new Error("The chess service rate-limited this request. Try again in about one minute.");
+  }
+  if (!response.ok) throw new Error("Request failed (" + response.status + "). Check the username and try again.");
+  return response;
+}
+async function fetchJson(url) {
+  const response = await fetchResponse(url, "application/json");
+  return response.json();
+}
+
+function renderConnection() {
+  $("loginButton").hidden = Boolean(state.user);
+  $("signedInLabel").hidden = !state.user;
+  $("signedInLabel").textContent = state.user ? "Saved to your Shiroows account" : "Local session only";
+  $("accountHint").textContent = state.user
+    ? "Your imported accounts and game reviews are private to your Discord-linked account."
+    : "Sign in with Discord to save imported games across devices. Local imports still work without signing in.";
+}
+function renderAccounts() {
+  const host = $("connectedAccounts");
+  host.replaceChildren();
+  if (!state.accounts.length) {
+    const empty = document.createElement("p");
+    empty.className = "muted small";
+    empty.textContent = "No chess profile connected yet.";
+    host.append(empty);
+    return;
+  }
+  state.accounts.forEach((account) => {
+    const row = document.createElement("div");
+    row.className = "connected-account";
+    const info = document.createElement("div");
+    const title = document.createElement("strong");
+    title.textContent = account.username;
+    const meta = document.createElement("span");
+    meta.textContent = (account.platform === "chess.com" ? "Chess.com" : "Lichess") + " · " +
+      (account.current_rating ? "Rating " + formatRating(account.current_rating) : "Profile connected");
+    info.append(title, meta);
+    const unlink = document.createElement("button");
+    unlink.type = "button";
+    unlink.className = "text-button";
+    unlink.textContent = "Remove";
+    unlink.addEventListener("click", () => removeAccount(account.platform));
+    row.append(info, unlink);
+    host.append(row);
+  });
+}
+function renderStats() {
+  const games = state.games.slice().sort((a, b) => new Date(a.played_at || 0) - new Date(b.played_at || 0));
+  const completed = games.filter((game) => game.result !== "unknown");
+  const wins = completed.filter((game) => game.result === "win").length;
+  const analysed = games.filter((game) => game.analysis_status === "complete" && Number.isFinite(Number(game.accuracy)));
+  const avgAccuracy = analysed.length
+    ? analysed.reduce((sum, game) => sum + Number(game.accuracy), 0) / analysed.length
+    : null;
+  let currentStreak = 0;
+  let bestStreak = 0;
+  let running = 0;
+  games.forEach((game) => {
+    if (game.result === "win") {
+      running += 1;
+      bestStreak = Math.max(bestStreak, running);
+    } else if (game.result === "loss" || game.result === "draw") {
+      running = 0;
+    }
+  });
+  for (let i = games.length - 1; i >= 0; i -= 1) {
+    if (games[i].result === "win") currentStreak += 1;
+    else if (games[i].result === "unknown") continue;
+    else break;
+  }
+  const rating = state.accounts.slice().sort((a, b) => new Date(b.last_synced_at || 0) - new Date(a.last_synced_at || 0))[0];
+  $("statGames").textContent = games.length.toLocaleString("en");
+  $("statAccuracy").textContent = avgAccuracy === null ? "—" : avgAccuracy.toFixed(1) + "%";
+  $("statWinRate").textContent = completed.length ? (wins / completed.length * 100).toFixed(1) + "%" : "—";
+  $("statStreak").textContent = String(currentStreak);
+  $("statBestStreak").textContent = String(bestStreak);
+  $("statRating").textContent = rating && rating.current_rating ? formatRating(rating.current_rating) : "—";
+  $("statAccuracyNote").textContent = analysed.length
+    ? "Across " + analysed.length + " analysed games"
+    : "Appears after game analysis";
+}
+function renderGameList() {
+  const host = $("gameList");
+  host.replaceChildren();
+  const sorted = state.games.slice().sort((a, b) => new Date(b.played_at || 0) - new Date(a.played_at || 0));
+  $("gameCountLabel").textContent = sorted.length + (sorted.length === 1 ? " game" : " games");
+  if (!sorted.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    empty.textContent = "Connect a public Chess.com or Lichess profile, or import a PGN file to see your games here.";
+    host.append(empty);
+    return;
+  }
+  sorted.forEach((game) => {
+    const item = document.createElement("button");
+    item.type = "button";
+    item.className = "game-row" + (state.selectedKey === gameKey(game) ? " is-selected" : "");
+    item.addEventListener("click", () => selectGame(gameKey(game)));
+    const main = document.createElement("span");
+    main.className = "game-main";
+    const players = document.createElement("strong");
+    players.textContent = safeText(game.white_username, "White") + " vs " + safeText(game.black_username, "Black");
+    const meta = document.createElement("small");
+    meta.textContent = formatDate(game.played_at) + " · " + (game.time_class || game.platform || "PGN").toUpperCase();
+    main.append(players, meta);
+    const result = document.createElement("span");
+    result.className = "game-result " + (game.result || "unknown");
+    result.textContent = (game.result || "unknown").toUpperCase();
+    const status = document.createElement("small");
+    status.className = "game-analysis-state";
+    status.textContent = game.analysis_status === "complete"
+      ? "Analysed · " + Number(game.accuracy).toFixed(1) + "%"
+      : game.analysis_status === "failed" ? "Analysis failed" : "Not analysed";
+    const side = document.createElement("span");
+    side.className = "game-side";
+    side.append(result, status);
+    item.append(main, side);
+    host.append(item);
+  });
+}
+function renderAll() {
+  renderConnection();
+  renderAccounts();
+  renderStats();
+  renderGameList();
+}
+
+function getSelectedGame() {
+  return state.games.find((game) => gameKey(game) === state.selectedKey) || null;
+}
+async function selectGame(key) {
+  state.selectedKey = key;
+  renderGameList();
+  const game = getSelectedGame();
+  if (!game) return;
+  $("reviewTitle").textContent = safeText(game.opponent, "Game review");
+  $("reviewMeta").textContent = formatDate(game.played_at) + " · " + safeText(game.platform, "PGN");
+  $("reviewEmpty").hidden = true;
+  $("reviewContent").hidden = false;
+  setAnalysisStatus("");
+  try {
+    if (!game.pgn && state.user) {
+      const { data, error } = await supabase.from("chess_games")
+        .select("pgn, move_analysis, analysis_summary")
+        .eq("user_id", state.user.id)
+        .eq("platform", game.platform)
+        .eq("external_id", game.external_id)
+        .single();
+      if (error) throw error;
+      game.pgn = data.pgn;
+      game.move_analysis = data.move_analysis || [];
+      game.analysis_summary = data.analysis_summary || {};
+    }
+    if (!game.pgn) throw new Error("The PGN for this game is not available.");
+    const chess = new Chess();
+    chess.loadPgn(game.pgn, { strict: false });
+    state.selectedMoves = chess.history({ verbose: true });
+    state.selectedFen = state.selectedMoves.length ? state.selectedMoves[state.selectedMoves.length - 1].after : chess.fen();
+    renderReview(game);
+  } catch (error) {
+    $("reviewEmpty").hidden = false;
+    $("reviewContent").hidden = true;
+    setStatus("Could not load this game's PGN: " + error.message, "error");
+  }
+}
+function renderBoard(fen, move) {
+  const board = $("chessBoard");
+  board.replaceChildren();
+  const chess = new Chess(fen);
+  const rows = chess.board();
+  rows.forEach((row, rank) => {
+    row.forEach((piece, file) => {
+      const square = document.createElement("div");
+      const squareName = "abcdefgh"[file] + String(8 - rank);
+      square.className = "square " + ((rank + file) % 2 === 0 ? "light" : "dark");
+      if (move && move.from === squareName) square.classList.add("last-from");
+      if (move && move.to === squareName) square.classList.add("last-to");
+      square.setAttribute("aria-label", squareName + (piece ? " " + (piece.color === "w" ? "white " : "black ") + piece.type : " empty"));
+      if (piece) {
+        const symbol = document.createElement("span");
+        symbol.className = "piece " + (piece.color === "w" ? "white-piece" : "black-piece");
+        symbol.textContent = PIECES[piece.color + piece.type];
+        square.append(symbol);
+      }
+      if (file === 0 || rank === 7) {
+        const coordinate = document.createElement("span");
+        coordinate.className = "coordinate";
+        coordinate.textContent = file === 0 ? String(8 - rank) : "abcdefgh"[file];
+        square.append(coordinate);
+      }
+      board.append(square);
+    });
+  });
+}
+function renderReview(game) {
+  $("reviewTitle").textContent = safeText(game.opponent, "Game review");
+  $("reviewMeta").textContent = formatDate(game.played_at) + " · " +
+    (game.platform === "pgn" ? "Imported PGN" : game.platform === "chess.com" ? "Chess.com" : "Lichess");
+  $("reviewResult").textContent = (game.result || "unknown").toUpperCase();
+  $("reviewResult").className = "pill result-pill " + (game.result || "unknown");
+  const moves = state.selectedMoves || [];
+  const lastMove = moves.length ? moves[moves.length - 1] : null;
+  renderBoard(lastMove ? lastMove.after : new Chess().fen(), lastMove);
+  $("moveCount").textContent = String(moves.length);
+  $("moveList").replaceChildren();
+  if (!moves.length) {
+    $("moveList").textContent = "No moves found in this PGN.";
+  } else {
+    moves.forEach((move, index) => {
+      const analysis = (game.move_analysis || []).find((entry) => entry.ply === index + 1);
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "move-item";
+      button.addEventListener("click", () => {
+        state.selectedFen = move.after;
+        renderBoard(move.after, move);
+        $("currentMoveLabel").textContent = (Math.floor(index / 2) + 1) +
+          (move.color === "w" ? ". " : "... ") + move.san;
+      });
+      const label = document.createElement("span");
+      label.textContent = (Math.floor(index / 2) + 1) + (move.color === "w" ? ". " : "... ") + move.san;
+      button.append(label);
+      if (analysis) {
+        const badge = document.createElement("small");
+        badge.className = "move-category " + analysis.category.toLowerCase();
+        badge.textContent = analysis.category;
+        button.append(badge);
+      }
+      $("moveList").append(button);
+    });
+  }
+  $("currentMoveLabel").textContent = moves.length ? "Final position" : "No moves";
+  if (game.analysis_status === "complete" && game.analysis_summary) {
+    renderSummary(game.analysis_summary, game.move_analysis || []);
+  } else {
+    $("analysisSummary").hidden = true;
+    $("analysisPrompt").hidden = false;
+  }
+  $("analyzeSelectedButton").disabled = state.analysing;
+}
+function renderSummary(summary, moveAnalysis) {
+  $("analysisSummary").hidden = false;
+  $("analysisPrompt").hidden = true;
+  $("gameAccuracy").textContent = Number(summary.accuracy || 0).toFixed(1) + "%";
+  $("whiteAccuracy").textContent = Number(summary.whiteAccuracy || 0).toFixed(1) + "%";
+  $("blackAccuracy").textContent = Number(summary.blackAccuracy || 0).toFixed(1) + "%";
+  const counts = summary.counts || {};
+  $("categoryBreakdown").replaceChildren();
+  CATEGORY_ORDER.forEach((category) => {
+    const count = Number(counts[category] || 0);
+    if (!count) return;
+    const chip = document.createElement("span");
+    chip.className = "category-chip " + category.toLowerCase();
+    chip.textContent = category + " · " + count;
+    $("categoryBreakdown").append(chip);
+  });
+  $("analysisDepthLabel").textContent = "Stockfish 19 lite · " + safeText(summary.depth, "quick") + " depth";
+}
+function renderProgress(done, total, label) {
+  const percent = total ? Math.round(done / total * 100) : 0;
+  $("analysisProgress").hidden = false;
+  $("analysisProgressBar").style.width = percent + "%";
+  $("analysisProgressText").textContent = label || (done + " / " + total + " moves");
+}
+
+async function saveAccounts() {
+  if (!supabase || !state.user || !state.accounts.length) return;
+  const rows = state.accounts.map((account) => ({
+    user_id: state.user.id,
+    platform: account.platform,
+    username: account.username,
+    display_name: account.display_name || account.username,
+    current_rating: account.current_rating || null,
+    profile_data: account.profile_data || {},
+    last_synced_at: new Date().toISOString(),
+    updated_at: new Date().toISOString()
+  }));
+  const { error } = await supabase.from("chess_accounts").upsert(rows, { onConflict: "user_id,platform" });
+  if (error) throw error;
+}
+async function saveGames(games) {
+  if (!supabase || !state.user || !games.length) return;
+  const rows = games.map((game) => ({
+    user_id: state.user.id,
+    platform: game.platform,
+    external_id: game.external_id,
+    game_url: game.game_url,
+    played_at: game.played_at,
+    white_username: game.white_username,
+    black_username: game.black_username,
+    white_rating: game.white_rating,
+    black_rating: game.black_rating,
+    user_color: game.user_color,
+    opponent: game.opponent,
+    result: game.result,
+    opening: game.opening,
+    time_class: game.time_class,
+    pgn: game.pgn
+  }));
+  for (let offset = 0; offset < rows.length; offset += 25) {
+    const { error } = await supabase.from("chess_games").upsert(rows.slice(offset, offset + 25), {
+      onConflict: "user_id,platform,external_id",
+      ignoreDuplicates: true
+    });
+    if (error) throw error;
+  }
+}
+async function loadSavedData() {
+  if (!supabase || !state.user) return;
+  $("libraryLoading").hidden = false;
+  try {
+    const [accountResult, gameResult] = await Promise.all([
+      supabase.from("chess_accounts").select("*").order("platform"),
+      supabase.from("chess_games")
+        .select("platform, external_id, game_url, played_at, white_username, black_username, white_rating, black_rating, user_color, opponent, result, opening, time_class, analysis_status, accuracy, analysis_summary")
+        .order("played_at", { ascending: false })
+        .limit(500)
+    ]);
+    if (accountResult.error) throw accountResult.error;
+    if (gameResult.error) throw gameResult.error;
+    state.accounts = accountResult.data || [];
+    state.games = gameResult.data || [];
+    renderAll();
+    if (state.selectedKey && state.games.some((game) => gameKey(game) === state.selectedKey)) {
+      await selectGame(state.selectedKey);
+    }
+  } catch (error) {
+    setStatus("Could not load saved Chess data: " + error.message, "error");
+  } finally {
+    $("libraryLoading").hidden = true;
+  }
+}
+async function removeAccount(platform) {
+  const account = accountFor(platform);
+  if (!account) return;
+  if (!confirm("Remove this connected profile from Shiroows Chess? Imported games will remain in your library.")) return;
+  state.accounts = state.accounts.filter((item) => item.platform !== platform);
+  if (state.user) {
+    const { error } = await supabase.from("chess_accounts").delete().eq("user_id", state.user.id).eq("platform", platform);
+    if (error) {
+      setStatus(error.message, "error");
+      await loadSavedData();
+      return;
+    }
+  }
+  renderAll();
+}
+
+async function importChessCom(username, limit) {
+  const user = encodeURIComponent(username.trim().toLowerCase());
+  const profile = await fetchJson("https://api.chess.com/pub/player/" + user);
+  const stats = await fetchJson("https://api.chess.com/pub/player/" + user + "/stats");
+  const archives = await fetchJson("https://api.chess.com/pub/player/" + user + "/games/archives");
+  const rapid = stats.chess_rapid || stats.chess_blitz || stats.chess_bullet || {};
+  const account = {
+    platform: "chess.com",
+    username: profile.username || username,
+    display_name: profile.name || profile.username || username,
+    current_rating: rapid.last && rapid.last.rating ? rapid.last.rating : null,
+    profile_data: { country: profile.country || null, title: profile.title || null, url: profile.url || null, stats: stats }
+  };
+  const imported = [];
+  const archiveUrls = (archives.archives || []).slice().reverse();
+  for (const archiveUrl of archiveUrls) {
+    if (imported.length >= limit) break;
+    setImportStatus("Reading archive " + (archiveUrls.indexOf(archiveUrl) + 1) + " of " + archiveUrls.length + "…");
+    const archive = await fetchJson(archiveUrl);
+    const games = (archive.games || []).filter((item) => item.pgn)
+      .sort((a, b) => Number(b.end_time || 0) - Number(a.end_time || 0));
+    for (const item of games) {
+      if (imported.length >= limit) break;
+      const playedAt = item.end_time ? new Date(item.end_time * 1000).toISOString() : null;
+      const game = await normalizePgn(item.pgn, {
+        platform: "chess.com",
+        externalId: item.uuid || item.url || String(item.end_time),
+        url: item.url,
+        playedAt: playedAt,
+        white: item.white,
+        black: item.black,
+        whiteRating: item.white && item.white.rating,
+        blackRating: item.black && item.black.rating,
+        timeClass: item.time_class,
+        opening: item.eco && item.eco.name
+      }, account.username);
+      imported.push(game);
+    }
+  }
+  return { account, games: imported, profileUrl: profile.url || null };
+}
+function parseLichessDate(headers) {
+  return headerDate(headers);
+}
+async function importLichess(username, limit) {
+  const profile = await fetchJson("https://lichess.org/api/user/" + encodeURIComponent(username.trim()));
+  const perfs = profile.perfs || {};
+  const preference = perfs.rapid || perfs.blitz || perfs.bullet || perfs.classical || {};
+  const account = {
+    platform: "lichess",
+    username: profile.username || username,
+    display_name: profile.username || username,
+    current_rating: preference.rating || null,
+    profile_data: {
+      title: profile.title || null,
+      online: Boolean(profile.online),
+      perfs: perfs,
+      profileUrl: "https://lichess.org/@/" + encodeURIComponent(profile.username || username)
+    }
+  };
+  const imported = [];
+  let until = null;
+  let requestCount = 0;
+  while (imported.length < limit && requestCount < 8) {
+    const batchSize = Math.min(300, limit - imported.length);
+    const params = new URLSearchParams({
+      max: String(batchSize),
+      opening: "true",
+      clocks: "false",
+      evals: "false",
+      moves: "true"
+    });
+    if (until) params.set("until", String(until));
+    setImportStatus("Downloading Lichess games · " + imported.length + " / " + limit + "…");
+    const response = await fetchResponse("https://lichess.org/api/games/user/" + encodeURIComponent(account.username) + "?" + params.toString(), "application/x-chess-pgn");
+    const raw = await response.text();
+    const blocks = splitPgn(raw);
+    if (!blocks.length) break;
+    let oldest = null;
+    for (const pgn of blocks) {
+      if (imported.length >= limit) break;
+      const parsed = new Chess();
+      parsed.loadPgn(pgn, { strict: false });
+      const headers = parsed.getHeaders();
+      const date = parseLichessDate(headers);
+      if (date) {
+        const value = Date.parse(date);
+        if (oldest === null || value < oldest) oldest = value;
+      }
+      const url = headers.Site || null;
+      const whiteRating = Number(headers.WhiteElo) || null;
+      const blackRating = Number(headers.BlackElo) || null;
+      const game = await normalizePgn(pgn, {
+        platform: "lichess",
+        externalId: extractGameId(url, await sha256(pgn)),
+        url: url,
+        playedAt: date,
+        whiteRating: whiteRating,
+        blackRating: blackRating,
+        timeClass: /bullet/i.test(headers.Event || "") ? "bullet" :
+          /blitz/i.test(headers.Event || "") ? "blitz" :
+          /rapid/i.test(headers.Event || "") ? "rapid" :
+          /classical/i.test(headers.Event || "") ? "classical" : null
+      }, account.username);
+      imported.push(game);
+    }
+    requestCount += 1;
+    if (blocks.length < batchSize || oldest === null) break;
+    until = oldest - 1;
+    if (until <= 0) break;
+  }
+  return { account, games: imported, profileUrl: account.profile_data.profileUrl };
+}
+
+async function connectProfile() {
+  const platform = $("platformSelect").value;
+  const username = $("usernameInput").value.trim();
+  const limitValue = Number($("gameLimit").value);
+  const limit = platform === "lichess" ? Math.min(limitValue, 1000) : limitValue;
+  if (!username) {
+    setImportStatus("Enter a Chess.com or Lichess username first.");
+    $("usernameInput").focus();
+    return;
+  }
+  $("importButton").disabled = true;
+  setImportStatus("Loading public chess profile…");
+  try {
+    const result = platform === "chess.com"
+      ? await importChessCom(username, limit)
+      : await importLichess(username, limit);
+    const dedupe = new Map(state.games.map((game) => [gameKey(game), game]));
+    result.games.forEach((game) => dedupe.set(gameKey(game), game));
+    state.games = Array.from(dedupe.values()).sort((a, b) => new Date(b.played_at || 0) - new Date(a.played_at || 0));
+    state.accounts = state.accounts.filter((item) => item.platform !== platform);
+    state.accounts.push(result.account);
+    if (state.user) {
+      setImportStatus("Saving profile and games to your Shiroows account…");
+      await saveAccounts();
+      await saveGames(result.games);
+      await loadSavedData();
+    } else {
+      renderAll();
+    }
+    const first = result.games[0] || state.games[0];
+    if (first) await selectGame(gameKey(first));
+    setImportStatus("Imported " + result.games.length + " games from " + result.account.username + "." +
+      (state.user ? " Saved to your account." : " Sign in to save them permanently."));
+  } catch (error) {
+    setImportStatus(error.message || "Profile import failed.");
+  } finally {
+    $("importButton").disabled = false;
+  }
+}
+
+async function importPgnFile(file) {
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) {
+    setImportStatus("PGN file is too large. Choose a file under 5 MB.");
+    return;
+  }
+  $("pgnImportButton").disabled = true;
+  try {
+    setImportStatus("Reading PGN file…");
+    const text = await file.text();
+    const blocks = splitPgn(text);
+    const imported = [];
+    for (let i = 0; i < blocks.length; i += 1) {
+      try {
+        imported.push(await normalizePgn(blocks[i], { platform: "pgn" }, ""));
+      } catch (error) {
+        console.warn("Skipped an invalid PGN block:", error);
+      }
+    }
+    if (!imported.length) throw new Error("No valid games were found in this PGN file.");
+    const dedupe = new Map(state.games.map((game) => [gameKey(game), game]));
+    imported.forEach((game) => dedupe.set(gameKey(game), game));
+    state.games = Array.from(dedupe.values()).sort((a, b) => new Date(b.played_at || 0) - new Date(a.played_at || 0));
+    if (state.user) {
+      await saveGames(imported);
+      await loadSavedData();
+    } else {
+      renderAll();
+    }
+    await selectGame(gameKey(imported[0]));
+    setImportStatus("Imported " + imported.length + " game(s) from " + file.name +
+      (state.user ? " and saved them to your account." : ". Sign in to save them permanently."));
+  } catch (error) {
+    setImportStatus(error.message || "Could not import this PGN file.");
+  } finally {
+    $("pgnImportButton").disabled = false;
+    $("pgnFileInput").value = "";
+  }
+}
+
+function scoreToCp(score) {
+  if (!score) return 0;
+  if (score.type === "mate") {
+    const sign = Math.sign(score.value);
+    return sign * (10000 - Math.min(1000, Math.abs(score.value)));
+  }
+  return score.value;
+}
+function parseScoreLine(line) {
+  const score = line.match(/score (cp|mate) (-?\d+)/);
+  if (!score) return null;
+  return { type: score[1], value: Number(score[2]) };
+}
+function ensureEngine() {
+  if (state.engineWorker && state.engineReady) return Promise.resolve(state.engineWorker);
+  if (state.enginePromise) return state.enginePromise;
+  state.enginePromise = new Promise((resolve, reject) => {
+    const worker = new Worker("./chess-engine-worker.js");
+    state.engineWorker = worker;
+    const timeout = setTimeout(() => {
+      state.enginePromise = null;
+      worker.terminate();
+      state.engineWorker = null;
+      reject(new Error("Stockfish took too long to load. Check the connection and retry."));
+    }, 60000);
+    worker.onerror = (event) => {
+      clearTimeout(timeout);
+      state.enginePromise = null;
+      worker.terminate();
+      state.engineWorker = null;
+      reject(new Error("Stockfish could not be loaded: " + (event.message || "worker error")));
+    };
+    worker.onmessage = (event) => {
+      const line = String(event.data || "").trim();
+      if (line === "uciok") {
+        worker.postMessage("setoption name MultiPV value 2");
+        worker.postMessage("isready");
+      } else if (line === "readyok") {
+        clearTimeout(timeout);
+        state.engineReady = true;
+        resolve(worker);
+      } else if (state.pendingSearch) {
+        const search = state.pendingSearch;
+        if (line.startsWith("info ")) {
+          const score = parseScoreLine(line);
+          if (score) {
+            const pvMatch = line.match(/multipv (\d+)/);
+            const pvNumber = pvMatch ? Number(pvMatch[1]) : 1;
+            const pvMatchMoves = line.match(/\spv (.+)$/);
+            search.lines[pvNumber] = {
+              score,
+              pv: pvMatchMoves ? pvMatchMoves[1].trim().split(/\s+/) : []
+            };
+          }
+        } else if (line.startsWith("bestmove ")) {
+          clearTimeout(search.timeout);
+          state.pendingSearch = null;
+          const best = search.lines[1] || { score: { type: "cp", value: 0 }, pv: [] };
+          const second = search.lines[2] || null;
+          search.resolve({
+            bestmove: line.split(/\s+/)[1],
+            score: best.score,
+            pv: best.pv,
+            secondScore: second ? second.score : null
+          });
+        }
+      }
+    };
+    worker.postMessage("uci");
+  });
+  return state.enginePromise;
+}
+async function searchPosition(fen, depth) {
+  const worker = await ensureEngine();
+  if (state.pendingSearch) throw new Error("The chess engine is already searching.");
+  return new Promise((resolve, reject) => {
+    const search = {
+      resolve,
+      reject,
+      lines: {},
+      timeout: setTimeout(() => {
+        state.pendingSearch = null;
+        reject(new Error("Engine search timed out. Try Quick analysis or a shorter game."));
+      }, 60000)
+    };
+    state.pendingSearch = search;
+    worker.postMessage("position fen " + fen);
+    worker.postMessage("go depth " + depth);
+  });
+}
+function isBrilliantCandidate(move, bestUci, pv, loss) {
+  const actual = move.from + move.to + (move.promotion || "");
+  if (actual !== bestUci || loss > 4 || !pv || pv.length < 2) return false;
+  const line = new Chess(move.before);
+  try {
+    line.move({ from: move.from, to: move.to, promotion: move.promotion });
+    const replyUci = pv[1];
+    const reply = line.move({
+      from: replyUci.slice(0, 2),
+      to: replyUci.slice(2, 4),
+      promotion: replyUci.length > 4 ? replyUci[4] : undefined
+    });
+    return Boolean(reply && reply.captured && (PIECE_VALUE[reply.captured] || 0) >= 3);
+  } catch (_) {
+    return false;
+  }
+}
+function classifyMove(move, result) {
+  const actual = move.from + move.to + (move.promotion || "");
+  const bestMatch = actual === result.bestmove;
+  const bestScore = scoreToCp(result.score);
+  const playedScore = result.playedScore;
+  const loss = Math.max(0, bestScore - playedScore);
+  const brilliant = isBrilliantCandidate(move, result.bestmove, result.pv, loss);
+  const secondScore = result.secondScore ? scoreToCp(result.secondScore) : null;
+  const tricky = bestMatch && secondScore !== null && (bestScore - secondScore) >= 100;
+  let category = "Blunder";
+  if (brilliant) category = "Brilliant";
+  else if (loss <= 2) category = "Best";
+  else if (loss <= 10) category = "Great";
+  else if (loss <= 30) category = "Excellent";
+  else if (loss <= 60) category = "Good";
+  else if (loss <= 120) category = "Inaccuracy";
+  else if (loss <= 250) category = "Mistake";
+  const accuracy = Math.max(0, Math.min(100, 100 * Math.exp(-loss / 180)));
+  return {
+    ply: result.ply,
+    san: move.san,
+    color: move.color,
+    from: move.from,
+    to: move.to,
+    uci: actual,
+    bestmove: result.bestmove,
+    bestScore: bestScore,
+    playedScore: playedScore,
+    centipawnLoss: Math.round(loss),
+    accuracy: Number(accuracy.toFixed(2)),
+    category: category,
+    tricky: tricky
+  };
+}
+function average(values) {
+  return values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : 0;
+}
+async function analyseGame(game, depth) {
+  const chess = new Chess();
+  chess.loadPgn(game.pgn, { strict: false });
+  const moves = chess.history({ verbose: true });
+  if (!moves.length) throw new Error("This PGN has no moves to analyse.");
+  const analyses = [];
+  const whiteAccuracies = [];
+  const blackAccuracies = [];
+  const counts = {};
+  for (let index = 0; index < moves.length; index += 1) {
+    if (state.cancelAnalysis) break;
+    const move = moves[index];
+    const before = await searchPosition(move.before, depth);
+    const actual = move.from + move.to + (move.promotion || "");
+    let playedScore = scoreToCp(before.score);
+    if (actual !== before.bestmove) {
+      const after = await searchPosition(move.after, depth);
+      playedScore = -scoreToCp(after.score);
+    }
+    const entry = classifyMove(move, {
+      ply: index + 1,
+      bestmove: before.bestmove,
+      score: before.score,
+      pv: before.pv,
+      secondScore: before.secondScore,
+      playedScore: playedScore
+    });
+    analyses.push(entry);
+    counts[entry.category] = (counts[entry.category] || 0) + 1;
+    (move.color === "w" ? whiteAccuracies : blackAccuracies).push(entry.accuracy);
+    renderProgress(index + 1, moves.length, "Analysing " + (index + 1) + " of " + moves.length + " moves…");
+  }
+  if (state.cancelAnalysis) return null;
+  const whiteAccuracy = average(whiteAccuracies);
+  const blackAccuracy = average(blackAccuracies);
+  const allAccuracy = average(analyses.map((entry) => entry.accuracy));
+  return {
+    analyses,
+    summary: {
+      accuracy: Number(allAccuracy.toFixed(2)),
+      whiteAccuracy: Number(whiteAccuracy.toFixed(2)),
+      blackAccuracy: Number(blackAccuracy.toFixed(2)),
+      counts: counts,
+      moveCount: analyses.length,
+      depth: depth
+    }
+  };
+}
+async function persistAnalysis(game, result) {
+  game.move_analysis = result.analyses;
+  game.analysis_summary = result.summary;
+  game.accuracy = result.summary.accuracy;
+  game.analysis_status = "complete";
+  if (state.user && supabase) {
+    const { error } = await supabase.from("chess_games").update({
+      analysis_status: "complete",
+      accuracy: result.summary.accuracy,
+      analysis_summary: result.summary,
+      move_analysis: result.analyses,
+      engine_version: "Stockfish 19.0.2 lite single-threaded",
+      analyzed_at: new Date().toISOString(),
+      updated_at: new Date().toISOString()
+    }).eq("user_id", state.user.id)
+      .eq("platform", game.platform)
+      .eq("external_id", game.external_id);
+    if (error) throw error;
+  }
+}
+async function analyseSelected() {
+  const game = getSelectedGame();
+  if (!game || state.analysing) return;
+  if (!game.pgn) {
+    await selectGame(state.selectedKey);
+  }
+  if (!game.pgn) return;
+  const depth = Number($("analysisDepth").value) || 8;
+  state.analysing = true;
+  state.cancelAnalysis = false;
+  $("analyzeSelectedButton").disabled = true;
+  $("analyzeAllButton").disabled = true;
+  $("stopAnalysisButton").hidden = false;
+  $("analysisProgress").hidden = false;
+  $("analysisProgressBar").style.width = "0%";
+  $("engineStatus").textContent = "Loading Stockfish…";
+  setAnalysisStatus("Engine runs locally in a worker only after you press Analyze.");
+  try {
+    await ensureEngine();
+    $("engineStatus").textContent = "Stockfish ready · single-threaded";
+    const result = await analyseGame(game, depth);
+    if (!result) {
+      setAnalysisStatus("Analysis stopped. No partial result was saved.");
+      return;
+    }
+    await persistAnalysis(game, result);
+    renderSummary(result.summary, result.analyses);
+    renderGameList();
+    renderStats();
+    renderReview(game);
+    setAnalysisStatus("Analysis complete. Estimated accuracy is based on Stockfish evaluation loss, not an official Chess.com or Lichess score.");
+  } catch (error) {
+    game.analysis_status = "failed";
+    setAnalysisStatus(error.message || "Analysis failed.");
+    $("engineStatus").textContent = "Engine unavailable";
+  } finally {
+    state.analysing = false;
+    state.cancelAnalysis = false;
+    $("analyzeSelectedButton").disabled = false;
+    $("analyzeAllButton").disabled = false;
+    $("stopAnalysisButton").hidden = true;
+    if (state.engineWorker) {
+      state.engineWorker.postMessage("quit");
+      state.engineWorker.terminate();
+      state.engineWorker = null;
+      state.engineReady = false;
+      state.enginePromise = null;
+      state.pendingSearch = null;
+    }
+  }
+}
+async function analyseAll() {
+  if (state.analysing) return;
+  const queue = state.games.filter((game) => game.analysis_status !== "complete");
+  if (!queue.length) {
+    setAnalysisStatus("All imported games have already been analysed.");
+    return;
+  }
+  for (let index = 0; index < queue.length; index += 1) {
+    if (state.cancelAnalysis) break;
+    await selectGame(gameKey(queue[index]));
+    setAnalysisStatus("Game " + (index + 1) + " of " + queue.length + " · " + safeText(queue[index].opponent));
+    await analyseSelected();
+  }
+}
+
+async function handleAuthChange(session) {
+  state.user = session && session.user ? session.user : null;
+  renderConnection();
+  if (state.user) {
+    await loadSavedData();
+  } else {
+    state.accounts = [];
+    state.games = [];
+    state.selectedKey = null;
+    renderAll();
+  }
+}
+async function signIn() {
+  if (!supabase) {
+    setStatus("Supabase login is not configured on this page.", "error");
+    return;
+  }
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: "discord",
+    options: {
+      scopes: "identify",
+      redirectTo: window.location.href
+    }
+  });
+  if (error) setStatus(error.message, "error");
+}
+
+$("importButton").addEventListener("click", connectProfile);
+$("usernameInput").addEventListener("keydown", (event) => {
+  if (event.key === "Enter") connectProfile();
+});
+$("pgnImportButton").addEventListener("click", () => $("pgnFileInput").click());
+$("pgnFileInput").addEventListener("change", (event) => importPgnFile(event.target.files && event.target.files[0]));
+$("loginButton").addEventListener("click", signIn);
+$("analyzeSelectedButton").addEventListener("click", analyseSelected);
+$("analyzeAllButton").addEventListener("click", analyseAll);
+$("stopAnalysisButton").addEventListener("click", () => {
+  state.cancelAnalysis = true;
+  setAnalysisStatus("Stopping after the current engine search…");
+  if (state.engineWorker) state.engineWorker.postMessage("stop");
+});
+
+async function init() {
+  renderAll();
+  $("reviewEmpty").hidden = false;
+  $("reviewContent").hidden = true;
+  $("analysisProgress").hidden = true;
+  $("engineStatus").textContent = "Engine not loaded";
+  if (!supabase) {
+    setStatus("Database connection is unavailable. You can still import PGN files for this session.", "warning");
+    renderConnection();
+    return;
+  }
+  try {
+    const { data, error } = await supabase.auth.getSession();
+    if (error) throw error;
+    await handleAuthChange(data.session);
+  } catch (error) {
+    setStatus("Could not restore your Shiroows session: " + error.message, "error");
+  }
+  supabase.auth.onAuthStateChange((_event, session) => {
+    void handleAuthChange(session);
+  });
+}
+void init();
