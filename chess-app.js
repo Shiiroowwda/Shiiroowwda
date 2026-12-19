@@ -696,45 +696,54 @@ async function importLichess(username, limit) {
   if (state.user) await saveAccounts();
 
   const imported = [];
+  const skipped = { unsupported: 0, invalid: 0 };
   let until = null;
   let requestCount = 0;
   while (imported.length < limit && requestCount < 8) {
     const batchSize = Math.min(300, limit - imported.length);
     setImportStatus("Downloading Lichess games · " + imported.length + " / " + limit + "…");
-    const exportData = await requestLichessProxy("games", account.username, {
-      max: batchSize,
-      until: until
-    });
-    const raw = exportData.pgn || "";
-    const blocks = splitPgn(raw);
+    const exportData = await requestLichessProxy("games", account.username, { max: batchSize, until: until });
+    const blocks = splitPgn(exportData.pgn || "");
     if (!blocks.length) break;
     let oldest = null;
     for (const pgn of blocks) {
       if (imported.length >= limit) break;
-      const parsed = new Chess();
-      parsed.loadPgn(pgn, { strict: false });
-      const headers = parsed.getHeaders();
-      const date = parseLichessDate(headers);
+      const rawHeaders = {};
+      String(pgn || "").split(/\r?\n/).forEach((line) => {
+        const match = line.match(/^\[([A-Za-z0-9_]+)\s+"(.*)"\]\s*$/);
+        if (match) rawHeaders[match[1]] = match[2];
+      });
+      const date = parseLichessDate(rawHeaders);
       if (date) {
-        const value = Date.parse(date);
-        if (oldest === null || value < oldest) oldest = value;
+        const timestamp = Date.parse(date);
+        if (oldest === null || timestamp < oldest) oldest = timestamp;
       }
-      const url = headers.Site || null;
-      const whiteRating = Number(headers.WhiteElo) || null;
-      const blackRating = Number(headers.BlackElo) || null;
-      const game = await normalizePgn(pgn, {
-        platform: "lichess",
-        externalId: extractGameId(url, await sha256(pgn)),
-        url: url,
-        playedAt: date,
-        whiteRating: whiteRating,
-        blackRating: blackRating,
-        timeClass: /bullet/i.test(headers.Event || "") ? "bullet" :
-          /blitz/i.test(headers.Event || "") ? "blitz" :
-          /rapid/i.test(headers.Event || "") ? "rapid" :
-          /classical/i.test(headers.Event || "") ? "classical" : null
-      }, account.username);
-      imported.push(game);
+      if (isUnsupportedVariant(pgn, rawHeaders.Variant)) {
+        skipped.unsupported += 1;
+        continue;
+      }
+      try {
+        const parsed = new Chess();
+        parsed.loadPgn(pgn, { strict: false });
+        const headers = parsed.getHeaders();
+        const url = headers.Site || null;
+        const game = await normalizePgn(pgn, {
+          platform: "lichess",
+          externalId: extractGameId(url, await sha256(pgn)),
+          url: url,
+          playedAt: date,
+          whiteRating: Number(headers.WhiteElo) || null,
+          blackRating: Number(headers.BlackElo) || null,
+          timeClass: /bullet/i.test(headers.Event || "") ? "bullet" :
+            /blitz/i.test(headers.Event || "") ? "blitz" :
+            /rapid/i.test(headers.Event || "") ? "rapid" :
+            /classical/i.test(headers.Event || "") ? "classical" : null
+        }, account.username);
+        imported.push(game);
+      } catch (error) {
+        skipped.invalid += 1;
+        console.warn("Skipped an invalid Lichess PGN:", error);
+      }
     }
     mergeImportedGames(imported);
     requestCount += 1;
@@ -742,9 +751,8 @@ async function importLichess(username, limit) {
     until = oldest - 1;
     if (until <= 0) break;
   }
-  return { account, games: imported, profileUrl: account.profile_data.profileUrl };
+  return { account, games: imported, skipped, profileUrl: account.profile_data.profileUrl };
 }
-
 async function connectProfile() {
   const platform = $("platformSelect").value;
   const username = $("usernameInput").value.trim();
