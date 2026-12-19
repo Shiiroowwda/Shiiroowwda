@@ -193,7 +193,18 @@
       html{scroll-behavior:auto}
       *,*::before,*::after{transition:none!important}
     }
-  </style>
+  
+    .pill {
+      display:inline-flex;align-items:center;min-height:25px;padding:4px 10px;
+      border:1px solid #484c42;border-radius:999px;background:#20231d;
+      color:#bfc3b6;font-size:.67rem;letter-spacing:.04em;
+    }
+    .result-pill.win{color:#c2d5b6;border-color:#58694e;background:#20291c}
+    .result-pill.loss{color:#dfa59e;border-color:#60423d;background:#2b1e1c}
+    .result-pill.draw{color:#d2d1c6}
+    .result-pill.unknown{color:#9b9f93}
+
+</style>
 </head>
 <body>
   <header class="topbar">
