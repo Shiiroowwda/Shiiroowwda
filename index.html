@@ -540,6 +540,22 @@
       #services .card,#services .card+.card { padding:18px 0!important; border-right:0!important; border-bottom:1px solid #33382f!important; }
       #services .card:last-child { border-bottom:0!important; }
     }
+<style id="website-final-polish">
+body{font-family:Arial,Helvetica,sans-serif!important}h1,h2.section-title,#projects .card h3,#services .card h3{font-family:Arial,Helvetica,sans-serif!important;letter-spacing:-.02em!important}.btn,#discordLogin,.account-trigger,.profile-arrow{border-radius:6px!important;box-shadow:none!important}
+#projects .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:13px!important}
+#projects .card,#projects .card:first-child,#projects .card:not(:first-child){display:grid!important;grid-template-columns:36px minmax(0,1fr)!important;grid-template-rows:auto auto auto auto auto auto!important;align-content:start;column-gap:12px!important;row-gap:5px!important;min-width:0;min-height:170px;padding:18px!important;border:1px solid #353a31!important;border-radius:7px!important;background:#171915!important}
+#projects .card .card-mark{grid-column:1!important;grid-row:1/span 6!important;width:34px;height:34px;display:grid;place-items:center;border-radius:5px!important;background:#22261e;border:1px solid #444a3c}
+#projects .card h3,#projects .card p,#projects .card .tags,#projects .card .project-state,#projects .card .hero-actions{grid-column:2!important;min-width:0}
+#projects .card h3{margin:0!important;font:650 .98rem/1.35 Arial,Helvetica,sans-serif!important}#projects .card p{margin:2px 0 0!important;font-size:.81rem;line-height:1.55}
+#projects .card .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px!important}#projects .card .tag,#services .service-tags .tag{padding:5px 9px!important;border:1px solid #41473a!important;border-radius:5px!important;background:#20231d!important;color:#c4c9bb!important}
+#projects .project-state,#projects .project-state.planned,#projects .project-state.working{display:inline-flex!important;align-items:center;justify-self:start;width:max-content;max-width:100%;min-height:29px;margin-top:8px!important;padding:5px 13px!important;border:1px solid #555d4b!important;border-radius:7px!important;background:#22271e!important;color:#d0d7c5!important;font-size:.69rem;line-height:1.3;letter-spacing:.01em}
+#projects .hero-actions{display:flex;justify-content:flex-start;align-items:center;margin-top:8px!important;gap:8px}#projects .hero-actions .btn{width:auto!important;min-width:0;min-height:36px;margin:0!important;padding:8px 12px!important}#projects .chess-project .card-mark{border-radius:5px!important}
+#services .grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:0!important;border-top:1px solid #3a3d35!important;border-bottom:1px solid #3a3d35!important}
+#services .card,#services .card+.card{min-width:0;padding:20px 15px!important;border:0!important;border-right:1px solid #33382f!important;border-radius:0!important;background:transparent!important}#services .card:last-child{border-right:0!important}
+#services .card h3{font-size:.94rem!important;font-weight:650!important}#services .service-tags{display:flex;flex-wrap:wrap;gap:6px!important}#services .service-tags .tag{min-height:26px!important;padding:4px 8px!important;font-size:.65rem!important}#services .hero-actions{margin-top:13px!important}
+@media(max-width:900px){#services .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}#services .card:nth-child(2){border-right:0!important}#services .card:nth-child(-n+2){border-bottom:1px solid #33382f!important}}
+@media(max-width:650px){#projects .grid,#services .grid{grid-template-columns:1fr!important}#projects .card,#projects .card:first-child,#projects .card:not(:first-child){min-height:0;padding:16px!important}#services .card,#services .card+.card{padding:18px 0!important;border-right:0!important;border-bottom:1px solid #33382f!important}#services .card:last-child{border-bottom:0!important}}
+</style>
 </style>
 </head>
 <body>
