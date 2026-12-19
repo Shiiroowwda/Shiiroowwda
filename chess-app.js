@@ -100,7 +100,16 @@ function extractGameId(url, fallback) {
   return fallback;
 }
 
+function isUnsupportedVariant(pgn, rules) {
+  const normalizedRules = String(rules || "").trim().toLowerCase();
+  if (normalizedRules && normalizedRules !== "chess" && normalizedRules !== "standard") return true;
+  const match = String(pgn || "").match(/^\[Variant\s+"([^"]+)"\]/im);
+  if (!match) return false;
+  const variant = match[1].trim().toLowerCase();
+  return variant !== "standard" && variant !== "normal" && variant !== "chess";
+}
 async function normalizePgn(pgn, meta, username) {
+  if (isUnsupportedVariant(pgn)) throw new Error("Unsupported chess variant. Standard chess is currently supported.");
   const chess = new Chess();
   chess.loadPgn(pgn, { strict: false });
   const headers = chess.getHeaders();
@@ -545,9 +554,13 @@ async function loadSavedData() {
   $("libraryLoading").hidden = false;
   try {
     const [accountResult, gameResult] = await Promise.all([
-      supabase.from("chess_accounts").select("*").order("platform"),
+      supabase.from("chess_accounts")
+        .select("platform, username, display_name, current_rating, profile_data, last_synced_at")
+        .eq("user_id", state.user.id)
+        .order("platform"),
       supabase.from("chess_games")
         .select("platform, external_id, game_url, played_at, white_username, black_username, white_rating, black_rating, user_color, opponent, result, opening, time_class, analysis_status, accuracy, analysis_summary")
+        .eq("user_id", state.user.id)
         .order("played_at", { ascending: false })
         .limit(1000)
     ]);
@@ -628,8 +641,7 @@ async function importChessCom(username, limit) {
       .sort((a, b) => Number(b.end_time || 0) - Number(a.end_time || 0));
     for (const item of games) {
       if (imported.length >= limit) break;
-      const variantMatch = String(item.pgn || "").match(/^\[Variant\s+"([^"]+)"\]/im);
-      if (variantMatch && /960|fischer/i.test(variantMatch[1])) {
+      if (isUnsupportedVariant(item.pgn, item.rules)) {
         skipped.unsupported += 1;
         continue;
       }
