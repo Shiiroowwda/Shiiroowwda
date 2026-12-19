@@ -73,6 +73,12 @@
     /* Keyboard focus: maintain a visible, high-contrast outline in the monochrome theme. */
     :focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; }
     a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { border-radius: 4px; }
+
+    /* Rounded controls and focus rings that follow each control's shape. */
+    .btn { border-radius:999px !important; }
+    .btn:focus-visible { outline:2px solid #c5c8bb; outline-offset:3px; border-radius:999px !important; }
+    input:focus-visible, select:focus-visible { outline:2px solid #c5c8bb; outline-offset:2px; border-radius:10px; }
+
 </style>
 </head>
 <body>
