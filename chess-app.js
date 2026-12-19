@@ -1039,6 +1039,10 @@ function terminateEngine() {
 
 async function analyseAll() {
   if (state.analysing || state.batchAnalysis) return;
+  if (!state.games.length) {
+    setAnalysisStatus("Import games before starting batch analysis.");
+    return;
+  }
   const queue = state.games.filter((game) => game.analysis_status !== "complete");
   if (!queue.length) {
     setAnalysisStatus("All imported games have already been analysed.");
