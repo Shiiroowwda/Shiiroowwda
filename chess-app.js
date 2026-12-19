@@ -191,7 +191,7 @@ function renderConnection() {
   $("connectionState").textContent = state.user ? "Cloud saving on" : "Temporary session";
   $("accountHint").textContent = state.user
     ? "Your imported accounts and game reviews are private to your Discord-linked account."
-    : "Sign in before importing to save games across devices. Signed-out imports stay only in this browser tab."
+    : "Sign in before importing to save games across devices. Lichess profile import also requires sign-in; signed-out Chess.com and PGN imports stay only in this tab."
 }
 function renderAccounts() {
   const host = $("connectedAccounts");
