@@ -223,7 +223,10 @@ h1{font-size:clamp(2rem,4vw,3.1rem);font-weight:650;line-height:1.08}
 .workspace{grid-template-columns:minmax(285px,.84fr) minmax(0,1.55fr);gap:13px}
 .game-row{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"main side" "metrics side";gap:7px 9px;padding:9px!important;background:#141611;border:1px solid #30362c}
 .game-main{grid-area:main}.game-side{grid-area:side}.game-category-counts{grid-area:metrics;display:flex;flex-wrap:wrap;gap:5px 8px;min-width:0}
-.game-category-count{display:inline-flex;align-items:center;gap:3px;color:#aeb5a5;font-size:.61rem;white-space:nowrap}
+.game-category-counts{grid-area:metrics;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:2px;min-width:0}
+.game-category-count{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#aeb5a5;font-size:.59rem;line-height:1;white-space:nowrap}
+.game-category-count i{min-width:10px;color:#d4d8c9;font-style:normal;font-weight:800;text-align:center}
+.game-category-count b{font-weight:650;font-size:.62rem;font-variant-numeric:tabular-nums}
 .game-category-count i{min-width:10px;color:#d4d8c9;font-style:normal;font-weight:800;text-align:center}.game-category-count b{font-weight:600;font-variant-numeric:tabular-nums}
 .game-category-count.brilliant i{color:#dbcf91}.game-category-count.blunder i,.game-category-count.mistake i{color:#d39c93}.game-category-count.tricky i{color:#d6c789}
 .chess-board{border:4px solid #191b17!important;border-radius:0!important;box-shadow:none!important}
