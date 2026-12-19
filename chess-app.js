@@ -365,8 +365,11 @@ async function selectGame(key) {
     if (!game.pgn) throw new Error("The PGN for this game is not available.");
     const chess = new Chess();
     chess.loadPgn(game.pgn, { strict: false });
+    const headers = chess.getHeaders();
+    state.selectedStartFen = headers.FEN || new Chess().fen();
     state.selectedMoves = chess.history({ verbose: true });
-    state.selectedFen = state.selectedMoves.length ? state.selectedMoves[state.selectedMoves.length - 1].after : chess.fen();
+    state.selectedFen = state.selectedMoves.length ? state.selectedMoves[state.selectedMoves.length - 1].after : state.selectedStartFen;
+    state.currentMoveIndex = state.selectedMoves.length;
     renderReview(game);
   } catch (error) {
     $("reviewEmpty").hidden = false;
@@ -378,11 +381,14 @@ function renderBoard(fen, move) {
   const board = $("chessBoard");
   board.replaceChildren();
   const chess = new Chess(fen);
-  const rows = chess.board();
+  const sourceRows = chess.board();
+  const rows = state.boardFlipped ? sourceRows.slice().reverse().map((row) => row.slice().reverse()) : sourceRows;
   rows.forEach((row, rank) => {
     row.forEach((piece, file) => {
+      const originalRank = state.boardFlipped ? 7 - rank : rank;
+      const originalFile = state.boardFlipped ? 7 - file : file;
+      const squareName = "abcdefgh"[originalFile] + String(8 - originalRank);
       const square = document.createElement("div");
-      const squareName = "abcdefgh"[file] + String(8 - rank);
       square.className = "square " + ((rank + file) % 2 === 0 ? "light" : "dark");
       if (move && move.from === squareName) square.classList.add("last-from");
       if (move && move.to === squareName) square.classList.add("last-to");
@@ -396,12 +402,24 @@ function renderBoard(fen, move) {
       if (file === 0 || rank === 7) {
         const coordinate = document.createElement("span");
         coordinate.className = "coordinate";
-        coordinate.textContent = file === 0 ? String(8 - rank) : "abcdefgh"[file];
+        coordinate.textContent = file === 0 ? String(8 - originalRank) : "abcdefgh"[originalFile];
         square.append(coordinate);
       }
       board.append(square);
     });
   });
+}
+function showMoveAt(moveIndex) {
+  const moves = state.selectedMoves || [];
+  const nextIndex = Math.max(0, Math.min(moves.length, Number(moveIndex) || 0));
+  state.currentMoveIndex = nextIndex;
+  const move = nextIndex ? moves[nextIndex - 1] : null;
+  const fen = move ? move.after : (state.selectedStartFen || new Chess().fen());
+  state.selectedFen = fen;
+  renderBoard(fen, move);
+  $("currentMoveLabel").textContent = move ? (Math.floor((nextIndex - 1) / 2) + 1) + (move.color === "w" ? ". " : "... ") + move.san : "Starting position";
+  [["firstMoveButton", nextIndex === 0], ["previousMoveButton", nextIndex === 0], ["nextMoveButton", nextIndex >= moves.length], ["lastMoveButton", nextIndex >= moves.length]].forEach(([id, disabled]) => { if ($(id)) $(id).disabled = disabled; });
+  $("moveList").querySelectorAll(".move-item").forEach((button) => button.classList.toggle("is-current", Number(button.dataset.ply) === nextIndex));
 }
 function renderReview(game) {
   $("reviewTitle").textContent = safeText(game.opponent, "Move review");
