@@ -15,6 +15,11 @@ const state = {
   selectedKey: null,
   selectedMoves: [],
   selectedFen: null,
+  selectedStartFen: null,
+  currentMoveIndex: 0,
+  boardFlipped: false,
+  gameSearch: "",
+  gameFilter: "all",
   engineWorker: null,
   enginePromise: null,
   pendingSearch: null,
@@ -30,6 +35,7 @@ const PIECES = {
 };
 const PIECE_VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 };
 const CATEGORY_ORDER = ["Brilliant", "Best", "Great", "Excellent", "Good", "Inaccuracy", "Mistake", "Blunder"];
+const GAME_METRICS = [{"key":"Brilliant","icon":"✦","label":"Brilliant"},{"key":"Best","icon":"★","label":"Best"},{"key":"Great","icon":"◆","label":"Great"},{"key":"Excellent","icon":"✓","label":"Excellent"},{"key":"Good","icon":"●","label":"Good"},{"key":"Inaccuracy","icon":"!","label":"Inaccuracy"},{"key":"Mistake","icon":"?!","label":"Mistake"},{"key":"Blunder","icon":"×","label":"Blunder"},{"key":"Tricky","icon":"⚡","label":"Tricky"}];
 
 function setStatus(message, kind) {
   const el = $("statusMessage");
@@ -94,7 +100,16 @@ function extractGameId(url, fallback) {
   return fallback;
 }
 
+function isUnsupportedVariant(pgn, rules) {
+  const normalizedRules = String(rules || "").trim().toLowerCase();
+  if (normalizedRules && normalizedRules !== "chess" && normalizedRules !== "standard") return true;
+  const match = String(pgn || "").match(/^\[Variant\s+"([^"]+)"\]/im);
+  if (!match) return false;
+  const variant = match[1].trim().toLowerCase();
+  return variant !== "standard" && variant !== "normal" && variant !== "chess";
+}
 async function normalizePgn(pgn, meta, username) {
+  if (isUnsupportedVariant(pgn)) throw new Error("Unsupported chess variant. Standard chess is currently supported.");
   const chess = new Chess();
   chess.loadPgn(pgn, { strict: false });
   const headers = chess.getHeaders();
@@ -260,16 +275,27 @@ function renderStats() {
 function renderGameList() {
   const host = $("gameList");
   host.replaceChildren();
-  const sorted = state.games.slice().sort((a, b) => new Date(b.played_at || 0) - new Date(a.played_at || 0));
-  $("gameCountLabel").textContent = sorted.length + (sorted.length === 1 ? " game" : " games");
-  if (!sorted.length) {
+  const allGames = state.games.slice().sort((a, b) => new Date(b.played_at || 0) - new Date(a.played_at || 0));
+  const query = String(state.gameSearch || "").trim().toLowerCase();
+  const games = allGames.filter((game) => {
+    const searchable = [game.white_username, game.black_username, game.opponent, game.opening, game.platform, game.time_class, game.result].filter(Boolean).join(" ").toLowerCase();
+    if (query && !searchable.includes(query)) return false;
+    if (state.gameFilter === "win" && game.result !== "win") return false;
+    if (state.gameFilter === "loss" && game.result !== "loss") return false;
+    if (state.gameFilter === "draw" && game.result !== "draw") return false;
+    if (state.gameFilter === "analysed" && game.analysis_status !== "complete") return false;
+    if (state.gameFilter === "unanalysed" && game.analysis_status === "complete") return false;
+    return true;
+  });
+  $("gameCountLabel").textContent = games.length === allGames.length ? games.length + (games.length === 1 ? " game" : " games") : games.length + " of " + allGames.length + " games";
+  if (!games.length) {
     const empty = document.createElement("div");
     empty.className = "empty-state";
-    empty.textContent = "Connect a public Chess.com or Lichess profile, or import a PGN file to see your games here.";
+    empty.textContent = allGames.length ? "No games match these filters." : "Connect a public chess profile or import a PGN file to get started."; 
     host.append(empty);
     return;
   }
-  sorted.forEach((game) => {
+  games.forEach((game) => {
     const item = document.createElement("button");
     item.type = "button";
     item.className = "game-row" + (state.selectedKey === gameKey(game) ? " is-selected" : "");
@@ -281,18 +307,34 @@ function renderGameList() {
     const meta = document.createElement("small");
     meta.textContent = formatDate(game.played_at) + " · " + (game.time_class || game.platform || "PGN").toUpperCase();
     main.append(players, meta);
+    const counts = (game.analysis_summary && game.analysis_summary.counts) || {};
+    const tricky = Number((game.analysis_summary && game.analysis_summary.trickyCount) || (game.move_analysis || []).filter((entry) => entry.tricky).length || 0);
+    const metrics = document.createElement("span");
+    metrics.className = "game-category-counts";
+    metrics.setAttribute("aria-label", "Move category counts");
+    GAME_METRICS.forEach((metric) => {
+      const amount = metric.key === "Tricky" ? tricky : Number(counts[metric.key] || 0);
+      const count = document.createElement("span");
+      count.className = "game-category-count " + metric.key.toLowerCase();
+      count.title = metric.label + ": " + amount;
+      count.setAttribute("aria-label", metric.label + ": " + amount);
+      const icon = document.createElement("i");
+      icon.textContent = metric.icon;
+      const number = document.createElement("b");
+      number.textContent = String(amount);
+      count.append(icon, number);
+      metrics.append(count);
+    });
+    const side = document.createElement("span");
+    side.className = "game-side";
     const result = document.createElement("span");
     result.className = "game-result " + (game.result || "unknown");
     result.textContent = (game.result || "unknown").toUpperCase();
     const status = document.createElement("small");
     status.className = "game-analysis-state";
-    status.textContent = game.analysis_status === "complete"
-      ? "Analysed · " + Number(game.accuracy).toFixed(1) + "%"
-      : game.analysis_status === "failed" ? "Analysis failed" : "Not analysed";
-    const side = document.createElement("span");
-    side.className = "game-side";
+    status.textContent = game.analysis_status === "complete" ? "Analysed · " + Number(game.accuracy).toFixed(1) + "%" : game.analysis_status === "failed" ? "Analysis failed" : "Not analysed";
     side.append(result, status);
-    item.append(main, side);
+    item.append(main, metrics, side);
     host.append(item);
   });
 }
@@ -332,8 +374,11 @@ async function selectGame(key) {
     if (!game.pgn) throw new Error("The PGN for this game is not available.");
     const chess = new Chess();
     chess.loadPgn(game.pgn, { strict: false });
+    const headers = chess.getHeaders();
+    state.selectedStartFen = headers.FEN || new Chess().fen();
     state.selectedMoves = chess.history({ verbose: true });
-    state.selectedFen = state.selectedMoves.length ? state.selectedMoves[state.selectedMoves.length - 1].after : chess.fen();
+    state.selectedFen = state.selectedMoves.length ? state.selectedMoves[state.selectedMoves.length - 1].after : state.selectedStartFen;
+    state.currentMoveIndex = state.selectedMoves.length;
     renderReview(game);
   } catch (error) {
     $("reviewEmpty").hidden = false;
@@ -345,11 +390,14 @@ function renderBoard(fen, move) {
   const board = $("chessBoard");
   board.replaceChildren();
   const chess = new Chess(fen);
-  const rows = chess.board();
+  const sourceRows = chess.board();
+  const rows = state.boardFlipped ? sourceRows.slice().reverse().map((row) => row.slice().reverse()) : sourceRows;
   rows.forEach((row, rank) => {
     row.forEach((piece, file) => {
+      const originalRank = state.boardFlipped ? 7 - rank : rank;
+      const originalFile = state.boardFlipped ? 7 - file : file;
+      const squareName = "abcdefgh"[originalFile] + String(8 - originalRank);
       const square = document.createElement("div");
-      const squareName = "abcdefgh"[file] + String(8 - rank);
       square.className = "square " + ((rank + file) % 2 === 0 ? "light" : "dark");
       if (move && move.from === squareName) square.classList.add("last-from");
       if (move && move.to === squareName) square.classList.add("last-to");
@@ -363,12 +411,24 @@ function renderBoard(fen, move) {
       if (file === 0 || rank === 7) {
         const coordinate = document.createElement("span");
         coordinate.className = "coordinate";
-        coordinate.textContent = file === 0 ? String(8 - rank) : "abcdefgh"[file];
+        coordinate.textContent = file === 0 ? String(8 - originalRank) : "abcdefgh"[originalFile];
         square.append(coordinate);
       }
       board.append(square);
     });
   });
+}
+function showMoveAt(moveIndex) {
+  const moves = state.selectedMoves || [];
+  const nextIndex = Math.max(0, Math.min(moves.length, Number(moveIndex) || 0));
+  state.currentMoveIndex = nextIndex;
+  const move = nextIndex ? moves[nextIndex - 1] : null;
+  const fen = move ? move.after : (state.selectedStartFen || new Chess().fen());
+  state.selectedFen = fen;
+  renderBoard(fen, move);
+  $("currentMoveLabel").textContent = move ? (Math.floor((nextIndex - 1) / 2) + 1) + (move.color === "w" ? ". " : "... ") + move.san : "Starting position";
+  [["firstMoveButton", nextIndex === 0], ["previousMoveButton", nextIndex === 0], ["nextMoveButton", nextIndex >= moves.length], ["lastMoveButton", nextIndex >= moves.length]].forEach(([id, disabled]) => { if ($(id)) $(id).disabled = disabled; });
+  $("moveList").querySelectorAll(".move-item").forEach((button) => button.classList.toggle("is-current", Number(button.dataset.ply) === nextIndex));
 }
 function renderReview(game) {
   $("reviewTitle").textContent = safeText(game.opponent, "Move review");
@@ -389,12 +449,8 @@ function renderReview(game) {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "move-item";
-      button.addEventListener("click", () => {
-        state.selectedFen = move.after;
-        renderBoard(move.after, move);
-        $("currentMoveLabel").textContent = (Math.floor(index / 2) + 1) +
-          (move.color === "w" ? ". " : "... ") + move.san;
-      });
+      button.dataset.ply = String(index + 1);
+      button.addEventListener("click", () => showMoveAt(index + 1));
       const label = document.createElement("span");
       label.textContent = (Math.floor(index / 2) + 1) + (move.color === "w" ? ". " : "... ") + move.san;
       button.append(label);
@@ -413,7 +469,7 @@ function renderReview(game) {
       $("moveList").append(button);
     });
   }
-  $("currentMoveLabel").textContent = moves.length ? "Final position" : "No moves";
+  showMoveAt(moves.length);
   if (game.analysis_status === "complete" && game.analysis_summary) {
     renderSummary(game.analysis_summary, game.move_analysis || []);
   } else {
@@ -432,20 +488,17 @@ function renderSummary(summary, moveAnalysis) {
   $("categoryBreakdown").replaceChildren();
   CATEGORY_ORDER.forEach((category) => {
     const count = Number(counts[category] || 0);
-    if (!count) return;
     const chip = document.createElement("span");
     chip.className = "category-chip " + category.toLowerCase();
     chip.textContent = category + " · " + count;
     $("categoryBreakdown").append(chip);
   });
-  const trickyCount = moveAnalysis.filter((entry) => entry.tricky).length;
-  if (trickyCount) {
-    const trickyChip = document.createElement("span");
-    trickyChip.className = "category-chip tricky";
-    trickyChip.textContent = "Tricky · " + trickyCount;
-    $("categoryBreakdown").append(trickyChip);
-  }
-  $("analysisDepthLabel").textContent = "Stockfish 19 lite · " + safeText(summary.depth, "quick") + " depth";
+  const trickyCount = Number((summary && summary.trickyCount) || moveAnalysis.filter((entry) => entry.tricky).length || 0);
+  const trickyChip = document.createElement("span");
+  trickyChip.className = "category-chip tricky";
+  trickyChip.textContent = "Tricky · " + trickyCount;
+  $("categoryBreakdown").append(trickyChip);
+  $("analysisDepthLabel").textContent = "Stockfish 19.0.2 Lite · depth " + safeText(summary.depth, "12");
 }
 function renderProgress(done, total, label) {
   const percent = total ? Math.round(done / total * 100) : 0;
@@ -501,9 +554,13 @@ async function loadSavedData() {
   $("libraryLoading").hidden = false;
   try {
     const [accountResult, gameResult] = await Promise.all([
-      supabase.from("chess_accounts").select("*").order("platform"),
+      supabase.from("chess_accounts")
+        .select("platform, username, display_name, current_rating, profile_data, last_synced_at")
+        .eq("user_id", state.user.id)
+        .order("platform"),
       supabase.from("chess_games")
         .select("platform, external_id, game_url, played_at, white_username, black_username, white_rating, black_rating, user_color, opponent, result, opening, time_class, analysis_status, accuracy, analysis_summary")
+        .eq("user_id", state.user.id)
         .order("played_at", { ascending: false })
         .limit(1000)
     ]);
@@ -574,6 +631,7 @@ async function importChessCom(username, limit) {
 
   const archives = await fetchJson("https://api.chess.com/pub/player/" + user + "/games/archives");
   const imported = [];
+  const skipped = { unsupported: 0, invalid: 0 };
   const archiveUrls = (archives.archives || []).slice().reverse();
   for (const archiveUrl of archiveUrls) {
     if (imported.length >= limit) break;
@@ -583,8 +641,13 @@ async function importChessCom(username, limit) {
       .sort((a, b) => Number(b.end_time || 0) - Number(a.end_time || 0));
     for (const item of games) {
       if (imported.length >= limit) break;
+      if (isUnsupportedVariant(item.pgn, item.rules)) {
+        skipped.unsupported += 1;
+        continue;
+      }
       const playedAt = item.end_time ? new Date(item.end_time * 1000).toISOString() : null;
-      const game = await normalizePgn(item.pgn, {
+      try {
+        const game = await normalizePgn(item.pgn, {
         platform: "chess.com",
         externalId: item.uuid || item.url || String(item.end_time),
         url: item.url,
@@ -595,12 +658,16 @@ async function importChessCom(username, limit) {
         blackRating: item.black && item.black.rating,
         timeClass: item.time_class,
         opening: item.eco && item.eco.name
-      }, account.username);
-      imported.push(game);
+        }, account.username);
+        imported.push(game);
+      } catch (error) {
+        skipped.invalid += 1;
+        console.warn("Skipped an invalid Chess.com PGN:", item.uuid || item.url || "unknown", error);
+      }
     }
     mergeImportedGames(imported);
   }
-  return { account, games: imported, profileUrl: profile.url || null };
+  return { account, games: imported, skipped, profileUrl: profile.url || null };
 }
 function parseLichessDate(headers) {
   return headerDate(headers);
@@ -629,45 +696,54 @@ async function importLichess(username, limit) {
   if (state.user) await saveAccounts();
 
   const imported = [];
+  const skipped = { unsupported: 0, invalid: 0 };
   let until = null;
   let requestCount = 0;
   while (imported.length < limit && requestCount < 8) {
     const batchSize = Math.min(300, limit - imported.length);
     setImportStatus("Downloading Lichess games · " + imported.length + " / " + limit + "…");
-    const exportData = await requestLichessProxy("games", account.username, {
-      max: batchSize,
-      until: until
-    });
-    const raw = exportData.pgn || "";
-    const blocks = splitPgn(raw);
+    const exportData = await requestLichessProxy("games", account.username, { max: batchSize, until: until });
+    const blocks = splitPgn(exportData.pgn || "");
     if (!blocks.length) break;
     let oldest = null;
     for (const pgn of blocks) {
       if (imported.length >= limit) break;
-      const parsed = new Chess();
-      parsed.loadPgn(pgn, { strict: false });
-      const headers = parsed.getHeaders();
-      const date = parseLichessDate(headers);
+      const rawHeaders = {};
+      String(pgn || "").split(/\r?\n/).forEach((line) => {
+        const match = line.match(/^\[([A-Za-z0-9_]+)\s+"(.*)"\]\s*$/);
+        if (match) rawHeaders[match[1]] = match[2];
+      });
+      const date = parseLichessDate(rawHeaders);
       if (date) {
-        const value = Date.parse(date);
-        if (oldest === null || value < oldest) oldest = value;
+        const timestamp = Date.parse(date);
+        if (oldest === null || timestamp < oldest) oldest = timestamp;
       }
-      const url = headers.Site || null;
-      const whiteRating = Number(headers.WhiteElo) || null;
-      const blackRating = Number(headers.BlackElo) || null;
-      const game = await normalizePgn(pgn, {
-        platform: "lichess",
-        externalId: extractGameId(url, await sha256(pgn)),
-        url: url,
-        playedAt: date,
-        whiteRating: whiteRating,
-        blackRating: blackRating,
-        timeClass: /bullet/i.test(headers.Event || "") ? "bullet" :
-          /blitz/i.test(headers.Event || "") ? "blitz" :
-          /rapid/i.test(headers.Event || "") ? "rapid" :
-          /classical/i.test(headers.Event || "") ? "classical" : null
-      }, account.username);
-      imported.push(game);
+      if (isUnsupportedVariant(pgn, rawHeaders.Variant)) {
+        skipped.unsupported += 1;
+        continue;
+      }
+      try {
+        const parsed = new Chess();
+        parsed.loadPgn(pgn, { strict: false });
+        const headers = parsed.getHeaders();
+        const url = headers.Site || null;
+        const game = await normalizePgn(pgn, {
+          platform: "lichess",
+          externalId: extractGameId(url, await sha256(pgn)),
+          url: url,
+          playedAt: date,
+          whiteRating: Number(headers.WhiteElo) || null,
+          blackRating: Number(headers.BlackElo) || null,
+          timeClass: /bullet/i.test(headers.Event || "") ? "bullet" :
+            /blitz/i.test(headers.Event || "") ? "blitz" :
+            /rapid/i.test(headers.Event || "") ? "rapid" :
+            /classical/i.test(headers.Event || "") ? "classical" : null
+        }, account.username);
+        imported.push(game);
+      } catch (error) {
+        skipped.invalid += 1;
+        console.warn("Skipped an invalid Lichess PGN:", error);
+      }
     }
     mergeImportedGames(imported);
     requestCount += 1;
@@ -675,9 +751,8 @@ async function importLichess(username, limit) {
     until = oldest - 1;
     if (until <= 0) break;
   }
-  return { account, games: imported, profileUrl: account.profile_data.profileUrl };
+  return { account, games: imported, skipped, profileUrl: account.profile_data.profileUrl };
 }
-
 async function connectProfile() {
   const platform = $("platformSelect").value;
   const username = $("usernameInput").value.trim();
@@ -712,8 +787,11 @@ async function connectProfile() {
     }
     const first = result.games[0] || state.games[0];
     if (first) await selectGame(gameKey(first));
-    setImportStatus("Imported " + result.games.length + " games from " + result.account.username + "." +
-      (state.user ? " Saved to your account." : " Temporary in this tab. Sign in before importing to save permanently."));
+    const skipped = result.skipped || { unsupported: 0, invalid: 0 };
+    const skippedTotal = Number(skipped.unsupported || 0) + Number(skipped.invalid || 0);
+    const skippedText = skippedTotal ? " Skipped " + skippedTotal + " unsupported or invalid game(s); valid standard games were kept." : "";
+    setImportStatus("Imported " + result.games.length + " standard chess games from " + result.account.username + "." +
+      skippedText + (state.user ? " Saved to your account." : " Temporary in this tab. Sign in before importing to save permanently."));
   } catch (error) {
     setImportStatus(error.message || "Profile import failed.");
   } finally {
@@ -796,6 +874,7 @@ function ensureEngine() {
     worker.onmessage = (event) => {
       const line = String(event.data || "").trim();
       if (line === "uciok") {
+        worker.postMessage("setoption name Hash value 16");
         worker.postMessage("setoption name MultiPV value 2");
         worker.postMessage("isready");
       } else if (line === "readyok") {
@@ -948,6 +1027,7 @@ async function analyseGame(game, depth) {
   const whiteAccuracy = average(whiteAccuracies);
   const blackAccuracy = average(blackAccuracies);
   const allAccuracy = average(analyses.map((entry) => entry.accuracy));
+  const trickyCount = analyses.filter((entry) => entry.tricky).length;
   return {
     analyses,
     summary: {
@@ -955,6 +1035,7 @@ async function analyseGame(game, depth) {
       whiteAccuracy: Number(whiteAccuracy.toFixed(2)),
       blackAccuracy: Number(blackAccuracy.toFixed(2)),
       counts: counts,
+      trickyCount: trickyCount,
       moveCount: analyses.length,
       depth: depth
     }
@@ -1098,6 +1179,26 @@ async function signIn() {
 }
 
 $("importButton").addEventListener("click", connectProfile);
+$("gameSearchInput").addEventListener("input", (event) => { state.gameSearch = event.target.value || ""; renderGameList(); });
+$("gameFilterSelect").addEventListener("change", (event) => { state.gameFilter = event.target.value || "all"; renderGameList(); });
+$("firstMoveButton").addEventListener("click", () => showMoveAt(0));
+$("previousMoveButton").addEventListener("click", () => showMoveAt(state.currentMoveIndex - 1));
+$("nextMoveButton").addEventListener("click", () => showMoveAt(state.currentMoveIndex + 1));
+$("lastMoveButton").addEventListener("click", () => showMoveAt(state.selectedMoves.length));
+$("flipBoardButton").addEventListener("click", () => { state.boardFlipped = !state.boardFlipped; showMoveAt(state.currentMoveIndex); });
+$("downloadPgnButton").addEventListener("click", () => {
+  const game = getSelectedGame();
+  if (!game || !game.pgn) return;
+  const blob = new Blob([game.pgn.trim() + String.fromCharCode(10)], { type: "application/x-chess-pgn;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = "shiroows-game.pgn";
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
 $("usernameInput").addEventListener("keydown", (event) => {
   if (event.key === "Enter") connectProfile();
 });

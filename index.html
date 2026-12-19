@@ -500,6 +500,46 @@
     #projects .chess-project .card-mark { color:#d6d9ca; border-radius:50%; }
     #projects .chess-project .project-state { color:#c7d2bd; border-color:#59624f; }
 
+    /* Website refinement: balanced cards, softer status labels and square controls. */
+    body { font-family:Arial,Helvetica,sans-serif!important; }
+    h1,h2.section-title,#projects .card h3,#about .card h3 { font-family:Arial,Helvetica,sans-serif!important; letter-spacing:-.025em!important; }
+    h1 { font-size:clamp(2.3rem,5vw,4rem); font-weight:650; }
+    .btn,#discordLogin,.account-trigger,.profile-arrow { border-radius:6px!important; box-shadow:none!important; }
+    .btn,#discordLogin,.account-trigger { min-height:38px; padding:8px 13px; white-space:nowrap; }
+    .btn:focus-visible,#discordLogin:focus-visible,.account-trigger:focus-visible,.profile-arrow:focus-visible { outline:2px solid #b8bea9!important; outline-offset:2px!important; border-radius:6px!important; }
+    #projects .grid { display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr))!important; gap:13px!important; border:0!important; }
+    #projects .card,#projects .card:first-child,#projects .card:not(:first-child) {
+      display:grid!important; grid-template-columns:36px minmax(0,1fr)!important; grid-template-rows:auto auto auto auto auto!important;
+      align-content:start; column-gap:12px!important; row-gap:5px!important; min-width:0; min-height:175px; padding:18px!important;
+      background:#171915!important; border:1px solid #353a31!important; border-radius:7px!important;
+    }
+    #projects .card .card-mark { grid-column:1!important; grid-row:1/span 5!important; width:34px; height:34px; display:grid; place-items:center;
+      color:#d1d5c8!important; background:#22261e!important; border:1px solid #444a3c!important; border-radius:5px!important; }
+    #projects .card h3 { grid-column:2!important; margin:0!important; max-width:none!important; font:650 .98rem/1.35 Arial,Helvetica,sans-serif!important; letter-spacing:-.015em!important; }
+    #projects .card p { grid-column:2!important; margin:2px 0 0!important; font-size:.81rem; line-height:1.6; }
+    #projects .card .tags { grid-column:2!important; margin-top:6px!important; }
+    #projects .card .tag,#services .service-tags .tag { padding:5px 9px!important; border-radius:5px!important; background:#20231d!important; border:1px solid #41473a!important; color:#c4c9bb!important; }
+    #projects .project-state,#projects .project-state.planned,#projects .project-state.working {
+      grid-column:2!important; justify-self:start; width:max-content; max-width:100%; margin-top:7px!important; padding:5px 10px!important;
+      border:1px solid #454b3e!important; border-radius:6px!important; background:#20231d!important; color:#c7cbbb!important; font-size:.68rem; line-height:1.35;
+    }
+    #projects .hero-actions { grid-column:2!important; display:flex; justify-content:flex-start; align-items:flex-start; margin-top:8px!important; gap:8px; }
+    #projects .hero-actions .btn { width:auto!important; min-width:0; min-height:36px; margin:0!important; }
+    #services .grid { display:grid!important; grid-template-columns:repeat(4,minmax(0,1fr))!important; gap:0!important; border-top:1px solid #3a3d35!important; border-bottom:1px solid #3a3d35!important; }
+    #services .card,#services .card+.card { min-width:0; padding:22px 15px!important; border:0!important; border-right:1px solid #33382f!important; border-radius:0!important; background:transparent!important; }
+    #services .card:last-child { border-right:0!important; }
+    #services .card .card-mark { border-radius:5px!important; }
+    #services .card h3 { font-family:Arial,Helvetica,sans-serif!important; font-size:.94rem!important; font-weight:650!important; }
+    #services .service-tags { display:flex; flex-wrap:wrap; gap:6px!important; }
+    #services .service-tags .tag { min-height:26px!important; padding:4px 8px!important; font-size:.65rem!important; }
+    #services .hero-actions { margin-top:13px!important; }
+    @media(max-width:900px) { #services .grid { grid-template-columns:repeat(2,minmax(0,1fr))!important; } #services .card:nth-child(2) { border-right:0!important; } #services .card:nth-child(-n+2) { border-bottom:1px solid #33382f!important; } }
+    @media(max-width:650px) {
+      #projects .grid,#services .grid { grid-template-columns:1fr!important; }
+      #projects .card,#projects .card:first-child,#projects .card:not(:first-child) { min-height:0; padding:16px!important; }
+      #services .card,#services .card+.card { padding:18px 0!important; border-right:0!important; border-bottom:1px solid #33382f!important; }
+      #services .card:last-child { border-bottom:0!important; }
+    }
 </style>
 </head>
 <body>
@@ -630,7 +670,7 @@
         <article class="card chess-project">
           <span class="card-mark">♟</span><h3>Chess analytics</h3>
           <p>Import finished Chess.com or Lichess games, review every move, and track accuracy and streaks.</p>
-          <div class="tags"><span class="tag">Chess</span><span class="tag">Stockfish</span><span class="tag">PGN</span></div>
+          <div class="tags"><span class="tag">Tools</span><span class="tag">Chess</span></div>
           <span class="project-state working">Early access</span>
           <div class="hero-actions"><a class="btn" href="./chess.html">Open Chess Analytics</a></div>
         </article>
@@ -660,6 +700,12 @@
           <span class="card-mark">↗</span><h3 data-text="discordTitle">Discord community</h3>
           <p data-text="discordDescription">Project updates, suggestions, and conversations.</p>
           <div class="hero-actions"><a class="btn" id="discordInvite" href="#" target="_blank" rel="noopener noreferrer" data-text="joinDiscord">Open Discord server</a></div>
+        </article>
+        <article class="card chess-service">
+          <span class="card-mark">♟</span><h3>Chess analytics</h3>
+          <p>Import finished games, review moves with Stockfish, and track your results.</p>
+          <div class="tags service-tags"><span class="tag">Tools</span><span class="tag">Chess</span><span class="tag">Analysis</span></div>
+          <div class="hero-actions"><a class="btn" href="./chess.html">Open Chess Analytics</a></div>
         </article>
       </div>
     </section>

@@ -34,7 +34,7 @@ window.SHIROOWS_CONFIG = {
       botProjectTitle: "Discord bot dashboard", botProjectDescription: "A place to manage the bot and its server features. Still being built.",
       botProjectState: "Still working on it :D", dashboardPreview: "View dashboard preview", plannedState: "Still planned",
       robloxProjectTitle: "Roblox games", robloxProjectDescription: "Some Roblox game ideas I might try making later.",
-      webProjectTitle: "Websites and tools", webProjectDescription: "Small websites and tools I might make later.",
+      webProjectTitle: "Websites and tools", webProjectDescription: "Chess Analytics is available now, with more small web tools planned.",
       dashboardEyebrow: "Status and services", dashboardTitle: "Services",
       dashboardDescription: "A quick look at what Shiroows is working on.",
       botStatusTitle: "Bot status", botStatusDescription: "Current status of Shiroows Discord bot services.",
