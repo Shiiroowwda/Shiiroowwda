@@ -440,12 +440,8 @@ function renderReview(game) {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "move-item";
-      button.addEventListener("click", () => {
-        state.selectedFen = move.after;
-        renderBoard(move.after, move);
-        $("currentMoveLabel").textContent = (Math.floor(index / 2) + 1) +
-          (move.color === "w" ? ". " : "... ") + move.san;
-      });
+      button.dataset.ply = String(index + 1);
+      button.addEventListener("click", () => showMoveAt(index + 1));
       const label = document.createElement("span");
       label.textContent = (Math.floor(index / 2) + 1) + (move.color === "w" ? ". " : "... ") + move.san;
       button.append(label);
@@ -464,7 +460,7 @@ function renderReview(game) {
       $("moveList").append(button);
     });
   }
-  $("currentMoveLabel").textContent = moves.length ? "Final position" : "No moves";
+  showMoveAt(moves.length);
   if (game.analysis_status === "complete" && game.analysis_summary) {
     renderSummary(game.analysis_summary, game.move_analysis || []);
   } else {
@@ -483,20 +479,17 @@ function renderSummary(summary, moveAnalysis) {
   $("categoryBreakdown").replaceChildren();
   CATEGORY_ORDER.forEach((category) => {
     const count = Number(counts[category] || 0);
-    if (!count) return;
     const chip = document.createElement("span");
     chip.className = "category-chip " + category.toLowerCase();
     chip.textContent = category + " · " + count;
     $("categoryBreakdown").append(chip);
   });
-  const trickyCount = moveAnalysis.filter((entry) => entry.tricky).length;
-  if (trickyCount) {
-    const trickyChip = document.createElement("span");
-    trickyChip.className = "category-chip tricky";
-    trickyChip.textContent = "Tricky · " + trickyCount;
-    $("categoryBreakdown").append(trickyChip);
-  }
-  $("analysisDepthLabel").textContent = "Stockfish 19 lite · " + safeText(summary.depth, "quick") + " depth";
+  const trickyCount = Number((summary && summary.trickyCount) || moveAnalysis.filter((entry) => entry.tricky).length || 0);
+  const trickyChip = document.createElement("span");
+  trickyChip.className = "category-chip tricky";
+  trickyChip.textContent = "Tricky · " + trickyCount;
+  $("categoryBreakdown").append(trickyChip);
+  $("analysisDepthLabel").textContent = "Stockfish 19.0.2 Lite · depth " + safeText(summary.depth, "12");
 }
 function renderProgress(done, total, label) {
   const percent = total ? Math.round(done / total * 100) : 0;
@@ -861,6 +854,7 @@ function ensureEngine() {
     worker.onmessage = (event) => {
       const line = String(event.data || "").trim();
       if (line === "uciok") {
+        worker.postMessage("setoption name Hash value 16");
         worker.postMessage("setoption name MultiPV value 2");
         worker.postMessage("isready");
       } else if (line === "readyok") {
@@ -1013,6 +1007,7 @@ async function analyseGame(game, depth) {
   const whiteAccuracy = average(whiteAccuracies);
   const blackAccuracy = average(blackAccuracies);
   const allAccuracy = average(analyses.map((entry) => entry.accuracy));
+  const trickyCount = analyses.filter((entry) => entry.tricky).length;
   return {
     analyses,
     summary: {
@@ -1020,6 +1015,7 @@ async function analyseGame(game, depth) {
       whiteAccuracy: Number(whiteAccuracy.toFixed(2)),
       blackAccuracy: Number(blackAccuracy.toFixed(2)),
       counts: counts,
+      trickyCount: trickyCount,
       moveCount: analyses.length,
       depth: depth
     }
@@ -1163,6 +1159,26 @@ async function signIn() {
 }
 
 $("importButton").addEventListener("click", connectProfile);
+$("gameSearchInput").addEventListener("input", (event) => { state.gameSearch = event.target.value || ""; renderGameList(); });
+$("gameFilterSelect").addEventListener("change", (event) => { state.gameFilter = event.target.value || "all"; renderGameList(); });
+$("firstMoveButton").addEventListener("click", () => showMoveAt(0));
+$("previousMoveButton").addEventListener("click", () => showMoveAt(state.currentMoveIndex - 1));
+$("nextMoveButton").addEventListener("click", () => showMoveAt(state.currentMoveIndex + 1));
+$("lastMoveButton").addEventListener("click", () => showMoveAt(state.selectedMoves.length));
+$("flipBoardButton").addEventListener("click", () => { state.boardFlipped = !state.boardFlipped; showMoveAt(state.currentMoveIndex); });
+$("downloadPgnButton").addEventListener("click", () => {
+  const game = getSelectedGame();
+  if (!game || !game.pgn) return;
+  const blob = new Blob([game.pgn.trim() + String.fromCharCode(10)], { type: "application/x-chess-pgn;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = "shiroows-game.pgn";
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
 $("usernameInput").addEventListener("keydown", (event) => {
   if (event.key === "Enter") connectProfile();
 });
