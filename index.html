@@ -553,6 +553,22 @@
 #projects .btn,#projects .project-state{border-radius:5px!important}
 @media(max-width:650px){#projects .grid{grid-template-columns:1fr!important}#projects .card,#projects .card:first-child,#projects .card:not(:first-child){padding:14px!important}}
 
+
+/* Final Projects layout: equal cards, compact spacing, no forced row spans. */
+#projects .grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-flow:row!important;grid-auto-rows:auto!important;align-items:start!important;gap:14px!important;border-top:0!important}
+#projects .card,#projects .card:first-child,#projects .card:not(:first-child){display:block!important;grid-row:auto!important;grid-column:auto!important;position:relative!important;min-width:0!important;width:auto!important;height:auto!important;min-height:0!important;padding:17px!important;border:1px solid #373a34!important;border-radius:7px!important;background:#171915!important}
+#projects .card:first-child{padding-right:17px!important;border-right:1px solid #373a34!important;border-bottom:1px solid #373a34!important}
+#projects .card:first-child h3{max-width:none!important;margin:10px 0 7px!important;font-family:Arial,Helvetica,sans-serif!important;font-size:1.05rem!important;font-weight:650!important;letter-spacing:-.02em!important}
+#projects .card:not(:first-child){grid-template-columns:none!important;column-gap:0!important}
+#projects .card:not(:first-child) .card-mark{grid-row:auto!important}
+#projects .card h3{display:inline-block!important;vertical-align:middle!important;margin:0 0 0 9px!important;font-size:1rem!important}
+#projects .card p{margin:9px 0 0!important;line-height:1.6!important}
+#projects .card-mark{display:inline-grid!important;vertical-align:middle!important;border-radius:5px!important}
+#projects .tags{margin-top:10px!important}
+#projects .project-state,#projects .project-state.planned,#projects .project-state.working{display:inline-flex!important;align-items:center!important;justify-self:start!important;width:max-content!important;min-height:28px!important;margin:11px 0 0!important;padding:5px 11px!important;border:1px solid #50564a!important;border-radius:5px!important;background:#20231d!important;line-height:1.2!important}
+#projects .hero-actions{margin-top:11px!important}
+@media(max-width:700px){#projects .grid{grid-template-columns:1fr!important}#projects .card,#projects .card:first-child,#projects .card:not(:first-child){padding:14px!important}}
+
 </style>
 </head>
 <body>
