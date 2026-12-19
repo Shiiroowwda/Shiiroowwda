@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#11120f">
   <meta name="description" content="Review your chess games, track performance, and understand every move with Shiroows Chess.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://cdn.jsdelivr.net https://unpkg.com 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.discordapp.com https://media.discordapp.net; connect-src 'self' https://woofpetixocdymxxstsc.supabase.co wss://woofpetixocdymxxstsc.supabase.co https://api.chess.com https://lichess.org https://cdn.jsdelivr.net https://unpkg.com; worker-src 'self' blob:; font-src 'self' data:; frame-src 'none'; form-action 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://cdn.jsdelivr.net https://unpkg.com 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://lichess1.org https://cdn.discordapp.com https://media.discordapp.net; connect-src 'self' https://woofpetixocdymxxstsc.supabase.co wss://woofpetixocdymxxstsc.supabase.co https://api.chess.com https://lichess.org https://cdn.jsdelivr.net https://unpkg.com; worker-src 'self' blob:; font-src 'self' data:; frame-src 'none'; form-action 'self';">
   <title>Chess Analytics — Shiroows</title>
   <style>
     :root {
@@ -206,6 +206,28 @@
 
 
     .move-category.tricky,.category-chip.tricky{background:#39372b;color:#d8d0a5;border-color:#5a553d}
+
+/* Compact responsive Chess workspace; use the available viewport instead of nested scroll panes. */
+:root{--radius:5px!important;--content:1360px!important}
+html,body{font-family:Arial,Helvetica,sans-serif!important}
+.wrap{width:calc(100% - 28px)!important;max-width:1360px!important}
+main{padding:20px 0 36px!important}.hero{margin-bottom:15px!important}
+h1{font-family:Arial,Helvetica,sans-serif!important;font-size:clamp(1.8rem,3vw,2.65rem)!important;letter-spacing:-.03em!important}
+.panel{padding:14px!important;border-radius:5px!important}
+.stats{margin:12px 0 16px!important;border-radius:5px!important}.stat{min-height:76px!important;padding:11px!important}
+.stat-value,.summary-stat strong{font-family:Arial,Helvetica,sans-serif!important}
+.workspace{grid-template-columns:minmax(320px,.92fr) minmax(0,1.65fr)!important;gap:12px!important;align-items:start!important}
+.game-library{min-height:0!important}.game-list{max-height:none!important;height:auto!important;overflow:visible!important;padding:0!important}
+.game-row{padding:8px 9px!important;border-radius:4px!important;gap:7px!important}
+.game-category-counts{grid-template-columns:repeat(9,minmax(0,1fr))!important;gap:2px!important}
+.game-category-count{font-size:.55rem!important}.game-category-count i{font-size:.7rem!important}.game-category-count b{font-size:.58rem!important}
+.review-content{grid-template-columns:minmax(250px,.95fr) minmax(0,1.05fr)!important;gap:12px!important}
+.board-area{max-width:min(100%,560px)!important}.chess-board{border:3px solid #20231d!important}
+.piece-image{display:block;width:88%;height:88%;object-fit:contain;position:relative;z-index:1;pointer-events:none}
+.button,.pill,.field-row input,.field-row select,.review-controls select,.game-row,.category-chip,.move-item,.connected-account,.analysis-prompt,.summary-stat,.empty-state{border-radius:4px!important}
+.button{min-height:34px!important;padding:6px 10px!important}.category-chip{border-radius:4px!important}.analysis-prompt{padding:9px 11px!important}
+@media(max-width:900px){.workspace{grid-template-columns:minmax(0,1fr)!important}.review-content{grid-template-columns:minmax(0,1fr)!important}.board-area{max-width:560px!important}}
+@media(max-width:600px){.wrap{width:calc(100% - 18px)!important}.panel{padding:11px!important}}
 
 </style>
 <style id="chess-refinement">
