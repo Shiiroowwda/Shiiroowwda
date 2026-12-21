@@ -1,4 +1,4 @@
-import { CATEGORY_META, CATEGORY_ORDER, GAME_METRICS, categoryMeta, classifyMove, scoreToCp } from "./chess-classification.js";
+import { CATEGORY_META, CATEGORY_ORDER, GAME_METRICS, categoryMeta, classifyMove, parseMultiPvNumber, scoreToCp } from "./chess-classification.js";
 
 let Chess = null;
 let chessLibraryPromise = null;
@@ -1001,8 +1001,7 @@ function ensureEngine() {
         const depthMatch = line.match(/\bdepth (\d+)/);
         const hasBound = /\b(?:upperbound|lowerbound)\b/.test(line);
         if (score && depthMatch && !hasBound) {
-          const pvMatch = line.match(/multipv (\\d+)/);
-          const pvNumber = pvMatch ? Number(pvMatch[1]) : 1;
+          const pvNumber = parseMultiPvNumber(line);
           const pvMatchMoves = line.match(/\spv (.+)$/);
           search.lines[pvNumber] = {
             depth: Number(depthMatch[1]),
