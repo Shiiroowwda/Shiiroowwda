@@ -53,7 +53,7 @@ function readOutputText(payload:Record<string,unknown>){
    if(block.type==="output_text"&&typeof block.text==="string")chunks.push(block.text);
   }
  }
- return chunks.join("\n").trim();
+ return chunks.join(" ").trim();
 }
 Deno.serve(async(req:Request)=>{
  const origin=req.headers.get("origin")||"";
@@ -86,7 +86,7 @@ Deno.serve(async(req:Request)=>{
 
  const guildId=String(body.guildId||""),userId=String(body.userId||""),question=String(body.question||"").trim();
  if(!/^\d{17,20}$/.test(guildId)||guildId!==allowedGuild)return json({error:"This Discord server is not enabled for Shiroows AI."},403,origin);
- if(!/^\\d{17,20}$/.test(userId))return json({error:"A valid Discord user ID is required."},400,origin);
+ if(!/^\d{17,20}$/.test(userId))return json({error:"A valid Discord user ID is required."},400,origin);
  if(!question||question.length>MAX_QUESTION_CHARS)return json({error:"Write a question between 1 and "+MAX_QUESTION_CHARS+" characters."},400,origin);
  if(isRateLimited(userId))return json({error:"You're asking too quickly. Please wait a moment."},429,origin);
 
