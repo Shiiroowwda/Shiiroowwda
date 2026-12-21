@@ -21,6 +21,7 @@ const state = {
   gameSearch: "",
   gameFilter: "all",
   engineWorker: null,
+  engineReady: false,
   enginePromise: null,
   pendingSearch: null,
   cancelAnalysis: false,
@@ -47,6 +48,87 @@ function setImportStatus(message) {
 }
 function setAnalysisStatus(message) {
   $("analysisMessage").textContent = message || "";
+}
+function formatBytes(value) {
+  const bytes = Number(value);
+  if (!Number.isFinite(bytes) || bytes < 0) return "—";
+  if (bytes >= 1073741824) return (bytes / 1073741824).toFixed(2) + " GB";
+  if (bytes >= 1048576) return (bytes / 1048576).toFixed(1) + " MB";
+  if (bytes >= 1024) return (bytes / 1024).toFixed(0) + " KB";
+  return Math.round(bytes) + " B";
+}
+async function updateBrowserDiagnostics() {
+  const button = $("refreshPerformanceButton");
+  if (button) button.disabled = true;
+  try {
+    const memory = window.performance && window.performance.memory ? window.performance.memory : null;
+    if (memory && Number.isFinite(memory.usedJSHeapSize)) {
+      const used = memory.usedJSHeapSize;
+      const allocated = Number(memory.totalJSHeapSize) || 0;
+      const limit = Number(memory.jsHeapSizeLimit) || allocated;
+      const ratio = limit > 0 ? Math.min(100, Math.max(0, used / limit * 100)) : 0;
+      $("heapValue").textContent = formatBytes(used) + (limit ? " / " + formatBytes(limit) : "");
+      $("heapMeta").textContent = allocated ? "Allocated " + formatBytes(allocated) + " · browser estimate" : "Browser JavaScript heap estimate.";
+      $("heapBar").style.width = ratio.toFixed(1) + "%";
+    } else {
+      $("heapValue").textContent = "Unavailable";
+      $("heapMeta").textContent = "This browser does not expose JavaScript heap metrics.";
+      $("heapBar").style.width = "0%";
+    }
+    const storageApi = navigator.storage;
+    if (storageApi && typeof storageApi.estimate === "function") {
+      try {
+        const estimate = await storageApi.estimate();
+        const usage = Number(estimate.usage);
+        const quota = Number(estimate.quota);
+        if (Number.isFinite(usage) && Number.isFinite(quota) && quota > 0) {
+          const ratio = Math.min(100, Math.max(0, usage / quota * 100));
+          $("storageValue").textContent = formatBytes(usage) + " / " + formatBytes(quota);
+          $("storageMeta").textContent = ratio.toFixed(1) + "% of this site's browser storage quota";
+          $("storageBar").style.width = ratio.toFixed(1) + "%";
+        } else {
+          $("storageValue").textContent = "Unavailable";
+          $("storageMeta").textContent = "The browser did not return a storage estimate.";
+          $("storageBar").style.width = "0%";
+        }
+      } catch (_) {
+        $("storageValue").textContent = "Unavailable";
+        $("storageMeta").textContent = "Storage estimate is unavailable in this browser.";
+        $("storageBar").style.width = "0%";
+      }
+    } else {
+      $("storageValue").textContent = "Unavailable";
+      $("storageMeta").textContent = "This browser does not expose the Storage API.";
+      $("storageBar").style.width = "0%";
+    }
+    const deviceMemory = Number(navigator.deviceMemory);
+    $("deviceMemoryValue").textContent = Number.isFinite(deviceMemory) && deviceMemory > 0 ? "≈ " + deviceMemory + " GB" : "Unavailable";
+    $("deviceMemoryMeta").textContent = Number.isFinite(deviceMemory) && deviceMemory > 0 ? "Coarse device RAM estimate supplied by browser." : "The browser does not expose device memory.";
+    const cores = Number(navigator.hardwareConcurrency);
+    $("cpuThreadsValue").textContent = Number.isFinite(cores) && cores > 0 ? String(cores) : "Unavailable";
+    $("cpuThreadsMeta").textContent = "Logical CPU threads reported by browser.";
+    const navigation = window.performance && performance.getEntriesByType ? performance.getEntriesByType("navigation")[0] : null;
+    const loadTime = navigation && Number(navigation.loadEventEnd) > 0 ? Number(navigation.loadEventEnd) : 0;
+    $("pageLoadValue").textContent = loadTime ? Math.round(loadTime) + " ms" : "Not ready";
+    $("pageLoadMeta").textContent = loadTime ? "Navigation start to window load event." : "Refresh after the page finishes loading.";
+    const updated = new Intl.DateTimeFormat("en", { hour: "2-digit", minute: "2-digit" }).format(new Date());
+    $("performanceNote").textContent = "Updated " + updated + ". Browser estimates only; no readings are sent to Shiroows. Site storage is not whole-disk free space.";
+  } catch (error) {
+    $("performanceNote").textContent = "Some performance metrics could not be read in this browser.";
+    console.warn("Browser diagnostics unavailable:", error);
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+function setWorkspaceTab(name) {
+  const active = name === "library" ? "library" : "review";
+  document.querySelectorAll(".workspace-tabs [role='tab']").forEach((tab) => {
+    const selected = tab.dataset.workspaceTab === active;
+    tab.setAttribute("aria-selected", String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+  });
+  $("reviewWorkspace").hidden = active !== "review";
+  $("libraryWorkspace").hidden = active !== "library";
 }
 function safeText(value, fallback) {
   return value === undefined || value === null || value === "" ? (fallback || "—") : String(value);
@@ -276,6 +358,7 @@ function renderGameList() {
   const host = $("gameList");
   host.replaceChildren();
   const allGames = state.games.slice().sort((a, b) => new Date(b.played_at || 0) - new Date(a.played_at || 0));
+  $("tabGameCount").textContent = String(allGames.length);
   const query = String(state.gameSearch || "").trim().toLowerCase();
   const games = allGames.filter((game) => {
     const searchable = [game.white_username, game.black_username, game.opponent, game.opening, game.platform, game.time_class, game.result].filter(Boolean).join(" ").toLowerCase();
@@ -349,6 +432,7 @@ function getSelectedGame() {
   return state.games.find((game) => gameKey(game) === state.selectedKey) || null;
 }
 async function selectGame(key) {
+  setWorkspaceTab("review");
   state.selectedKey = key;
   renderGameList();
   const game = getSelectedGame();
@@ -857,76 +941,102 @@ function parseScoreLine(line) {
 function ensureEngine() {
   if (state.engineWorker && state.engineReady) return Promise.resolve(state.engineWorker);
   if (state.enginePromise) return state.enginePromise;
-  state.enginePromise = new Promise((resolve, reject) => {
-    const worker = new Worker("./chess-engine-worker.js#" + encodeURIComponent("https://unpkg.com/stockfish@19.0.2/bin/stockfish-19-lite-single.wasm"));
-    state.engineWorker = worker;
-    const timeout = setTimeout(() => {
-      state.enginePromise = null;
-      worker.terminate();
-      state.engineWorker = null;
-      reject(new Error("Stockfish took too long to load. Check the connection and retry."));
-    }, 60000);
-    worker.onerror = (event) => {
-      clearTimeout(timeout);
-      state.enginePromise = null;
-      worker.terminate();
-      state.engineWorker = null;
-      reject(new Error("Stockfish could not be loaded: " + (event.message || "worker error")));
-    };
-    worker.onmessage = (event) => {
-      const line = String(event.data || "").trim();
-      if (line === "uciok") {
-        worker.postMessage("setoption name Hash value 16");
-        worker.postMessage("setoption name MultiPV value 2");
-        worker.postMessage("isready");
-      } else if (line === "readyok") {
-        clearTimeout(timeout);
-        state.engineReady = true;
-        resolve(worker);
-      } else if (state.pendingSearch) {
-        const search = state.pendingSearch;
-        if (line.startsWith("info ")) {
-          const score = parseScoreLine(line);
-          if (score) {
-            const pvMatch = line.match(/multipv (\d+)/);
-            const pvNumber = pvMatch ? Number(pvMatch[1]) : 1;
-            const pvMatchMoves = line.match(/\spv (.+)$/);
-            search.lines[pvNumber] = {
-              score,
-              pv: pvMatchMoves ? pvMatchMoves[1].trim().split(/\s+/) : []
-            };
-          }
-        } else if (line.startsWith("bestmove ")) {
-          clearTimeout(search.timeout);
-          state.pendingSearch = null;
-          const best = search.lines[1] || { score: { type: "cp", value: 0 }, pv: [] };
-          const second = search.lines[2] || null;
-          search.resolve({
-            bestmove: line.split(/\s+/)[1],
-            score: best.score,
-            pv: best.pv,
-            secondScore: second ? second.score : null
-          });
-        }
-      }
-    };
-    worker.postMessage("uci");
+  let resolveEngine;
+  let rejectEngine;
+  const enginePromise = new Promise((resolve, reject) => {
+    resolveEngine = resolve;
+    rejectEngine = reject;
   });
-  return state.enginePromise;
+  state.enginePromise = enginePromise;
+  let worker;
+  try {
+    const wasmUrl = "https://unpkg.com/stockfish@19.0.2/bin/stockfish-19-lite-single.wasm";
+    worker = new Worker("./chess-engine-worker.js#" + encodeURIComponent(wasmUrl));
+  } catch (error) {
+    state.enginePromise = null;
+    state.engineReady = false;
+    rejectEngine(new Error("Stockfish worker could not start: " + (error.message || "browser worker error")));
+    return enginePromise;
+  }
+  state.engineWorker = worker;
+  const failEngine = (error) => {
+    clearTimeout(loadTimeout);
+    state.engineReady = false;
+    if (state.engineWorker === worker) state.engineWorker = null;
+    if (state.enginePromise === enginePromise) state.enginePromise = null;
+    const pending = state.pendingSearch;
+    if (pending) {
+      clearTimeout(pending.timeout);
+      state.pendingSearch = null;
+      pending.reject(error);
+    }
+    worker.terminate();
+    rejectEngine(error);
+  };
+  const loadTimeout = setTimeout(() => {
+    failEngine(new Error("Stockfish took too long to initialise. Check the connection and retry."));
+  }, 45000);
+  worker.onerror = (event) => {
+    failEngine(new Error("Stockfish could not be loaded: " + (event.message || "worker error")));
+  };
+  worker.onmessageerror = () => {
+    failEngine(new Error("Stockfish returned an unreadable worker message."));
+  };
+  worker.onmessage = (event) => {
+    const line = String(event.data || "").trim();
+    if (line === "uciok") {
+      worker.postMessage("setoption name Hash value 16");
+      worker.postMessage("setoption name MultiPV value 2");
+      worker.postMessage("isready");
+    } else if (line === "readyok") {
+      clearTimeout(loadTimeout);
+      state.engineReady = true;
+      resolveEngine(worker);
+    } else if (state.pendingSearch) {
+      const search = state.pendingSearch;
+      if (line.startsWith("info ")) {
+        const score = parseScoreLine(line);
+        if (score) {
+          const pvMatch = line.match(/multipv (\d+)/);
+          const pvNumber = pvMatch ? Number(pvMatch[1]) : 1;
+          const pvMatchMoves = line.match(/\spv (.+)$/);
+          search.lines[pvNumber] = {
+            score,
+            pv: pvMatchMoves ? pvMatchMoves[1].trim().split(/\s+/) : []
+          };
+        }
+      } else if (line.startsWith("bestmove ")) {
+        clearTimeout(search.timeout);
+        state.pendingSearch = null;
+        const best = search.lines[1] || { score: { type: "cp", value: 0 }, pv: [] };
+        const second = search.lines[2] || null;
+        search.resolve({
+          bestmove: line.split(/\s+/)[1],
+          score: best.score,
+          pv: best.pv,
+          secondScore: second ? second.score : null
+        });
+      }
+    }
+  };
+  worker.postMessage("uci");
+  return enginePromise;
 }
 async function searchPosition(fen, depth) {
   const worker = await ensureEngine();
   if (state.pendingSearch) throw new Error("The chess engine is already searching.");
   return new Promise((resolve, reject) => {
-    const search = {
-      resolve,
-      reject,
-      lines: {},
-      timeout: setTimeout(() => {
-        state.pendingSearch = null;
-        reject(new Error("Engine search timed out. Try Quick analysis or a shorter game."));
-      }, 60000)
-    };
+    const search = { resolve, reject, lines: {}, timeout: null };
+    search.timeout = setTimeout(() => {
+      if (state.pendingSearch !== search) return;
+      state.pendingSearch = null;
+      try { worker.postMessage("stop"); } catch (_) {}
+      worker.terminate();
+      if (state.engineWorker === worker) state.engineWorker = null;
+      state.engineReady = false;
+      state.enginePromise = null;
+      reject(new Error("Stockfish search timed out. Retry with Quick or Standard depth."));
+    }, 45000);
     state.pendingSearch = search;
     worker.postMessage("position fen " + fen);
     worker.postMessage("go depth " + depth);
@@ -1109,6 +1219,12 @@ async function analyseSelected(keepEngine) {
   }
 }
 function terminateEngine() {
+  if (state.pendingSearch) {
+    clearTimeout(state.pendingSearch.timeout);
+    const pending = state.pendingSearch;
+    state.pendingSearch = null;
+    pending.reject(new Error("Stockfish analysis was stopped."));
+  }
   if (state.engineWorker) {
     state.engineWorker.postMessage("quit");
     state.engineWorker.terminate();
@@ -1181,12 +1297,52 @@ async function signIn() {
 }
 
 $("importButton").addEventListener("click", connectProfile);
+document.querySelectorAll(".workspace-tabs [role='tab']").forEach((tab) => {
+  tab.addEventListener("click", () => setWorkspaceTab(tab.dataset.workspaceTab));
+  tab.addEventListener("keydown", (event) => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    const tabs = Array.from(document.querySelectorAll(".workspace-tabs [role='tab']"));
+    const current = tabs.indexOf(tab);
+    const next = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 :
+      (current + (event.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length;
+    event.preventDefault();
+    tabs[next].focus();
+    setWorkspaceTab(tabs[next].dataset.workspaceTab);
+  });
+});
+$("refreshPerformanceButton").addEventListener("click", updateBrowserDiagnostics);
+$("openLibraryNavButton").addEventListener("click", () => {
+  setWorkspaceTab("library");
+  $("workbench").scrollIntoView({
+    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    block: "start"
+  });
+});
+$("browseGamesButton").addEventListener("click", () => setWorkspaceTab("library"));
 $("gameSearchInput").addEventListener("input", (event) => { state.gameSearch = event.target.value || ""; renderGameList(); });
 $("gameFilterSelect").addEventListener("change", (event) => { state.gameFilter = event.target.value || "all"; renderGameList(); });
 $("firstMoveButton").addEventListener("click", () => showMoveAt(0));
 $("previousMoveButton").addEventListener("click", () => showMoveAt(state.currentMoveIndex - 1));
 $("nextMoveButton").addEventListener("click", () => showMoveAt(state.currentMoveIndex + 1));
 $("lastMoveButton").addEventListener("click", () => showMoveAt(state.selectedMoves.length));
+document.addEventListener("keydown", (event) => {
+  if ($("reviewWorkspace").hidden || event.altKey || event.ctrlKey || event.metaKey) return;
+  const target = event.target;
+  if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(target.tagName))) return;
+  if (event.key === "ArrowLeft") {
+    showMoveAt(state.currentMoveIndex - 1);
+    event.preventDefault();
+  } else if (event.key === "ArrowRight") {
+    showMoveAt(state.currentMoveIndex + 1);
+    event.preventDefault();
+  } else if (event.key === "Home") {
+    showMoveAt(0);
+    event.preventDefault();
+  } else if (event.key === "End") {
+    showMoveAt(state.selectedMoves.length);
+    event.preventDefault();
+  }
+});
 $("flipBoardButton").addEventListener("click", () => { state.boardFlipped = !state.boardFlipped; showMoveAt(state.currentMoveIndex); });
 $("downloadPgnButton").addEventListener("click", () => {
   const game = getSelectedGame();
@@ -1219,10 +1375,12 @@ $("stopAnalysisButton").addEventListener("click", () => {
 async function init() {
   $("year").textContent = String(new Date().getFullYear());
   renderAll();
+  setWorkspaceTab("review");
   $("reviewEmpty").hidden = false;
   $("reviewContent").hidden = true;
   $("analysisProgress").hidden = true;
   $("engineStatus").textContent = "Engine not loaded";
+  void updateBrowserDiagnostics();
   if (!supabase) {
     setStatus("Database connection is unavailable. You can still import PGN files for this session.", "warning");
     renderConnection();

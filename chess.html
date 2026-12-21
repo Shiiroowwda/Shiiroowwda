@@ -4,272 +4,105 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#11120f">
+  <meta name="referrer" content="no-referrer">
   <meta name="description" content="Review your chess games, track performance, and understand every move with Shiroows Chess.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://cdn.jsdelivr.net https://unpkg.com 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.discordapp.com https://media.discordapp.net; connect-src 'self' https://woofpetixocdymxxstsc.supabase.co wss://woofpetixocdymxxstsc.supabase.co https://api.chess.com https://lichess.org https://cdn.jsdelivr.net https://unpkg.com; worker-src 'self' blob:; font-src 'self' data:; frame-src 'none'; form-action 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://cdn.jsdelivr.net https://unpkg.com 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://lichess1.org https://cdn.discordapp.com https://media.discordapp.net; connect-src 'self' https://woofpetixocdymxxstsc.supabase.co wss://woofpetixocdymxxstsc.supabase.co https://api.chess.com https://lichess.org https://cdn.jsdelivr.net https://unpkg.com; worker-src 'self' blob:; font-src 'self' data:; frame-src 'none'; form-action 'self';">
   <title>Chess Analytics — Shiroows</title>
   <style>
-    :root {
-      color-scheme: dark;
-      --bg:#11120f;
-      --surface:#191a17;
-      --surface-raised:#20221e;
-      --line:#383a34;
-      --text:#deded5;
-      --muted:#a5a69b;
-      --accent:#c5c8bb;
-      --accent-soft:#8e9683;
-      --good:#a9c6a1;
-      --warn:#d4b987;
-      --bad:#d18f89;
-      --radius:14px;
-      --content:1180px;
-    }
-    *{box-sizing:border-box}
-    html{scroll-behavior:smooth}
-    body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:14px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-    a{color:inherit;text-decoration:none}
-    button,input,select{font:inherit}
-    button{cursor:pointer}
-    .wrap{width:min(var(--content),calc(100% - 42px));margin:0 auto}
-    .topbar{position:sticky;top:0;z-index:10;background:rgba(17,18,15,.94);border-bottom:1px solid #30322c;backdrop-filter:blur(16px)}
-    .nav{min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:18px}
-    .brand{font-weight:800;font-size:1.12rem;letter-spacing:-.05em}
-    .brand span{color:#b8bcae}
-    .nav-right{display:flex;align-items:center;gap:14px}
-    .back-link{color:var(--muted);font-size:.86rem}
-    .back-link:hover{color:var(--text)}
-    .button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:9px 16px;border:1px solid #505348;border-radius:999px;color:var(--text);background:#1b1d18;transition:background .16s,border-color .16s,transform .16s}
-    .button:hover:not(:disabled){background:#262920;border-color:#858b78;transform:translateY(-1px)}
-    .button.primary{background:var(--accent);color:#171813;border-color:var(--accent);font-weight:700}
-    .button.primary:hover:not(:disabled){background:#d5d7cc;border-color:#d5d7cc}
-    .button:disabled{opacity:.52;cursor:not-allowed;transform:none}
-    .button.small{min-height:34px;padding:6px 12px;font-size:.78rem}
-    .button.quiet{background:transparent;border-color:#484b42}
-    .button.danger{color:#dfb0aa;border-color:#604541;background:#241b19}
-    .button:focus-visible,.text-button:focus-visible,input:focus-visible,select:focus-visible,.move-item:focus-visible{outline:2px solid #c5c8bb;outline-offset:3px;border-radius:inherit}
-    :focus-visible{outline-offset:3px}
-    main{padding:44px 0 76px}
-    .hero{display:flex;align-items:flex-end;justify-content:space-between;gap:25px;margin-bottom:27px}
-    .eyebrow{color:#9ca18f;font-size:.66rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
-    h1{margin:8px 0 8px;font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.055em;font-size:clamp(2.5rem,5.5vw,4.1rem);line-height:1.06}
-    .lead{max-width:620px;margin:0;color:var(--muted);font-size:.95rem}
-    .hero-note{max-width:280px;color:#92968a;font-size:.78rem;line-height:1.65;text-align:right}
-    .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
-    .panel-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:15px}
-    .panel-heading h2,.panel h2{margin:0;font-size:1rem;font-weight:650;letter-spacing:-.02em}
-    .panel-heading p{margin:5px 0 0;color:var(--muted);font-size:.8rem}
-    .import-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(250px,.8fr);gap:22px}
-    .field-row{display:grid;grid-template-columns:150px minmax(130px,1fr) auto;gap:9px;align-items:center}
-    input,select{width:100%;min-height:41px;padding:9px 12px;border:1px solid #44473e;border-radius:10px;background:#11130f;color:var(--text);outline:none}
-    input::placeholder{color:#73776d}
-    input:focus,select:focus{border-color:#aeb4a3}
-    .field-label{display:block;margin-bottom:7px;color:#aeb1a5;font-size:.76rem}
-    .import-tools{display:flex;align-items:center;gap:9px;margin-top:12px;flex-wrap:wrap}
-    .file-input{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
-    .import-message{min-height:20px;margin:10px 0 0;color:#adb0a4;font-size:.78rem;overflow-wrap:anywhere}
-    .message{min-height:18px;margin:10px 0 0;color:#aeb2a6;font-size:.78rem;overflow-wrap:anywhere}
-    .message[data-kind="error"]{color:#dfa49e}
-    .message[data-kind="warning"]{color:#d8c18f}
-    .account-hint{margin:0;color:#8e9387;font-size:.76rem;line-height:1.6}
-    .account-row{margin-top:16px;padding-top:13px;border-top:1px solid #33362f;display:flex;justify-content:space-between;align-items:center;gap:14px}
-    .connected-accounts{display:grid;gap:8px;min-width:0;flex:1}
-    .connected-account{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 11px;border:1px solid #373a32;border-radius:10px;background:#151713}
-    .connected-account strong{display:block;font-size:.82rem}
-    .connected-account span{display:block;color:var(--muted);font-size:.72rem}
-    .text-button{padding:5px 8px;border:0;border-radius:8px;color:#b6baa9;background:transparent;font-size:.74rem}
-    .text-button:hover{background:#282b23}
-    .muted{color:var(--muted)}
-    .small{font-size:.76rem}
-    .stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;margin:18px 0 24px;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--line)}
-    .stat{min-height:97px;padding:15px;background:#171915}
-    .stat-label{display:block;color:#969b8e;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase}
-    .stat-value{display:block;margin-top:8px;color:#e2e2d9;font-family:Georgia,"Times New Roman",serif;font-size:1.75rem;line-height:1}
-    .stat-note{display:block;margin-top:6px;color:#7f8578;font-size:.66rem}
-    .workspace{display:grid;grid-template-columns:minmax(270px,.78fr) minmax(0,1.5fr);gap:18px;align-items:start}
-    .game-library{min-height:420px}
-    .library-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
-    .library-top h2{margin:0;font-size:1rem}
-    .count{color:#999e92;font-size:.72rem}
-    .game-list{display:grid;gap:7px;max-height:680px;overflow:auto;padding-right:2px}
-    .game-row{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;text-align:left;border:1px solid transparent;border-radius:10px;background:#151713;color:var(--text);transition:background .15s,border-color .15s}
-    .game-row:hover{background:#20231d;border-color:#454a3e}
-    .game-row.is-selected{background:#22261e;border-color:#737b66}
-    .game-main{display:grid;min-width:0;gap:3px}
-    .game-main strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.79rem;font-weight:600}
-    .game-main small,.game-analysis-state{color:#92978b;font-size:.66rem}
-    .game-side{display:grid;justify-items:end;gap:3px;flex:none}
-    .game-result{font-size:.67rem;font-weight:750;letter-spacing:.05em}
-    .game-result.win{color:#b7c9aa}
-    .game-result.loss{color:#d19a92}
-    .game-result.draw{color:#c4c4b8}
-    .game-result.unknown{color:#888d81}
-    .empty-state{padding:30px 16px;color:#92978a;text-align:center;font-size:.82rem;border:1px dashed #484b42;border-radius:10px}
-    #libraryLoading{color:#aeb1a5;font-size:.75rem;margin:0 0 9px}
-    .review-panel{min-width:0}
-    .review-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:15px}
-    .review-heading h2{font-size:1.08rem;margin:0}
-    .review-heading p{margin:4px 0 0;color:var(--muted);font-size:.75rem}
-    .review-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-    .review-controls select{width:auto;min-width:114px;min-height:35px;font-size:.74rem}
-    .review-content{display:grid;grid-template-columns:minmax(230px,.9fr) minmax(220px,1.1fr);gap:17px;align-items:start}
-    .board-area{min-width:0}
-    .board-topline{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px;color:#969b8d;font-size:.7rem}
-    .chess-board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:100%;aspect-ratio:1;border:5px solid #292c25;border-radius:8px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.18)}
-    .square{position:relative;display:grid;place-items:center;min-width:0;aspect-ratio:1}
-    .square.light{background:#d8d5c8}
-    .square.dark{background:#73796c}
-    .square.last-from{box-shadow:inset 0 0 0 100px rgba(224,197,104,.32)}
-    .square.last-to{box-shadow:inset 0 0 0 100px rgba(224,197,104,.52)}
-    .piece{position:relative;z-index:1;display:block;font-family:"Segoe UI Symbol","DejaVu Sans",serif;font-size:clamp(1.25rem,4vw,2.65rem);line-height:1;user-select:none}
-    .white-piece{color:#fbfaf4;text-shadow:0 1px 1px #36372f,1px 1px 1px #36372f,-1px -1px 1px #36372f}
-    .black-piece{color:#191a17;text-shadow:0 1px 1px rgba(255,255,255,.25)}
-    .coordinate{position:absolute;left:4px;top:2px;color:rgba(30,31,26,.65);font-size:.55rem;line-height:1}
-    .board-caption{margin-top:8px;color:#94998d;font-size:.68rem}
-    .move-area{min-width:0}
-    .move-area h3{margin:0 0 8px;font-size:.82rem}
-    .move-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;max-height:366px;overflow:auto;padding-right:2px}
-    .move-item{display:flex;justify-content:space-between;align-items:center;gap:6px;min-width:0;padding:7px 8px;border:1px solid #363930;border-radius:8px;color:#d4d5cb;background:#151713;text-align:left;font-size:.72rem}
-    .move-item:hover{background:#22251e;border-color:#646b58}
-    .move-item span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .move-category{flex:none;padding:2px 5px;border-radius:5px;background:#292d25;color:#bfc4b4;font-size:.56rem}
-    .move-category.brilliant,.category-chip.brilliant{background:#34442f;color:#d1e3c2}
-    .move-category.blunder,.category-chip.blunder{background:#4a2926;color:#e6aaa2}
-    .move-category.mistake,.category-chip.mistake{background:#49382a;color:#dfbd91}
-    .move-category.inaccuracy,.category-chip.inaccuracy{background:#413d2a;color:#d9ce9e}
-    .summary{margin-top:15px;padding-top:14px;border-top:1px solid #383b33}
-    .summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-    .summary-stat{padding:10px;background:#151713;border:1px solid #383b33;border-radius:9px}
-    .summary-stat span{display:block;color:#92978b;font-size:.64rem}
-    .summary-stat strong{display:block;margin-top:4px;font-family:Georgia,"Times New Roman",serif;font-size:1.3rem;font-weight:400}
-    .category-breakdown{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-    .category-chip{display:inline-flex;padding:4px 8px;border:1px solid #3c4036;border-radius:999px;background:#22251e;color:#bfc3b6;font-size:.64rem}
-    .analysis-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:13px;color:#969b8e;font-size:.68rem}
-    .analysis-prompt{margin-top:14px;padding:12px 13px;border:1px dashed #464a40;border-radius:10px;color:#a2a699;font-size:.76rem}
-    .progress{margin-top:13px}
-    .progress-track{height:6px;overflow:hidden;border-radius:99px;background:#34372f}
-    .progress-bar{height:100%;width:0;background:#b9c0a9;transition:width .18s}
-    .progress-text{display:block;margin-top:6px;color:#a7ac9f;font-size:.7rem}
-    .engine-status{color:#92988b;font-size:.68rem}
-    .footer{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-top:34px;padding:20px 0;border-top:1px solid #34372f;color:#898e82;font-size:.72rem}
-    .disclaimer{max-width:760px}
-    [hidden]{display:none!important}
-    @media(max-width:980px){
-      .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
-      .workspace{grid-template-columns:minmax(240px,.72fr) minmax(0,1.28fr)}
-      .review-content{grid-template-columns:1fr}
-      .board-area{max-width:480px}
-      .move-list{max-height:260px}
-    }
-    @media(max-width:700px){
-      .wrap{width:min(var(--content),calc(100% - 26px))}
-      main{padding-top:32px}
-      .hero{align-items:flex-start;flex-direction:column}
-      .hero-note{text-align:left;max-width:520px}
-      .import-grid{grid-template-columns:1fr}
-      .workspace{grid-template-columns:1fr}
-      .game-library{min-height:0}
-      .game-list{max-height:380px}
-      .review-heading{flex-direction:column}
-      .review-controls{justify-content:flex-start}
-      .review-content{grid-template-columns:1fr}
-      .board-area{width:min(100%,480px);margin:0 auto}
-      .move-list{max-height:300px}
-    }
-    @media(max-width:480px){
-      .nav{min-height:62px}
-      .back-link{font-size:.75rem}
-      .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-      .stat{min-height:88px;padding:12px}
-      .stat-value{font-size:1.55rem}
-      .field-row{grid-template-columns:1fr 1fr}
-      .field-row .button{grid-column:1/-1;width:100%}
-      .account-row{align-items:flex-start;flex-direction:column}
-      .panel{padding:15px}
-      .move-list{grid-template-columns:1fr}
-      .summary-grid{grid-template-columns:1fr 1fr}
-      .review-controls .button{flex:1}
-    }
-    @media(prefers-reduced-motion:reduce){
-      html{scroll-behavior:auto}
-      *,*::before,*::after{transition:none!important}
-    }
-  
-    .pill {
-      display:inline-flex;align-items:center;min-height:25px;padding:4px 10px;
-      border:1px solid #484c42;border-radius:999px;background:#20231d;
-      color:#bfc3b6;font-size:.67rem;letter-spacing:.04em;
-    }
-    .result-pill.win{color:#c2d5b6;border-color:#58694e;background:#20291c}
-    .result-pill.loss{color:#dfa59e;border-color:#60423d;background:#2b1e1c}
-    .result-pill.draw{color:#d2d1c6}
-    .result-pill.unknown{color:#9b9f93}
-
-
-    .move-category.tricky,.category-chip.tricky{background:#39372b;color:#d8d0a5;border-color:#5a553d}
-
-
-/* Compact chess workspace and full-height game library. */
-:root{--radius:6px!important}
-body{font-family:Arial,Helvetica,sans-serif!important}
-.wrap{width:calc(100% - 24px)!important;max-width:1500px!important}
-main{padding:22px 0 38px!important}
-.panel{padding:13px!important;border-radius:6px!important}
-.workspace{grid-template-columns:minmax(310px,.82fr) minmax(0,1.65fr)!important;gap:11px!important;align-items:start!important}
-.game-library{min-height:0!important;height:auto!important;align-self:start!important}
-.game-list{display:grid!important;max-height:none!important;height:auto!important;overflow:visible!important;padding:0!important}
-.game-row{padding:8px 9px!important;border-radius:5px!important;gap:7px!important}
-.review-content{grid-template-columns:minmax(240px,.95fr) minmax(220px,1.05fr)!important;gap:11px!important}
-.chess-board{border-radius:3px!important;border-width:3px!important;box-shadow:none!important}
-.square{min-width:0!important}
-.button,.field-row input,.field-row select,.review-controls select,.connected-account,.analysis-prompt,.summary-stat,.empty-state,.move-item{border-radius:5px!important}
-.button{min-height:34px!important;padding:6px 11px!important}
-input,select{border-radius:5px!important;min-height:36px!important}
-@media(max-width:920px){.workspace{grid-template-columns:minmax(0,1fr)!important}.review-content{grid-template-columns:minmax(0,1fr)!important}}
-@media(max-width:600px){.wrap{width:calc(100% - 16px)!important}.panel{padding:10px!important}}
-
-.piece-image{display:block;width:88%;height:88%;object-fit:contain;position:relative;z-index:1;pointer-events:none}
-
-/* Game Library is an independent scroll region; mouse wheel works while pointer is over history. */
-.workspace{align-items:start!important}
-.game-library{height:auto!important;min-height:0!important;max-height:calc(100vh - 170px)!important;align-self:start!important;overflow:hidden!important}
-.game-list{display:grid!important;max-height:calc(100vh - 285px)!important;min-height:180px!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;scrollbar-width:thin!important;scrollbar-color:#656b5b #20221e!important;padding:0 5px 2px 0!important}
-.game-list::-webkit-scrollbar{width:9px!important}
-.game-list::-webkit-scrollbar-track{background:#20221e!important;border-radius:4px!important}
-.game-list::-webkit-scrollbar-thumb{background:#656b5b!important;border:2px solid #20221e!important;border-radius:4px!important}
-@media(max-width:920px){.game-library{max-height:none!important;overflow:visible!important}.game-list{max-height:55vh!important;min-height:160px!important}}
-
-</style>
-<style id="chess-refinement">
-:root{--radius:6px;--content:1220px}
-html,body{font-family:Arial,Helvetica,sans-serif!important;background:#10110f;color:#e7e8df}
-h1,h2,h3,.stat-value,.summary-stat strong{font-family:Arial,Helvetica,sans-serif!important;letter-spacing:-.02em!important}
-h1{font-size:clamp(2rem,4vw,3.1rem);font-weight:650;line-height:1.08}
-.panel,.summary-stat,.analysis-prompt,.empty-state{border-radius:6px!important;box-shadow:none!important}
-.button,.pill,.field-row select,.field-row input,.review-controls select,.game-row,.category-chip,.move-item,.library-filters input,.library-filters select{border-radius:5px!important}
-.button{min-height:35px;padding:7px 11px}.button.primary{background:#c4c9b8;border-color:#c4c9b8;color:#181a15}
-.button.quiet{background:#1d201a;border-color:#454b3f;color:#d4d8cc}
-.field-row{display:grid;grid-template-columns:minmax(130px,.6fr) minmax(170px,1.3fr) auto;gap:9px}
-.field-row input,.field-row select,.review-controls select,.library-filters input,.library-filters select{min-width:0;min-height:37px;padding:8px 10px;color:var(--text);background:#11130f;border:1px solid #41473b}
-.library-filters{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:7px;margin:0 0 11px}
-.workspace{grid-template-columns:minmax(285px,.84fr) minmax(0,1.55fr);gap:13px}
-.game-row{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"main side" "metrics side";gap:7px 9px;padding:9px!important;background:#141611;border:1px solid #30362c}
-.game-main{grid-area:main}.game-side{grid-area:side}.game-category-counts{grid-area:metrics;display:flex;flex-wrap:wrap;gap:5px 8px;min-width:0}
-.game-category-counts{grid-area:metrics;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:2px;min-width:0}
-.game-category-count{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#aeb5a5;font-size:.59rem;line-height:1;white-space:nowrap}
-.game-category-count i{min-width:10px;color:#d4d8c9;font-style:normal;font-weight:800;text-align:center}
-.game-category-count b{font-weight:650;font-size:.62rem;font-variant-numeric:tabular-nums}
-.game-category-count i{min-width:10px;color:#d4d8c9;font-style:normal;font-weight:800;text-align:center}.game-category-count b{font-weight:600;font-variant-numeric:tabular-nums}
+:root{color-scheme:dark;--bg:#11120f;--surface:#191b17;--raised:#20231d;--hover:#272b23;--line:#383d33;--strong:#4c5345;--text:#e5e6dc;--muted:#a4a99b;--subtle:#818879;--accent:#c4cbb6;--accent-ink:#171a14;--radius:12px;--content:1240px}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:14px/1.58 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+a{color:inherit;text-decoration:none}button,input,select{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.48}
+.wrap{width:min(var(--content),calc(100% - 40px));margin:0 auto}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(17,18,15,.92);border-bottom:1px solid rgba(73,79,66,.6);backdrop-filter:blur(18px)}
+.nav{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{font-size:1.16rem;font-weight:800;letter-spacing:-.055em}.brand span{color:var(--accent)}
+.nav-right{display:flex;align-items:center;gap:10px}.back-link{color:var(--muted);font-size:.82rem;transition:color .18s ease}.back-link:hover{color:var(--text)}
+.button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:39px;padding:8px 14px;border:1px solid var(--strong);border-radius:9px;color:var(--text);background:var(--raised);transition:background .18s ease,border-color .18s ease,transform .18s ease,color .18s ease}
+.button:hover:not(:disabled){background:var(--hover);border-color:#727b65;transform:translateY(-1px)}.button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}.button.primary:hover:not(:disabled){background:#d3d9c8;border-color:#d3d9c8}
+.button.quiet{background:transparent;border-color:#454b3f;color:#d0d4c8}.button.danger{background:#251d1b;border-color:#60443e;color:#ddb2aa}.button.small{min-height:33px;padding:6px 10px;font-size:.76rem}
+:focus-visible{outline:2px solid #c8d1b8;outline-offset:3px}
+input,select{width:100%;min-width:0;min-height:39px;padding:8px 11px;border:1px solid #41473c;border-radius:8px;background:#12140f;color:var(--text);outline:none;transition:border-color .18s ease,background .18s ease}
+input::placeholder{color:#73796d}input:focus,select:focus{border-color:#aeb99d;background:#161912}
+main{padding:36px 0 48px}.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:26px;margin-bottom:24px}
+.eyebrow{color:#aab29b;font-size:.66rem;font-weight:750;letter-spacing:.16em;text-transform:uppercase}
+h1{margin:8px 0 9px;font-family:Georgia,"Times New Roman",serif;font-size:clamp(2.45rem,5.4vw,4.15rem);font-weight:400;line-height:1.02;letter-spacing:-.06em}
+.lead{max-width:630px;margin:0;color:var(--muted);font-size:.94rem;line-height:1.75}.hero-note{max-width:300px;margin:0 0 3px;color:var(--subtle);font-size:.75rem;line-height:1.7;text-align:right}
+.panel{min-width:0;padding:19px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+.panel-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:15px}.panel-heading h2,.panel h2{margin:0;font-size:.98rem;font-weight:680;letter-spacing:-.025em}.panel-heading p{margin:5px 0 0;color:var(--muted);font-size:.77rem}
+.pill{display:inline-flex;align-items:center;min-height:25px;padding:4px 9px;border:1px solid #48503f;border-radius:999px;background:#22271e;color:#c8cdbd;font-size:.65rem;letter-spacing:.025em}
+.import-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(250px,.8fr);gap:23px}.field-label{display:block;margin-bottom:7px;color:#b1b6a8;font-size:.74rem}
+.field-row{display:grid;grid-template-columns:145px minmax(130px,1fr) auto;gap:8px;align-items:center}.import-tools{display:flex;align-items:center;gap:9px;margin-top:11px;flex-wrap:wrap}
+.file-input{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.import-message,.message{min-height:18px;margin:9px 0 0;color:#aeb4a5;font-size:.75rem;overflow-wrap:anywhere}.message[data-kind="error"]{color:#dfa59d}.message[data-kind="warning"]{color:#dbc590}
+.account-hint{margin:0;color:#92998a;font-size:.74rem;line-height:1.65}.account-row{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-top:15px;padding-top:13px;border-top:1px solid #33382e}
+.connected-accounts{display:grid;gap:7px;min-width:0;flex:1}.connected-account{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 11px;border:1px solid #373d32;border-radius:9px;background:#151813}
+.connected-account strong{display:block;font-size:.8rem}.connected-account span{display:block;color:var(--muted);font-size:.7rem}.text-button{padding:5px 8px;border:0;border-radius:7px;color:#c0c8b4;background:transparent;font-size:.72rem}.text-button:hover{background:#282d22}
+.muted{color:var(--muted)}.small{font-size:.74rem}
+.stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;margin:17px 0 23px;overflow:hidden;border:1px solid var(--line);border-radius:var(--radius);background:var(--line)}
+.stat{min-width:0;min-height:91px;padding:13px 14px;background:#171a15}.stat-label{display:block;color:#a0a696;font-size:.64rem;letter-spacing:.075em;text-transform:uppercase}
+.stat-value{display:block;margin-top:8px;color:#e3e5d9;font-family:Georgia,"Times New Roman",serif;font-size:1.72rem;line-height:1;font-variant-numeric:tabular-nums}.stat-note{display:block;margin-top:6px;color:#838a7b;font-size:.64rem}
+.workbench{margin-top:6px;scroll-margin-top:78px}.workspace-tabs{position:sticky;top:68px;z-index:8;display:flex;gap:7px;padding:11px 0;background:rgba(17,18,15,.96);backdrop-filter:blur(14px);border-bottom:1px solid #353a31}
+.workspace-tab{display:inline-flex;align-items:center;gap:9px;min-height:39px;padding:8px 13px;border:1px solid transparent;border-radius:9px;background:transparent;color:#aeb4a5;font-size:.8rem;font-weight:600;transition:background .18s ease,border-color .18s ease,color .18s ease}
+.workspace-tab:hover{background:#20231d;color:var(--text)}.workspace-tab[aria-selected="true"]{background:#20241d;border-color:#48503f;color:#e3e6da}
+.tab-count{display:inline-grid;min-width:21px;height:21px;place-items:center;padding:0 5px;border-radius:6px;background:#30372a;color:#cdd4c0;font-size:.65rem;font-variant-numeric:tabular-nums}
+.workspace-panel{min-width:0;padding-top:15px;scroll-margin-top:130px}.review-panel{padding:19px}
+.review-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px}.review-heading h2{margin:0;font-size:1.03rem}.review-heading p{margin:4px 0 0;color:var(--muted);font-size:.74rem}
+.review-controls{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}.review-controls select{width:auto;min-width:130px;min-height:35px;font-size:.73rem}
+.empty-state{display:grid;justify-items:center;gap:11px;padding:30px 16px;border:1px dashed #495043;border-radius:10px;color:#a0a696;text-align:center;font-size:.8rem}.empty-state p{max-width:420px;margin:0}
+.review-content{display:grid;grid-template-columns:minmax(260px,.9fr) minmax(250px,1.1fr);gap:20px;align-items:start}.board-area,.move-area{min-width:0}
+.board-topline{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;color:#a1a797;font-size:.68rem}
+.chess-board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:100%;max-width:560px;aspect-ratio:1;overflow:hidden;border:4px solid #2a3025;border-radius:8px;background:#738b5b}
+.square{position:relative;display:grid;place-items:center;min-width:0;aspect-ratio:1}.square.light{background:#eeeed2}.square.dark{background:#77965b}
+.square.last-from{box-shadow:inset 0 0 0 100px rgba(245,221,111,.32)}.square.last-to{box-shadow:inset 0 0 0 100px rgba(245,221,111,.52)}
+.piece-image{position:relative;z-index:1;display:block;width:88%;height:88%;object-fit:contain;pointer-events:none}.coordinate{position:absolute;left:4px;top:3px;color:rgba(33,58,28,.8);font-size:clamp(.43rem,.8vw,.58rem);font-weight:750;line-height:1}
+.board-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px}.board-nav-group{display:flex;gap:5px}.board-tools .button{min-width:35px;min-height:32px;padding:6px 9px}
+.board-caption{margin:8px 0 0;color:#92998a;font-size:.67rem}.move-area h3{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 9px;font-size:.8rem}
+.move-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:min(56vh,440px);overflow:auto;padding:1px 4px 2px 1px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#69725d #20241d}
+.move-item{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;padding:7px 8px;border:1px solid #383e32;border-radius:8px;background:#151813;color:#d8dbd0;text-align:left;font-size:.69rem;transition:background .16s ease,border-color .16s ease}
+.move-item:hover{background:#22271e;border-color:#667157}.move-item.is-current{background:#283022;border-color:#8a9973}.move-item span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.move-category{flex:none;padding:2px 5px;border-radius:5px;background:#2a3025;color:#c6cdbb;font-size:.55rem}
+.move-category.brilliant,.category-chip.brilliant{background:#34442f;color:#d1e3c2}.move-category.blunder,.category-chip.blunder{background:#4a2926;color:#e6aaa2}.move-category.mistake,.category-chip.mistake{background:#49382a;color:#dfbd91}.move-category.inaccuracy,.category-chip.inaccuracy{background:#413d2a;color:#d9ce9e}.move-category.tricky,.category-chip.tricky{background:#39372b;color:#d8d0a5;border-color:#5a553d}
+.summary{margin-top:16px;padding-top:15px;border-top:1px solid #393e33}.summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.summary-stat{padding:11px;border:1px solid #3c4237;border-radius:9px;background:#151813}.summary-stat span{display:block;color:#969d8d;font-size:.64rem}.summary-stat strong{display:block;margin-top:4px;font-family:Georgia,"Times New Roman",serif;font-size:1.3rem;font-weight:400;font-variant-numeric:tabular-nums}
+.category-breakdown{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.category-chip{display:inline-flex;padding:4px 8px;border:1px solid #42483c;border-radius:999px;background:#22271e;color:#c5cbbb;font-size:.63rem}
+.analysis-prompt{margin-top:14px;padding:12px 13px;border:1px dashed #4b5344;border-radius:9px;color:#a8af9e;font-size:.75rem;line-height:1.65}
+.progress{margin-top:13px}.progress-track{height:6px;overflow:hidden;border-radius:99px;background:#343a2e}.progress-bar{height:100%;width:0;background:#c5cdb5;border-radius:99px;transition:width .2s ease}.progress-text{display:block;margin-top:6px;color:#a9b09f;font-size:.68rem}
+.analysis-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:13px;color:#999f90;font-size:.67rem}.engine-status{color:#a3aa98}
+.game-library{padding:18px}.library-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}.library-top h2{margin:0;font-size:1rem}
+.count{color:#a1a895;font-size:.7rem;font-variant-numeric:tabular-nums}.library-filters{display:grid;grid-template-columns:minmax(0,1fr) 160px;gap:8px;margin:0 0 11px}
+.library-filters input,.library-filters select{min-height:38px}.game-list{display:grid;gap:7px;min-height:150px;max-height:min(62vh,580px);overflow-y:auto;overflow-x:hidden;padding:1px 5px 3px 1px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#69725d #20241d}
+.game-list::-webkit-scrollbar,.move-list::-webkit-scrollbar{width:9px}.game-list::-webkit-scrollbar-track,.move-list::-webkit-scrollbar-track{border-radius:8px;background:#20241d}.game-list::-webkit-scrollbar-thumb,.move-list::-webkit-scrollbar-thumb{border:2px solid #20241d;border-radius:8px;background:#69725d}
+.game-row{display:grid;grid-template-columns:minmax(180px,1.1fr) minmax(270px,1.2fr) auto;grid-template-areas:"main metrics side";align-items:center;gap:10px;width:100%;padding:11px 12px;border:1px solid #353b30;border-radius:9px;background:#151813;color:var(--text);text-align:left;transition:background .16s ease,border-color .16s ease,transform .16s ease}
+.game-row:hover{background:#20251d;border-color:#626d54;transform:translateY(-1px)}.game-row.is-selected{background:#242b20;border-color:#7e8a6c}
+.game-main{display:grid;grid-area:main;min-width:0;gap:3px}.game-main strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.78rem;font-weight:650}.game-main small,.game-analysis-state{color:#969d8e;font-size:.64rem}
+.game-side{display:grid;grid-area:side;justify-items:end;gap:3px;min-width:76px}.game-result{font-size:.66rem;font-weight:800;letter-spacing:.045em}
+.game-result.win{color:#c0d3b0}.game-result.loss{color:#dfa59e}.game-result.draw{color:#d0d2c5}.game-result.unknown{color:#92998a}
+.game-category-counts{display:grid;grid-area:metrics;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px;min-width:0}.game-category-count{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;color:#aeb5a5;font-size:.57rem;line-height:1;white-space:nowrap}
+.game-category-count i{color:#d4d8c9;font-style:normal;font-weight:800;text-align:center}.game-category-count b{color:#c6cbbd;font-size:.6rem;font-weight:650;font-variant-numeric:tabular-nums}
 .game-category-count.brilliant i{color:#dbcf91}.game-category-count.blunder i,.game-category-count.mistake i{color:#d39c93}.game-category-count.tricky i{color:#d6c789}
-.chess-board{border:4px solid #191b17!important;border-radius:0!important;box-shadow:none!important}
-.square.light{background:#eeeed2!important}.square.dark{background:#769656!important}
-.square.last-from{box-shadow:inset 0 0 0 100px rgba(246,246,105,.35)!important}.square.last-to{box-shadow:inset 0 0 0 100px rgba(246,246,105,.55)!important}
-.piece{font-family:"Segoe UI Symbol","DejaVu Sans",sans-serif!important}.white-piece{color:#fff!important;text-shadow:0 1px 2px #54584a,1px 1px 1px #54584a!important}.black-piece{color:#20231c!important}
-.coordinate{color:rgba(36,63,28,.78)!important;font-size:.58rem;font-weight:700}
-.board-tools{display:flex;justify-content:space-between;flex-wrap:wrap;gap:7px;margin-top:10px}.board-nav-group{display:flex;gap:5px}.board-tools .button{min-height:31px;padding:6px 9px}
-.move-item.is-current{background:#262c1e;border-color:#74805f}.summary-stat{border-radius:5px!important}
-button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #b5bea5;outline-offset:2px;border-radius:5px!important}
-@media(max-width:980px){.workspace{grid-template-columns:minmax(250px,.8fr) minmax(0,1.2fr)}.review-content{grid-template-columns:1fr}.board-area{max-width:500px}}
-@media(max-width:700px){.field-row,.library-filters{grid-template-columns:1fr}.workspace{grid-template-columns:1fr}.review-controls{width:100%;flex-wrap:wrap}.board-tools{align-items:stretch}.board-nav-group{flex:1}.board-nav-group .button{flex:1}}
+.footer{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-top:30px;padding:19px 0;border-top:1px solid #343a30;color:#939a8a;font-size:.7rem}.disclaimer{max-width:800px}
+@media(max-width:980px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.import-grid{grid-template-columns:1fr}.review-content{grid-template-columns:minmax(0,1fr)}.board-area{max-width:520px}.game-row{grid-template-columns:minmax(150px,1fr) minmax(250px,1.2fr) auto}}
+@media(max-width:700px){.wrap{width:min(var(--content),calc(100% - 26px))}main{padding-top:27px}.nav{min-height:62px}.nav-right{gap:7px}.back-link{font-size:.72rem}.hero{align-items:flex-start;flex-direction:column;gap:10px}.hero-note{text-align:left;max-width:540px}
+.field-row{grid-template-columns:1fr 1fr}.field-row .button{grid-column:1/-1;width:100%}.account-row{align-items:flex-start;flex-direction:column}.workspace-tabs{top:62px}.panel{padding:15px}.review-heading{flex-direction:column}.review-controls{width:100%;justify-content:flex-start}.review-controls select{flex:1}
+.board-area{width:min(100%,500px);margin:0 auto}.board-tools{align-items:stretch}.board-nav-group{flex:1}.board-nav-group .button{flex:1}.game-list{max-height:min(56vh,460px)}
+.game-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"main side" "metrics metrics";gap:9px 10px}.game-category-counts{grid-template-columns:repeat(9,minmax(20px,1fr))}.library-filters{grid-template-columns:minmax(0,1fr) 130px}.review-content{grid-template-columns:minmax(0,1fr)}.move-list{max-height:330px}}
+@media(max-width:480px){.wrap{width:calc(100% - 20px)}.nav{gap:8px}.brand{font-size:1.02rem}.nav-right{flex-wrap:wrap;justify-content:flex-end}.back-link{display:none}.button.small{min-height:31px;padding:5px 9px;font-size:.7rem}
+.hero{margin-bottom:18px}h1{font-size:clamp(2.15rem,11vw,3rem)}.lead{font-size:.86rem}.stats{grid-template-columns:repeat(2,minmax(0,1fr));margin:13px 0 18px}.stat{min-height:82px;padding:11px}.stat-value{font-size:1.5rem}.stat-note{font-size:.6rem}
+.panel,.review-panel,.game-library{padding:13px}.field-row{grid-template-columns:1fr 1fr}.library-filters{grid-template-columns:1fr}.game-category-counts{grid-template-columns:repeat(9,minmax(17px,1fr));gap:2px}.game-category-count{font-size:.52rem}.game-category-count b{font-size:.55rem}.move-list{grid-template-columns:1fr}.summary-grid{grid-template-columns:1fr 1fr}.analysis-footer{align-items:flex-start;flex-direction:column}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+    .performance-panel{margin-top:17px;padding:17px 18px}
+    .performance-heading{align-items:center;margin-bottom:12px}.performance-heading p{margin-top:4px}
+    .performance-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+    .performance-metric{min-width:0;padding:11px 12px;border:1px solid #363d31;border-radius:9px;background:#151813}
+    .performance-label{color:#a3aa98;font-size:.65rem;font-weight:650;letter-spacing:.045em}
+    .performance-metric strong{display:block;margin-top:7px;color:#e3e6da;font-size:1.05rem;font-variant-numeric:tabular-nums;letter-spacing:-.025em}
+    .performance-metric small{display:block;min-height:31px;margin-top:4px;color:#899182;font-size:.62rem;line-height:1.45}
+    .metric-track{height:4px;margin-top:8px;overflow:hidden;border-radius:10px;background:#30362b}
+    .metric-track span{display:block;width:0;height:100%;border-radius:10px;background:#bac5a8;transition:width .25s ease}
+    .performance-note{margin:10px 0 0;color:#848c7d;font-size:.65rem;line-height:1.5}
+    @media(max-width:980px){.performance-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:600px){.performance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.performance-panel{padding:13px}.performance-metric{padding:10px}}
 </style>
 </head>
 <body>
@@ -278,6 +111,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
       <a class="brand" href="./index.html">shiroows<span>.</span></a>
       <div class="nav-right">
         <a class="back-link" href="./index.html">← Back to website</a>
+        <button class="button small quiet" id="openLibraryNavButton" type="button">Game library</button>
         <button class="button small primary" id="loginButton" type="button">Sign in with Discord</button>
         <span class="count" id="signedInLabel" hidden>Saved to your Shiroows account</span>
       </div>
@@ -353,108 +187,133 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
       <div class="stat"><span class="stat-label">Latest rating</span><strong class="stat-value" id="statRating">—</strong><span class="stat-note">From connected profile</span></div>
     </section>
 
-    <section class="workspace">
-      <aside class="panel game-library">
-        <div class="library-top">
-          <h2>Game library</h2>
-          <span class="count" id="gameCountLabel">0 games</span>
-        </div>
-        <div class="library-filters">
-          <input id="gameSearchInput" type="search" placeholder="Search games or players" aria-label="Search games or players">
-          <select id="gameFilterSelect" aria-label="Filter games">
-            <option value="all">All games</option>
-            <option value="win">Wins</option>
-            <option value="loss">Losses</option>
-            <option value="draw">Draws</option>
-            <option value="analysed">Analysed</option>
-            <option value="unanalysed">Not analysed</option>
-          </select>
-        </div>
-        <p id="libraryLoading" hidden>Loading your saved games…</p>
-        <div class="game-list" id="gameList">
-          <div class="empty-state">Connect a profile or import a PGN file to get started.</div>
-        </div>
-        <div class="import-tools" style="margin-top:14px">
-          <button class="button small quiet" id="analyzeAllButton" type="button">Analyze all unreviewed</button>
-        </div>
-      </aside>
+    <section class="panel performance-panel" aria-labelledby="performanceTitle">
+      <div class="panel-heading performance-heading">
+        <div><h2 id="performanceTitle">Browser performance</h2><p>Memory, storage, and device estimates for this browser.</p></div>
+        <button class="button small quiet" id="refreshPerformanceButton" type="button">Refresh</button>
+      </div>
+      <div class="performance-grid">
+        <article class="performance-metric"><div class="performance-label">JavaScript heap</div><strong id="heapValue">Checking…</strong><small id="heapMeta">Reading browser memory metrics.</small><div class="metric-track"><span id="heapBar"></span></div></article>
+        <article class="performance-metric"><div class="performance-label">Site storage</div><strong id="storageValue">Checking…</strong><small id="storageMeta">Reading origin storage estimate.</small><div class="metric-track"><span id="storageBar"></span></div></article>
+        <article class="performance-metric"><div class="performance-label">Device memory</div><strong id="deviceMemoryValue">—</strong><small id="deviceMemoryMeta">Approximate RAM reported by browser.</small></article>
+        <article class="performance-metric"><div class="performance-label">CPU threads</div><strong id="cpuThreadsValue">—</strong><small id="cpuThreadsMeta">Logical processors reported by browser.</small></article>
+        <article class="performance-metric"><div class="performance-label">Page load</div><strong id="pageLoadValue">—</strong><small id="pageLoadMeta">Navigation timing from this page.</small></article>
+      </div>
+      <p class="performance-note" id="performanceNote" role="status" aria-live="polite">These are approximate browser readings. They stay in this tab and are not sent to Shiroows.</p>
+    </section>
 
-      <section class="panel review-panel" aria-labelledby="reviewTitle">
-        <div class="review-heading">
-          <div>
-            <h2 id="reviewTitle">Move review</h2>
-            <p id="reviewMeta">Choose a game from your library.</p>
-          </div>
-          <div class="review-controls">
-            <select id="analysisDepth" aria-label="Analysis strength">
-              <option value="8">Quick · depth 8</option>
-              <option value="10">Standard · depth 10</option>
-              <option value="12" selected>Deep · depth 12</option>
-              <option value="14">Maximum · depth 14</option>
-            </select>
-            <button class="button small primary" id="analyzeSelectedButton" type="button">Analyze game</button>
-            <button class="button small danger" id="stopAnalysisButton" type="button" hidden>Stop</button>
-          </div>
-        </div>
-        <div id="reviewEmpty" class="empty-state">Select a game to open its move list and board.</div>
-        <div id="reviewContent" hidden>
-          <div class="review-content">
-            <div class="board-area">
-              <div class="board-topline">
-                <span id="reviewResult" class="pill result-pill unknown">UNKNOWN</span>
-                <span id="currentMoveLabel">Final position</span>
-              </div>
-              <div class="chess-board" id="chessBoard" aria-label="Chessboard"></div>
-              <div class="board-tools">
-                <div class="board-nav-group" aria-label="Move navigation">
-                  <button class="button small quiet" id="firstMoveButton" type="button" aria-label="Starting position">|◀</button>
-                  <button class="button small quiet" id="previousMoveButton" type="button" aria-label="Previous move">◀</button>
-                  <button class="button small quiet" id="nextMoveButton" type="button" aria-label="Next move">▶</button>
-                  <button class="button small quiet" id="lastMoveButton" type="button" aria-label="Final position">▶|</button>
+    <section class="workbench" id="workbench" aria-label="Chess workspace">
+      <div class="workspace-tabs" role="tablist" aria-label="Chess workspace tabs">
+        <button class="workspace-tab" id="reviewTabButton" type="button" role="tab" data-workspace-tab="review" aria-controls="reviewWorkspace" aria-selected="true">Move review</button>
+        <button class="workspace-tab" id="libraryTabButton" type="button" role="tab" data-workspace-tab="library" aria-controls="libraryWorkspace" aria-selected="false">Game library <span class="tab-count" id="tabGameCount">0</span></button>
+      </div>
+      <section class="workspace-panel" id="reviewWorkspace" role="tabpanel" aria-labelledby="reviewTabButton" tabindex="0">
+              <section class="panel review-panel" aria-labelledby="reviewTitle">
+                <div class="review-heading">
+                  <div>
+                    <h2 id="reviewTitle">Move review</h2>
+                    <p id="reviewMeta">Choose a game from your library.</p>
+                  </div>
+                  <div class="review-controls">
+                    <select id="analysisDepth" aria-label="Analysis strength">
+                      <option value="8">Quick · depth 8</option>
+                      <option value="10">Standard · depth 10</option>
+                      <option value="12" selected>Deep · depth 12</option>
+                      <option value="14">Maximum · depth 14</option>
+                    </select>
+                    <button class="button small primary" id="analyzeSelectedButton" type="button">Analyze game</button>
+                    <button class="button small danger" id="stopAnalysisButton" type="button" hidden>Stop</button>
+                  </div>
                 </div>
-                <div class="board-nav-group">
-                  <button class="button small quiet" id="flipBoardButton" type="button">Flip board</button>
-                  <button class="button small quiet" id="downloadPgnButton" type="button">Download PGN</button>
+                <div id="reviewEmpty" class="empty-state">
+                    <p>Select a game from your library to open the board, move timeline, and analysis.</p>
+                    <button class="button small quiet" id="browseGamesButton" type="button">Browse game library</button>
+                  </div>
+                <div id="reviewContent" hidden>
+                  <div class="review-content">
+                    <div class="board-area">
+                      <div class="board-topline">
+                        <span id="reviewResult" class="pill result-pill unknown">UNKNOWN</span>
+                        <span id="currentMoveLabel">Final position</span>
+                      </div>
+                      <div class="chess-board" id="chessBoard" aria-label="Chessboard"></div>
+                      <div class="board-tools">
+                        <div class="board-nav-group" aria-label="Move navigation">
+                          <button class="button small quiet" id="firstMoveButton" type="button" aria-label="Starting position">|◀</button>
+                          <button class="button small quiet" id="previousMoveButton" type="button" aria-label="Previous move">◀</button>
+                          <button class="button small quiet" id="nextMoveButton" type="button" aria-label="Next move">▶</button>
+                          <button class="button small quiet" id="lastMoveButton" type="button" aria-label="Final position">▶|</button>
+                        </div>
+                        <div class="board-nav-group">
+                          <button class="button small quiet" id="flipBoardButton" type="button">Flip board</button>
+                          <button class="button small quiet" id="downloadPgnButton" type="button">Download PGN</button>
+                        </div>
+                      </div>
+                      <p class="board-caption">Use the arrow keys or move controls to step through the game.</p>
+                    </div>
+                    <div class="move-area">
+                      <h3>Move timeline <span class="count" id="moveCount">0</span></h3>
+                      <div class="move-list" id="moveList"></div>
+                    </div>
+                  </div>
+                  <div class="summary" id="analysisSummary" hidden>
+                    <div class="panel-heading">
+                      <div>
+                        <h2>Game performance</h2>
+                        <p>Estimated from local Stockfish evaluation. It is not an official platform accuracy score.</p>
+                      </div>
+                      <span class="pill" id="analysisDepthLabel">Stockfish</span>
+                    </div>
+                    <div class="summary-grid">
+                      <div class="summary-stat"><span>Game accuracy</span><strong id="gameAccuracy">—</strong></div>
+                      <div class="summary-stat"><span>White accuracy</span><strong id="whiteAccuracy">—</strong></div>
+                      <div class="summary-stat"><span>Black accuracy</span><strong id="blackAccuracy">—</strong></div>
+                    </div>
+                    <div class="category-breakdown" id="categoryBreakdown"></div>
+                  </div>
+                  <div class="analysis-prompt" id="analysisPrompt">This game has not been analysed. Press <strong>Analyze game</strong> when you're ready. The engine loads only after that action.</div>
+                  <div class="progress" id="analysisProgress" hidden>
+                    <div class="progress-track"><div class="progress-bar" id="analysisProgressBar"></div></div>
+                    <span class="progress-text" id="analysisProgressText">Preparing analysis…</span>
+                  </div>
+                  <div class="analysis-footer">
+                    <span class="engine-status" id="engineStatus">Engine not loaded</span>
+                    <span id="analysisMessage" aria-live="polite"></span>
+                  </div>
                 </div>
-              </div>
-              <p class="board-caption">Choose a move or use the controls to step through the game.</p>
-            </div>
-            <div class="move-area">
-              <h3>Move timeline <span class="count" id="moveCount">0</span></h3>
-              <div class="move-list" id="moveList"></div>
-            </div>
-          </div>
-          <div class="summary" id="analysisSummary" hidden>
-            <div class="panel-heading">
-              <div>
-                <h2>Game performance</h2>
-                <p>Estimated from local Stockfish evaluation. It is not an official platform accuracy score.</p>
-              </div>
-              <span class="pill" id="analysisDepthLabel">Stockfish</span>
-            </div>
-            <div class="summary-grid">
-              <div class="summary-stat"><span>Game accuracy</span><strong id="gameAccuracy">—</strong></div>
-              <div class="summary-stat"><span>White accuracy</span><strong id="whiteAccuracy">—</strong></div>
-              <div class="summary-stat"><span>Black accuracy</span><strong id="blackAccuracy">—</strong></div>
-            </div>
-            <div class="category-breakdown" id="categoryBreakdown"></div>
-          </div>
-          <div class="analysis-prompt" id="analysisPrompt">This game has not been analysed. Press <strong>Analyze game</strong> when you're ready. The engine loads only after that action.</div>
-          <div class="progress" id="analysisProgress" hidden>
-            <div class="progress-track"><div class="progress-bar" id="analysisProgressBar"></div></div>
-            <span class="progress-text" id="analysisProgressText">Preparing analysis…</span>
-          </div>
-          <div class="analysis-footer">
-            <span class="engine-status" id="engineStatus">Engine not loaded</span>
-            <span id="analysisMessage" aria-live="polite"></span>
-          </div>
-        </div>
+              </section>
+      </section>
+      <section class="workspace-panel" id="libraryWorkspace" role="tabpanel" aria-labelledby="libraryTabButton" tabindex="0" hidden>
+              <section class="panel game-library" aria-labelledby="libraryTitle">
+                <div class="library-top">
+                  <h2 id="libraryTitle">Game library</h2>
+                  <span class="count" id="gameCountLabel">0 games</span>
+                </div>
+                <div class="library-filters">
+                  <input id="gameSearchInput" type="search" placeholder="Search games or players" aria-label="Search games or players">
+                  <select id="gameFilterSelect" aria-label="Filter games">
+                    <option value="all">All games</option>
+                    <option value="win">Wins</option>
+                    <option value="loss">Losses</option>
+                    <option value="draw">Draws</option>
+                    <option value="analysed">Analysed</option>
+                    <option value="unanalysed">Not analysed</option>
+                  </select>
+                </div>
+                <p id="libraryLoading" hidden>Loading your saved games…</p>
+                <div class="game-list" id="gameList">
+                  <div class="empty-state">Connect a profile or import a PGN file to get started.</div>
+                </div>
+                <div class="import-tools" style="margin-top:14px">
+                  <button class="button small quiet" id="analyzeAllButton" type="button">Analyze all unreviewed</button>
+                </div>
+              </section>
       </section>
     </section>
 
     <footer class="footer">
       <span>© <span id="year"></span> Shiroows · Chess Analytics</span>
-      <span class="disclaimer">Analysis runs in your browser after you request it. Accuracy and move labels are Shiroows estimates, not official Chess.com or Lichess statistics. Shiroows is an independent project and is not affiliated with Chess.com or Lichess. Engine: <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener noreferrer">Stockfish.js 19.0.2</a> · GPL-3.0.</span>
+      <span class="disclaimer">Analysis runs in your browser after you request it. Accuracy and move labels are Shiroows estimates, not official Chess.com or Lichess statistics. Shiroows is an independent project and is not affiliated with Chess.com or Lichess. Engine: <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener noreferrer">Stockfish.js 19.0.2 Lite · GPL-3.0.</span>
     </footer>
   </main>
 
