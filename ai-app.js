@@ -65,8 +65,6 @@
   async function showSignedIn(currentSession) {
     session = currentSession;
     gate.hidden = true;
-    input.disabled = true;
-    sendButton.disabled = true;
     input.disabled = false;
     sendButton.disabled = !input.value.trim();
     notice.textContent = "LocalAi chat is ready. Replies depend on the response service being available.";
@@ -90,7 +88,7 @@
     if (status === 401) return "Your Discord session has expired. Sign in again and retry.";
     if (status === 429) return "The AI has reached its current usage limit. Please try again later.";
     if (status === 503) return "LocalAi cannot reply yet because its response service is currently unavailable. You can keep using the chat interface, but this message was not stored on the server.";
-    if (status === 502 || status === 504) return "The AI provider could not complete the request. Try again in a moment.";
+    if (status === 502 || status === 504) return "LocalAi could not complete the reply. Check your connection and try again."
     return "The assistant could not reply. Check your connection and try again.";
   }
 
