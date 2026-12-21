@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080d19">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.discordapp.com https://media.discordapp.net https://woofpetixocdymxxstsc.supabase.co; connect-src 'self' https://woofpetixocdymxxstsc.supabase.co wss://woofpetixocdymxxstsc.supabase.co; font-src 'self' data:; frame-src 'none'; form-action 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.discordapp.com https://media.discordapp.net https://woofpetixocdymxxstsc.supabase.co; connect-src 'self' http://127.0.0.1:8080 http://localhost:8080 https://woofpetixocdymxxstsc.supabase.co wss://woofpetixocdymxxstsc.supabase.co; font-src 'self' data:; frame-src 'none'; form-action 'self';">
   <title>LocalAi — Assistant | Shiroows</title>
   <style>
     :root{
@@ -40,7 +40,7 @@
     .assistant-id{display:flex;align-items:center;gap:11px;min-width:0}
     .assistant-mark{width:38px;height:38px;display:grid;place-items:center;border:1px solid #46658a;border-radius:11px;background:#13243a;color:#9cc4ff;font-weight:800;letter-spacing:-.04em}
     .assistant-name{font-size:.96rem;font-weight:750}.assistant-sub{display:block;color:var(--muted);font-size:.74rem;font-weight:450}
-    .top-tools{display:flex;gap:7px;align-items:center}
+    .top-tools{display:flex;gap:7px;align-items:center;flex-wrap:wrap}\n    .mode-controls{display:flex;align-items:center;gap:4px;border:1px solid #45433e;padding:3px}\n    .mode-button{border:1px solid transparent;background:transparent;color:#aaa79f;border-radius:2px;padding:6px 9px;font-size:.72rem}\n    .mode-button:hover{color:#f2f0eb}\n    .mode-button.active{background:#eeeae1;color:#090909;border-color:#eeeae1}\n    .mode-button:focus-visible{outline:2px solid #d5d1c8;outline-offset:2px}
     .quiet-button{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;padding:7px 10px;font-size:.78rem}
     .quiet-button:hover{border-color:#58769a;color:var(--text)}
     .messages{flex:1;min-height:320px;max-height:540px;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:15px;scroll-behavior:smooth}
