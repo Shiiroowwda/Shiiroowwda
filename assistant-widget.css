@@ -15,6 +15,7 @@
   font: 600 13px/1 Arial, Helvetica, sans-serif;
   cursor: pointer; backdrop-filter: blur(16px);
   transition: transform .22s ease, border-color .22s ease, background .22s ease, box-shadow .22s ease;
+  animation: localAiLauncherFloat 5.2s ease-in-out infinite;
 }
 .localai-launcher:hover { transform: translateY(-3px); border-color: rgba(231,229,220,.72); background: #24251f; box-shadow: 0 16px 42px rgba(0,0,0,.44); }
 .localai-launcher:focus-visible, .localai-close:focus-visible { outline: 2px solid #deded5; outline-offset: 3px; }
@@ -32,7 +33,7 @@
 .localai-drawer {
   position: fixed; right: 24px; bottom: 82px; z-index: 999;
   display: flex; flex-direction: column; overflow: hidden;
-  width: min(430px, calc(100vw - 32px)); height: min(720px, calc(100dvh - 116px));
+  width: min(360px, calc(100vw - 28px)); height: min(540px, calc(100dvh - 96px));
   border: 1px solid rgba(215,216,203,.22); border-radius: 15px;
   background: var(--localai-panel); box-shadow: 0 26px 90px rgba(0,0,0,.58);
   opacity: 0; visibility: hidden; pointer-events: none;
@@ -40,7 +41,20 @@
   transform-origin: bottom right;
   transition: opacity .24s ease, transform .28s cubic-bezier(.2,.75,.25,1), visibility .24s;
 }
-.localai-drawer.is-open { opacity: 1; visibility: visible; pointer-events: auto; transform: translate3d(0,0,0) scale(1); }
+.localai-drawer.is-open { opacity: 1; visibility: visible; pointer-events: auto; transform: translate3d(0,0,0) scale(1); animation: localAiPanelIn .3s cubic-bezier(.2,.78,.25,1) both; }
+.localai-launcher-mark::after { animation: localAiStatusPulse 2.4s ease-in-out infinite; }
+@keyframes localAiLauncherFloat {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+@keyframes localAiStatusPulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(169,200,163,.24); }
+  50% { box-shadow: 0 0 0 5px rgba(169,200,163,0); }
+}
+@keyframes localAiPanelIn {
+  from { opacity: 0; filter: blur(3px); }
+  to { opacity: 1; filter: blur(0); }
+}
 .localai-drawer-head {
   min-height: 48px; flex: 0 0 48px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: 0 14px; border-bottom: 1px solid var(--localai-line); background: rgba(21,22,19,.98);
@@ -61,5 +75,6 @@
   .localai-drawer { inset: 10px 10px 70px; width: auto; height: auto; border-radius: 13px; transform-origin: bottom center; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .localai-launcher, .localai-drawer, .localai-close { transition: none; }
+  .localai-launcher, .localai-drawer, .localai-close { transition: none; animation: none!important; }
+  .localai-launcher-mark::after { animation: none!important; }
 }
