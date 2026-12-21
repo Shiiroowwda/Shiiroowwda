@@ -23,7 +23,6 @@ const REFERENCE_HOSTS = new Set([
   "shiroows.run.place",
   "en.wikipedia.org",
   "id.wikipedia.org",
-  "explorer.lichess.ovh"
 ]);
 
 function validateReferences(value: unknown): PublicReference[] | null {
