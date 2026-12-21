@@ -1,4 +1,21 @@
-import { Chess } from "https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm";
+let Chess = null;
+let chessLibraryPromise = null;
+
+async function loadChessLibrary() {
+  if (Chess) return Chess;
+  if (!chessLibraryPromise) {
+    chessLibraryPromise = import("https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm")
+      .then((module) => {
+        Chess = module.Chess;
+        return Chess;
+      })
+      .catch((error) => {
+        chessLibraryPromise = null;
+        throw new Error("Chess tools could not be loaded: " + (error.message || "module download failed"));
+      });
+  }
+  return chessLibraryPromise;
+}
 
 const $ = (id) => document.getElementById(id);
 const config = window.SHIROOWS_CONFIG || {};
@@ -20,6 +37,7 @@ const state = {
   boardFlipped: false,
   gameSearch: "",
   gameFilter: "all",
+  gameRenderLimit: 50,
   engineWorker: null,
   engineReady: false,
   enginePromise: null,
@@ -36,6 +54,7 @@ const PIECES = {
 };
 const PIECE_VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 };
 const CATEGORY_ORDER = ["Brilliant", "Best", "Great", "Excellent", "Good", "Inaccuracy", "Mistake", "Blunder"];
+const GAME_RENDER_CHUNK = 50;
 const GAME_METRICS = [{"key":"Brilliant","icon":"✦","label":"Brilliant"},{"key":"Best","icon":"★","label":"Best"},{"key":"Great","icon":"◆","label":"Great"},{"key":"Excellent","icon":"✓","label":"Excellent"},{"key":"Good","icon":"●","label":"Good"},{"key":"Inaccuracy","icon":"!","label":"Inaccuracy"},{"key":"Mistake","icon":"?!","label":"Mistake"},{"key":"Blunder","icon":"×","label":"Blunder"},{"key":"Tricky","icon":"⚡","label":"Tricky"}];
 
 function setStatus(message, kind) {
@@ -48,77 +67,6 @@ function setImportStatus(message) {
 }
 function setAnalysisStatus(message) {
   $("analysisMessage").textContent = message || "";
-}
-function formatBytes(value) {
-  const bytes = Number(value);
-  if (!Number.isFinite(bytes) || bytes < 0) return "—";
-  if (bytes >= 1073741824) return (bytes / 1073741824).toFixed(2) + " GB";
-  if (bytes >= 1048576) return (bytes / 1048576).toFixed(1) + " MB";
-  if (bytes >= 1024) return (bytes / 1024).toFixed(0) + " KB";
-  return Math.round(bytes) + " B";
-}
-async function updateBrowserDiagnostics() {
-  const button = $("refreshPerformanceButton");
-  if (button) button.disabled = true;
-  try {
-    const memory = window.performance && window.performance.memory ? window.performance.memory : null;
-    if (memory && Number.isFinite(memory.usedJSHeapSize)) {
-      const used = memory.usedJSHeapSize;
-      const allocated = Number(memory.totalJSHeapSize) || 0;
-      const limit = Number(memory.jsHeapSizeLimit) || allocated;
-      const ratio = limit > 0 ? Math.min(100, Math.max(0, used / limit * 100)) : 0;
-      $("heapValue").textContent = formatBytes(used) + (limit ? " / " + formatBytes(limit) : "");
-      $("heapMeta").textContent = allocated ? "Allocated " + formatBytes(allocated) + " · browser estimate" : "Browser JavaScript heap estimate.";
-      $("heapBar").style.width = ratio.toFixed(1) + "%";
-    } else {
-      $("heapValue").textContent = "Unavailable";
-      $("heapMeta").textContent = "This browser does not expose JavaScript heap metrics.";
-      $("heapBar").style.width = "0%";
-    }
-    const storageApi = navigator.storage;
-    if (storageApi && typeof storageApi.estimate === "function") {
-      try {
-        const estimate = await storageApi.estimate();
-        const usage = Number(estimate.usage);
-        const quota = Number(estimate.quota);
-        if (Number.isFinite(usage) && Number.isFinite(quota) && quota > 0) {
-          const ratio = Math.min(100, Math.max(0, usage / quota * 100));
-          $("storageValue").textContent = formatBytes(usage) + " / " + formatBytes(quota);
-          $("storageMeta").textContent = ratio.toFixed(1) + "% of this site's browser storage quota";
-          $("storageBar").style.width = ratio.toFixed(1) + "%";
-        } else {
-          $("storageValue").textContent = "Unavailable";
-          $("storageMeta").textContent = "The browser did not return a storage estimate.";
-          $("storageBar").style.width = "0%";
-        }
-      } catch (_) {
-        $("storageValue").textContent = "Unavailable";
-        $("storageMeta").textContent = "Storage estimate is unavailable in this browser.";
-        $("storageBar").style.width = "0%";
-      }
-    } else {
-      $("storageValue").textContent = "Unavailable";
-      $("storageMeta").textContent = "This browser does not expose the Storage API.";
-      $("storageBar").style.width = "0%";
-    }
-    const deviceMemory = Number(navigator.deviceMemory);
-    $("deviceMemoryValue").textContent = Number.isFinite(deviceMemory) && deviceMemory > 0 ? "≈ " + deviceMemory + " GB" : "Unavailable";
-    $("deviceMemoryMeta").textContent = Number.isFinite(deviceMemory) && deviceMemory > 0 ? "Coarse device RAM estimate supplied by browser." : "The browser does not expose device memory.";
-    const cores = Number(navigator.hardwareConcurrency);
-    $("cpuThreadsValue").textContent = Number.isFinite(cores) && cores > 0 ? String(cores) : "Unavailable";
-    $("cpuThreadsMeta").textContent = "Logical CPU threads reported by browser.";
-    const navigation = window.performance && performance.getEntriesByType ? performance.getEntriesByType("navigation")[0] : null;
-    const loadTime = navigation && Number(navigation.loadEventEnd) > 0 ? Number(navigation.loadEventEnd) : 0;
-    $("pageLoadValue").textContent = loadTime ? Math.round(loadTime) + " ms" : "Not ready";
-    $("pageLoadMeta").textContent = loadTime ? "Navigation start to window load event." : "Refresh after the page finishes loading.";
-    const updated = new Intl.DateTimeFormat("en", { hour: "2-digit", minute: "2-digit" }).format(new Date());
-    $("performanceNote").textContent = "Updated " + updated + ". Browser estimates only; no readings are sent to Shiroows. Site storage is not whole-disk free space.";
-  } catch (error) {
-    $("performanceNote").textContent = "Some performance metrics could not be read in this browser.";
-    console.warn("Browser diagnostics unavailable:", error);
-  } finally {
-    if (button) button.disabled = false;
-  }
 }
 function setWorkspaceTab(name) {
   const active = name === "library" ? "library" : "review";
@@ -192,6 +140,7 @@ function isUnsupportedVariant(pgn, rules) {
 }
 async function normalizePgn(pgn, meta, username) {
   if (isUnsupportedVariant(pgn)) throw new Error("Unsupported chess variant. Standard chess is currently supported.");
+  await loadChessLibrary();
   const chess = new Chess();
   chess.loadPgn(pgn, { strict: false });
   const headers = chess.getHeaders();
@@ -354,8 +303,9 @@ function renderStats() {
     ? "Across " + analysed.length + " analysed games"
     : "Appears after game analysis";
 }
-function renderGameList() {
+function renderGameList(preserveScroll = false) {
   const host = $("gameList");
+  const previousScrollTop = preserveScroll ? host.scrollTop : 0;
   host.replaceChildren();
   const allGames = state.games.slice().sort((a, b) => new Date(b.played_at || 0) - new Date(a.played_at || 0));
   $("tabGameCount").textContent = String(allGames.length);
@@ -374,11 +324,14 @@ function renderGameList() {
   if (!games.length) {
     const empty = document.createElement("div");
     empty.className = "empty-state";
-    empty.textContent = allGames.length ? "No games match these filters." : "Connect a public chess profile or import a PGN file to get started."; 
+    empty.textContent = allGames.length ? "No games match these filters." : "Connect a public chess profile or import a PGN file to get started.";
     host.append(empty);
     return;
   }
-  games.forEach((game) => {
+
+  const visibleGames = games.slice(0, state.gameRenderLimit);
+  const fragment = document.createDocumentFragment();
+  visibleGames.forEach((game) => {
     const item = document.createElement("button");
     item.type = "button";
     item.className = "game-row" + (state.selectedKey === gameKey(game) ? " is-selected" : "");
@@ -418,8 +371,23 @@ function renderGameList() {
     status.textContent = game.analysis_status === "complete" ? "Analysed · " + Number(game.accuracy).toFixed(1) + "%" : game.analysis_status === "failed" ? "Analysis failed" : "Not analysed";
     side.append(result, status);
     item.append(main, metrics, side);
-    host.append(item);
+    fragment.append(item);
   });
+  host.append(fragment);
+
+  if (games.length > visibleGames.length) {
+    const remaining = games.length - visibleGames.length;
+    const loadMore = document.createElement("button");
+    loadMore.type = "button";
+    loadMore.className = "button small quiet game-list-load-more";
+    loadMore.textContent = "Load " + Math.min(GAME_RENDER_CHUNK, remaining) + " more games · " + remaining + " remaining";
+    loadMore.addEventListener("click", () => {
+      state.gameRenderLimit += GAME_RENDER_CHUNK;
+      renderGameList(true);
+    });
+    host.append(loadMore);
+  }
+  if (preserveScroll) host.scrollTop = previousScrollTop;
 }
 function renderAll() {
   renderConnection();
@@ -456,6 +424,7 @@ async function selectGame(key) {
       game.analysis_summary = data.analysis_summary || {};
     }
     if (!game.pgn) throw new Error("The PGN for this game is not available.");
+    await loadChessLibrary();
     const chess = new Chess();
     chess.loadPgn(game.pgn, { strict: false });
     const headers = chess.getHeaders();
@@ -759,6 +728,7 @@ function parseLichessDate(headers) {
   return headerDate(headers);
 }
 async function importLichess(username, limit) {
+  await loadChessLibrary();
   const profilePayload = await requestLichessProxy("profile", username.trim());
   const profile = profilePayload.profile;
   const perfs = profile.perfs || {};
@@ -985,6 +955,7 @@ function ensureEngine() {
   worker.onmessage = (event) => {
     const line = String(event.data || "").trim();
     if (line === "uciok") {
+      worker.postMessage("setoption name Threads value 1");
       worker.postMessage("setoption name Hash value 16");
       worker.postMessage("setoption name MultiPV value 2");
       worker.postMessage("isready");
@@ -1097,6 +1068,7 @@ function average(values) {
   return values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : 0;
 }
 async function analyseGame(game, depth) {
+  await loadChessLibrary();
   const chess = new Chess();
   chess.loadPgn(game.pgn, { strict: false });
   const moves = chess.history({ verbose: true });
@@ -1310,7 +1282,6 @@ document.querySelectorAll(".workspace-tabs [role='tab']").forEach((tab) => {
     setWorkspaceTab(tabs[next].dataset.workspaceTab);
   });
 });
-$("refreshPerformanceButton").addEventListener("click", updateBrowserDiagnostics);
 $("openLibraryNavButton").addEventListener("click", () => {
   setWorkspaceTab("library");
   $("workbench").scrollIntoView({
@@ -1319,8 +1290,18 @@ $("openLibraryNavButton").addEventListener("click", () => {
   });
 });
 $("browseGamesButton").addEventListener("click", () => setWorkspaceTab("library"));
-$("gameSearchInput").addEventListener("input", (event) => { state.gameSearch = event.target.value || ""; renderGameList(); });
-$("gameFilterSelect").addEventListener("change", (event) => { state.gameFilter = event.target.value || "all"; renderGameList(); });
+let gameSearchTimer = null;
+$("gameSearchInput").addEventListener("input", (event) => {
+  state.gameSearch = event.target.value || "";
+  state.gameRenderLimit = GAME_RENDER_CHUNK;
+  window.clearTimeout(gameSearchTimer);
+  gameSearchTimer = window.setTimeout(renderGameList, 120);
+});
+$("gameFilterSelect").addEventListener("change", (event) => {
+  state.gameFilter = event.target.value || "all";
+  state.gameRenderLimit = GAME_RENDER_CHUNK;
+  renderGameList();
+});
 $("firstMoveButton").addEventListener("click", () => showMoveAt(0));
 $("previousMoveButton").addEventListener("click", () => showMoveAt(state.currentMoveIndex - 1));
 $("nextMoveButton").addEventListener("click", () => showMoveAt(state.currentMoveIndex + 1));
@@ -1380,8 +1361,6 @@ async function init() {
   $("reviewContent").hidden = true;
   $("analysisProgress").hidden = true;
   $("engineStatus").textContent = "Engine not loaded";
-  void updateBrowserDiagnostics();
-  window.addEventListener("load", updateBrowserDiagnostics, { once: true });
   if (!supabase) {
     setStatus("Database connection is unavailable. You can still import PGN files for this session.", "warning");
     renderConnection();
