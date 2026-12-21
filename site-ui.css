@@ -1,0 +1,86 @@
+/* Shared Shiroows navigation treatment. Page-specific controls and actions remain intact. */
+:root { --site-header-height: 68px; }
+
+body > header,
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 45;
+  min-height: var(--site-header-height);
+  height: auto;
+  background: rgba(17, 18, 15, .96);
+  border-bottom: 1px solid #34362f;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+body > header .wrap,
+body > header .nav,
+body > header nav.wrap,
+.topbar .wrap,
+.topbar .nav {
+  min-height: var(--site-header-height);
+  height: auto;
+  align-items: center;
+}
+
+body > header .brand,
+.topbar .brand {
+  color: #e1e1d8;
+  font: 750 1.18rem/1 Arial, Helvetica, sans-serif;
+  letter-spacing: -.055em;
+  text-decoration: none;
+}
+
+body > header .brand span,
+.topbar .brand span { color: #b9bead; }
+
+body > header .nav-right,
+body > header .nav-actions,
+body > header .nav-links,
+.topbar .nav-right {
+  align-items: center;
+  gap: 14px;
+}
+
+body > header a:not(.brand),
+.topbar a:not(.brand) {
+  text-decoration: none;
+  transition: color .18s ease, border-color .18s ease, background .18s ease;
+}
+
+body > header .nav-links a,
+body > header .nav-link,
+body > header .back,
+body > header .back-link,
+.topbar .back-link {
+  color: #b2b3a8;
+  text-decoration: none;
+}
+
+body > header a:not(.brand):hover,
+.topbar a:not(.brand):hover { color: #f0f0e9; }
+
+body > header button,
+.topbar button { font-family: inherit; }
+
+@media (max-width: 700px) {
+  body > header .wrap,
+  body > header .nav,
+  body > header nav.wrap,
+  .topbar .wrap,
+  .topbar .nav { min-height: 62px; }
+
+  body > header .nav-right,
+  body > header .nav-actions,
+  body > header .nav-links,
+  .topbar .nav-right {
+    gap: 9px;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 430px) {
+  body > header .brand,
+  .topbar .brand { font-size: 1.05rem; }
+}
