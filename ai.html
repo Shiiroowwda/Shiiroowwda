@@ -46,6 +46,22 @@
     .mode-button:hover{color:#f2f0eb}
     .mode-button.active{background:#eeeae1;color:#090909;border-color:#eeeae1}
     .mode-button:focus-visible{outline:2px solid #d5d1c8;outline-offset:2px}
+    .teach-tools{display:flex;align-items:center;gap:10px;padding:9px 18px;border-bottom:1px solid #343434;background:#101010}
+    .teach-tools[hidden],.teach-panel[hidden]{display:none}
+    .teach-tools-note,.teach-help,.teach-empty{color:#858178;font-size:.7rem}
+    .teach-panel{padding:14px 18px;border-bottom:1px solid #343434;background:#0d0d0d}
+    .teach-panel-title{font-size:.82rem;font-weight:700;margin-bottom:8px}
+    .teach-input,.teach-textarea{display:block;width:100%;margin:7px 0;border:1px solid #45433e;border-radius:2px;background:#090909;color:#f2f0eb;padding:9px 10px;font:inherit;font-size:.82rem}
+    .teach-input:focus,.teach-textarea:focus{outline:1px solid #c5c0b5;border-color:#c5c0b5}
+    .teach-textarea{min-height:76px;resize:vertical}
+    .teach-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+    .teach-note-list{display:grid;gap:7px;margin-top:12px}
+    .teach-note-item{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;border-top:1px solid #292929;padding:9px 0}
+    .teach-note-copy{display:grid;gap:3px;min-width:0}
+    .teach-note-copy strong{font-size:.76rem;color:#e8e5dc}
+    .teach-note-copy span{font-size:.7rem;color:#aaa79f;overflow-wrap:anywhere}
+    .teach-remove-button{flex:none;border:1px solid #51433f;background:transparent;color:#c9a69e;border-radius:2px;padding:5px 8px;font-size:.68rem}
+    .teach-empty{margin:10px 0 0}
     .quiet-button{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;padding:7px 10px;font-size:.78rem}
     .quiet-button:hover{border-color:#58769a;color:var(--text)}
     .messages{flex:1;min-height:320px;max-height:540px;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:15px;scroll-behavior:smooth}
@@ -143,7 +159,7 @@
     .quiet-button { border-color:#514f49; border-radius:2px; color:#c5c1b8; }
     .quiet-button:hover { border-color:#d0ccc2; color:#fff; }
     .messages { padding:22px; }
-    .message-label { color:#8f8b83; font-size:.66rem; letter-spacing:.07em; text-transform:uppercase; }
+    .message-label { color:#8f8b83; font-size:.66rem; letter-spacing:0; text-transform:none; }
     .bubble { border:1px solid #363636; border-radius:2px; background:#151515; color:#e8e5dc; padding:12px 14px; }
     .message.user .bubble { background:#23231f; border-color:#56564c; color:#f2f0eb; }
     .message.error .bubble { border-color:#75554e; color:#e5c0b8; }
@@ -232,6 +248,22 @@
           </div>
         </div>
 
+        <div class="teach-tools" id="teachTools" hidden>
+          <button class="quiet-button" id="teachButton" type="button">Teach LocalAi</button>
+          <span class="teach-tools-note" id="learnedNotesCount">0 saved notes</span>
+        </div>
+        <section class="teach-panel" id="teachPanel" hidden aria-label="Teach LocalAi">
+          <div class="teach-panel-title">Owner-approved knowledge</div>
+          <input class="teach-input" id="teachTitle" maxlength="80" placeholder="Topic (for example: Shiroows roadmap)" aria-label="Knowledge title">
+          <textarea class="teach-textarea" id="teachContent" maxlength="700" placeholder="Write the fact LocalAi should remember…" aria-label="Knowledge note"></textarea>
+          <div class="teach-actions">
+            <button class="send-button" id="saveTeachButton" type="button">Save note</button>
+            <button class="quiet-button" id="cancelTeachButton" type="button">Close</button>
+          </div>
+          <p class="teach-help">Notes are saved only in this browser. LocalAi uses them as reference when a question matches; this does not retrain the model.</p>
+          <div class="teach-note-list" id="teachNoteList"></div>
+        </section>
+
         <div class="chat-stage">
           <div class="messages" id="chatMessages" role="log" aria-live="polite" aria-relevant="additions text">
             <div class="message assistant">
@@ -300,6 +332,7 @@ I can explain and guide, but I cannot change settings or access private Discord 
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./site-config.js"></script>
+  <script src="./local-ai-knowledge.js"></script>
   <script src="./ai-app.js" defer></script>
 </body>
 </html>
