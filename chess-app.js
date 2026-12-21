@@ -114,10 +114,24 @@ function headerDate(headers) {
   const parsed = Date.parse(iso);
   return Number.isFinite(parsed) ? new Date(parsed).toISOString() : null;
 }
-async function sha256(value) {
-  const bytes = new TextEncoder().encode(value);
-  const digest = await crypto.subtle.digest("SHA-256", bytes);
-  return Array.from(new Uint8Array(digest)).map((byte) => byte.toString(16).padStart(2, "0")).join("");
+async function makeGameFingerprint(value) {
+  const text = String(value || "");
+  const subtle = window.crypto && window.crypto.subtle;
+  if (subtle && typeof subtle.digest === "function") {
+    try {
+      const bytes = new TextEncoder().encode(text);
+      const digest = await subtle.digest("SHA-256", bytes);
+      return Array.from(new Uint8Array(digest)).map((byte) => byte.toString(16).padStart(2, "0")).join("");
+    } catch (_) {
+      // Fall through to a deterministic non-cryptographic ID for HTTP or restricted contexts.
+    }
+  }
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < text.length; index += 1) {
+    hash ^= text.charCodeAt(index);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return "fnv1a-" + (hash >>> 0).toString(16).padStart(8, "0") + "-" + text.length.toString(36);
 }
 function extractGameId(url, fallback) {
   if (url) {
@@ -153,7 +167,7 @@ async function normalizePgn(pgn, meta, username) {
   const resultHeader = (meta && meta.result) || headers.Result || "*";
   const sourcePlatform = (meta && meta.platform) || "pgn";
   const gameUrl = (meta && meta.url) || headers.Site || null;
-  const externalId = (meta && meta.externalId) || extractGameId(gameUrl, await sha256(pgn));
+  const externalId = (meta && meta.externalId) || extractGameId(gameUrl, await makeGameFingerprint(pgn));
   const playedAt = (meta && meta.playedAt) || headerDate(headers);
   const timeClass = (meta && meta.timeClass) || (
     /bullet/i.test(headers.Event || "") ? "bullet" :
@@ -186,7 +200,7 @@ async function normalizePgn(pgn, meta, username) {
   };
 }
 function splitPgn(text) {
-  const normalized = String(text || "").replace(/\r\n?/g, "\n").trim();
+  const normalized = String(text || "").replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").trim();
   if (!normalized) return [];
   const blocks = normalized.split(/(?=^\[Event\s)/m).map((part) => part.trim()).filter(Boolean);
   return blocks.length ? blocks : [normalized];
@@ -288,7 +302,7 @@ function renderStats() {
   });
   for (let i = games.length - 1; i >= 0; i -= 1) {
     if (games[i].result === "win") currentStreak += 1;
-    else if (games[i].result === "unknown") continue;
+    else if (games[i].result === "unknown") break;
     else break;
   }
   const rating = state.accounts.slice().sort((a, b) => new Date(b.last_synced_at || 0) - new Date(a.last_synced_at || 0))[0];
@@ -367,7 +381,10 @@ function renderGameList(preserveScroll = false) {
     result.textContent = (game.result || "unknown").toUpperCase();
     const status = document.createElement("small");
     status.className = "game-analysis-state";
-    status.textContent = game.analysis_status === "complete" ? "Analysed · " + Number(game.accuracy).toFixed(1) + "%" : game.analysis_status === "failed" ? "Analysis failed" : "Not analysed";
+    const accuracy = Number(game.accuracy);
+    status.textContent = game.analysis_status === "complete"
+      ? (Number.isFinite(accuracy) ? "Analysed · " + accuracy.toFixed(1) + "%" : "Analysed")
+      : game.analysis_status === "failed" ? "Analysis failed" : "Not analysed";
     side.append(result, status);
     item.append(main, metrics, side);
     fragment.append(item);
@@ -525,7 +542,7 @@ function renderReview(game) {
     $("moveList").textContent = "No moves found in this PGN.";
   } else {
     moves.forEach((move, index) => {
-      const analysis = (game.move_analysis || []).find((entry) => entry.ply === index + 1);
+      const analysis = (game.move_analysis || []).find((entry) => Number(entry.ply) === index + 1);
       const button = document.createElement("button");
       button.type = "button";
       button.className = "move-item";
@@ -824,7 +841,7 @@ async function importLichess(username, limit) {
         const url = headers.Site || null;
         const game = await normalizePgn(pgn, {
           platform: "lichess",
-          externalId: extractGameId(url, await sha256(pgn)),
+          externalId: extractGameId(url, await makeGameFingerprint(pgn)),
           url: url,
           playedAt: date,
           whiteRating: Number(headers.WhiteElo) || null,
