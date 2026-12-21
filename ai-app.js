@@ -136,7 +136,9 @@
     const pair = raw.match(/^([^:=\n]{2,80})\s*[:=]\s*([\s\S]+)$/);
     const title = (pair ? pair[1] : inferNoteTitle(raw)).trim().slice(0, MAX_NOTE_TITLE);
     const content = (pair ? pair[2] : raw).trim();
-    if (!title || content.length < 8 || content.length > MAX_NOTE_CONTENT) return null;
+    if (!title || content.length < 8 || content.length > MAX_NOTE_CONTENT) {
+      return { error: "A saved note needs a clear fact between 8 and 700 characters. Try “Remember this: [fact]” or “Correction: [correct fact]”." };
+    }
     if (/\b(?:api[\s_-]?key|access token|private key|password is|my password|secret token)\b/i.test(content)) {
       return { error: "I can't save credentials or secret information. Teach me public project facts or general learning notes instead." };
     }
