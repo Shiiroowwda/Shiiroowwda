@@ -49,6 +49,77 @@ function setImportStatus(message) {
 function setAnalysisStatus(message) {
   $("analysisMessage").textContent = message || "";
 }
+function formatBytes(value) {
+  const bytes = Number(value);
+  if (!Number.isFinite(bytes) || bytes < 0) return "—";
+  if (bytes >= 1073741824) return (bytes / 1073741824).toFixed(2) + " GB";
+  if (bytes >= 1048576) return (bytes / 1048576).toFixed(1) + " MB";
+  if (bytes >= 1024) return (bytes / 1024).toFixed(0) + " KB";
+  return Math.round(bytes) + " B";
+}
+async function updateBrowserDiagnostics() {
+  const button = $("refreshPerformanceButton");
+  if (button) button.disabled = true;
+  try {
+    const memory = window.performance && window.performance.memory ? window.performance.memory : null;
+    if (memory && Number.isFinite(memory.usedJSHeapSize)) {
+      const used = memory.usedJSHeapSize;
+      const allocated = Number(memory.totalJSHeapSize) || 0;
+      const limit = Number(memory.jsHeapSizeLimit) || allocated;
+      const ratio = limit > 0 ? Math.min(100, Math.max(0, used / limit * 100)) : 0;
+      $("heapValue").textContent = formatBytes(used) + (limit ? " / " + formatBytes(limit) : "");
+      $("heapMeta").textContent = allocated ? "Allocated " + formatBytes(allocated) + " · browser estimate" : "Browser JavaScript heap estimate.";
+      $("heapBar").style.width = ratio.toFixed(1) + "%";
+    } else {
+      $("heapValue").textContent = "Unavailable";
+      $("heapMeta").textContent = "This browser does not expose JavaScript heap metrics.";
+      $("heapBar").style.width = "0%";
+    }
+    const storageApi = navigator.storage;
+    if (storageApi && typeof storageApi.estimate === "function") {
+      try {
+        const estimate = await storageApi.estimate();
+        const usage = Number(estimate.usage);
+        const quota = Number(estimate.quota);
+        if (Number.isFinite(usage) && Number.isFinite(quota) && quota > 0) {
+          const ratio = Math.min(100, Math.max(0, usage / quota * 100));
+          $("storageValue").textContent = formatBytes(usage) + " / " + formatBytes(quota);
+          $("storageMeta").textContent = ratio.toFixed(1) + "% of this site's browser storage quota";
+          $("storageBar").style.width = ratio.toFixed(1) + "%";
+        } else {
+          $("storageValue").textContent = "Unavailable";
+          $("storageMeta").textContent = "The browser did not return a storage estimate.";
+          $("storageBar").style.width = "0%";
+        }
+      } catch (_) {
+        $("storageValue").textContent = "Unavailable";
+        $("storageMeta").textContent = "Storage estimate is unavailable in this browser.";
+        $("storageBar").style.width = "0%";
+      }
+    } else {
+      $("storageValue").textContent = "Unavailable";
+      $("storageMeta").textContent = "This browser does not expose the Storage API.";
+      $("storageBar").style.width = "0%";
+    }
+    const deviceMemory = Number(navigator.deviceMemory);
+    $("deviceMemoryValue").textContent = Number.isFinite(deviceMemory) && deviceMemory > 0 ? "≈ " + deviceMemory + " GB" : "Unavailable";
+    $("deviceMemoryMeta").textContent = Number.isFinite(deviceMemory) && deviceMemory > 0 ? "Coarse device RAM estimate supplied by browser." : "The browser does not expose device memory.";
+    const cores = Number(navigator.hardwareConcurrency);
+    $("cpuThreadsValue").textContent = Number.isFinite(cores) && cores > 0 ? String(cores) : "Unavailable";
+    $("cpuThreadsMeta").textContent = "Logical CPU threads reported by browser.";
+    const navigation = window.performance && performance.getEntriesByType ? performance.getEntriesByType("navigation")[0] : null;
+    const loadTime = navigation && Number(navigation.loadEventEnd) > 0 ? Number(navigation.loadEventEnd) : 0;
+    $("pageLoadValue").textContent = loadTime ? Math.round(loadTime) + " ms" : "Not ready";
+    $("pageLoadMeta").textContent = loadTime ? "Navigation start to window load event." : "Refresh after the page finishes loading.";
+    const updated = new Intl.DateTimeFormat("en", { hour: "2-digit", minute: "2-digit" }).format(new Date());
+    $("performanceNote").textContent = "Updated " + updated + ". Browser estimates only; no readings are sent to Shiroows. Site storage is not whole-disk free space.";
+  } catch (error) {
+    $("performanceNote").textContent = "Some performance metrics could not be read in this browser.";
+    console.warn("Browser diagnostics unavailable:", error);
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
 function setWorkspaceTab(name) {
   const active = name === "library" ? "library" : "review";
   document.querySelectorAll(".workspace-tabs [role='tab']").forEach((tab) => {
@@ -1239,6 +1310,7 @@ document.querySelectorAll(".workspace-tabs [role='tab']").forEach((tab) => {
     setWorkspaceTab(tabs[next].dataset.workspaceTab);
   });
 });
+$("refreshPerformanceButton").addEventListener("click", updateBrowserDiagnostics);
 $("openLibraryNavButton").addEventListener("click", () => {
   setWorkspaceTab("library");
   $("workbench").scrollIntoView({
@@ -1308,6 +1380,7 @@ async function init() {
   $("reviewContent").hidden = true;
   $("analysisProgress").hidden = true;
   $("engineStatus").textContent = "Engine not loaded";
+  void updateBrowserDiagnostics();
   if (!supabase) {
     setStatus("Database connection is unavailable. You can still import PGN files for this session.", "warning");
     renderConnection();

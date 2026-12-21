@@ -4,8 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#11120f">
+  <meta name="referrer" content="no-referrer">
   <meta name="description" content="Review your chess games, track performance, and understand every move with Shiroows Chess.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://cdn.jsdelivr.net https://unpkg.com 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.discordapp.com https://media.discordapp.net; connect-src 'self' https://woofpetixocdymxxstsc.supabase.co wss://woofpetixocdymxxstsc.supabase.co https://api.chess.com https://lichess.org https://cdn.jsdelivr.net https://unpkg.com; worker-src 'self' blob:; font-src 'self' data:; frame-src 'none'; form-action 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://cdn.jsdelivr.net https://unpkg.com 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://lichess1.org https://cdn.discordapp.com https://media.discordapp.net; connect-src 'self' https://woofpetixocdymxxstsc.supabase.co wss://woofpetixocdymxxstsc.supabase.co https://api.chess.com https://lichess.org https://cdn.jsdelivr.net https://unpkg.com; worker-src 'self' blob:; font-src 'self' data:; frame-src 'none'; form-action 'self';">
   <title>Chess Analytics — Shiroows</title>
   <style>
 :root{color-scheme:dark;--bg:#11120f;--surface:#191b17;--raised:#20231d;--hover:#272b23;--line:#383d33;--strong:#4c5345;--text:#e5e6dc;--muted:#a4a99b;--subtle:#818879;--accent:#c4cbb6;--accent-ink:#171a14;--radius:12px;--content:1240px}
@@ -90,6 +91,18 @@ h1{margin:8px 0 9px;font-family:Georgia,"Times New Roman",serif;font-size:clamp(
 .hero{margin-bottom:18px}h1{font-size:clamp(2.15rem,11vw,3rem)}.lead{font-size:.86rem}.stats{grid-template-columns:repeat(2,minmax(0,1fr));margin:13px 0 18px}.stat{min-height:82px;padding:11px}.stat-value{font-size:1.5rem}.stat-note{font-size:.6rem}
 .panel,.review-panel,.game-library{padding:13px}.field-row{grid-template-columns:1fr 1fr}.library-filters{grid-template-columns:1fr}.game-category-counts{grid-template-columns:repeat(9,minmax(17px,1fr));gap:2px}.game-category-count{font-size:.52rem}.game-category-count b{font-size:.55rem}.move-list{grid-template-columns:1fr}.summary-grid{grid-template-columns:1fr 1fr}.analysis-footer{align-items:flex-start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+    .performance-panel{margin-top:17px;padding:17px 18px}
+    .performance-heading{align-items:center;margin-bottom:12px}.performance-heading p{margin-top:4px}
+    .performance-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+    .performance-metric{min-width:0;padding:11px 12px;border:1px solid #363d31;border-radius:9px;background:#151813}
+    .performance-label{color:#a3aa98;font-size:.65rem;font-weight:650;letter-spacing:.045em}
+    .performance-metric strong{display:block;margin-top:7px;color:#e3e6da;font-size:1.05rem;font-variant-numeric:tabular-nums;letter-spacing:-.025em}
+    .performance-metric small{display:block;min-height:31px;margin-top:4px;color:#899182;font-size:.62rem;line-height:1.45}
+    .metric-track{height:4px;margin-top:8px;overflow:hidden;border-radius:10px;background:#30362b}
+    .metric-track span{display:block;width:0;height:100%;border-radius:10px;background:#bac5a8;transition:width .25s ease}
+    .performance-note{margin:10px 0 0;color:#848c7d;font-size:.65rem;line-height:1.5}
+    @media(max-width:980px){.performance-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:600px){.performance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.performance-panel{padding:13px}.performance-metric{padding:10px}}
 </style>
 </head>
 <body>
@@ -172,6 +185,21 @@ h1{margin:8px 0 9px;font-family:Georgia,"Times New Roman",serif;font-size:clamp(
       <div class="stat"><span class="stat-label">Win streak</span><strong class="stat-value" id="statStreak">0</strong><span class="stat-note">Current</span></div>
       <div class="stat"><span class="stat-label">Best streak</span><strong class="stat-value" id="statBestStreak">0</strong><span class="stat-note">Your record</span></div>
       <div class="stat"><span class="stat-label">Latest rating</span><strong class="stat-value" id="statRating">—</strong><span class="stat-note">From connected profile</span></div>
+    </section>
+
+    <section class="panel performance-panel" aria-labelledby="performanceTitle">
+      <div class="panel-heading performance-heading">
+        <div><h2 id="performanceTitle">Browser performance</h2><p>Memory, storage, and device estimates for this browser.</p></div>
+        <button class="button small quiet" id="refreshPerformanceButton" type="button">Refresh</button>
+      </div>
+      <div class="performance-grid">
+        <article class="performance-metric"><div class="performance-label">JavaScript heap</div><strong id="heapValue">Checking…</strong><small id="heapMeta">Reading browser memory metrics.</small><div class="metric-track"><span id="heapBar"></span></div></article>
+        <article class="performance-metric"><div class="performance-label">Site storage</div><strong id="storageValue">Checking…</strong><small id="storageMeta">Reading origin storage estimate.</small><div class="metric-track"><span id="storageBar"></span></div></article>
+        <article class="performance-metric"><div class="performance-label">Device memory</div><strong id="deviceMemoryValue">—</strong><small id="deviceMemoryMeta">Approximate RAM reported by browser.</small></article>
+        <article class="performance-metric"><div class="performance-label">CPU threads</div><strong id="cpuThreadsValue">—</strong><small id="cpuThreadsMeta">Logical processors reported by browser.</small></article>
+        <article class="performance-metric"><div class="performance-label">Page load</div><strong id="pageLoadValue">—</strong><small id="pageLoadMeta">Navigation timing from this page.</small></article>
+      </div>
+      <p class="performance-note" id="performanceNote" role="status" aria-live="polite">These are approximate browser readings. They stay in this tab and are not sent to Shiroows.</p>
     </section>
 
     <section class="workbench" id="workbench" aria-label="Chess workspace">
