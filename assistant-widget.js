@@ -71,6 +71,17 @@
     else openDrawer();
   });
   closeButton.addEventListener("click", closeDrawer);
+  document.addEventListener("click", function (event) {
+    const trigger = event.target.closest("[data-open-localai]");
+    if (trigger) {
+      event.preventDefault();
+      openDrawer();
+      return;
+    }
+    if (drawer.classList.contains("is-open") && !root.contains(event.target)) {
+      closeDrawer();
+    }
+  });
   document.addEventListener("keydown", function (event) {
     if (event.key === "Escape" && drawer.classList.contains("is-open")) closeDrawer();
   });
