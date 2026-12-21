@@ -59,11 +59,11 @@
     closeButton.focus();
   }
 
-  function closeDrawer() {
+  function closeDrawer(restoreFocus) {
     drawer.classList.remove("is-open");
     drawer.setAttribute("aria-hidden", "true");
     launcher.setAttribute("aria-expanded", "false");
-    launcher.focus();
+    if (restoreFocus !== false) launcher.focus();
   }
 
   launcher.addEventListener("click", function () {
@@ -79,7 +79,7 @@
       return;
     }
     if (drawer.classList.contains("is-open") && !root.contains(event.target)) {
-      closeDrawer();
+      closeDrawer(false);
     }
   });
   document.addEventListener("keydown", function (event) {
