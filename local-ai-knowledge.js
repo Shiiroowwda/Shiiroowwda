@@ -9,13 +9,12 @@
       "about",
       "owner",
       "locally",
-      "zaderoith",
       "website",
       "identity",
       "who",
       "project"
     ],
-    "content": "Shiroows is an independent personal project space built by Locally (Discord username .locally.). Zaderoith contributes as Developer and technical support. The website brings together experiments, tools, and projects. Do not invent private details about the people behind it.",
+    "content": "Shiroows is an independent personal project space created and developed by Locally (Discord username .locally.). The website brings together projects, tools, experiments, and learning projects.",
     "direct": true
   },
   {
@@ -34,7 +33,7 @@
       "developing",
       "current"
     ],
-    "content": "Current Shiroows work: (1) LocalAi, the website assistant, is being tested with a small local model and has a planned cloud Production mode. (2) Chess Analytics is an early-access website for importing completed Chess.com/Lichess games or PGN and reviewing moves with Stockfish after the user starts analysis. (3) The Shiroows Discord bot dashboard is a separate work-in-progress project. Its feature ideas are not all implemented. Roblox game development has been discussed as a future learning/project area; no finished public Roblox game is confirmed.",
+    "content": "Shiroows currently has three main website areas: LocalAi, the website assistant being tested with a lightweight local model; Chess Analytics, an early-access tool for reviewing imported chess games; and the separate Discord bot dashboard, which is still being developed. Roblox game development is a future learning idea; no finished public Roblox game is confirmed.",
     "direct": true
   },
   {
@@ -55,7 +54,7 @@
       "what",
       "will"
     ],
-    "content": "Publicly discussed future directions include continuing development of the separate Discord bot dashboard; improving Chess Analytics; and possibly expanding LocalAi into a website and dashboard helper. Roblox game development is a future learning/project idea, not a released game. These are plans or possibilities, not confirmed release dates or finished features. There is no confirmed feature for creating custom chess accounts.",
+    "content": "Possible future directions for Shiroows include improving Chess Analytics, continuing the separate Discord bot dashboard, and expanding LocalAi into a more capable website and dashboard helper. Roblox game development is also a future learning/project idea. These are directions being explored, not confirmed release dates or guaranteed features. There is no confirmed feature for creating custom chess accounts.",
     "direct": true
   },
   {
@@ -97,7 +96,7 @@
       "embed",
       "button"
     ],
-    "content": "Ideas discussed for the Discord dashboard include moderation actions such as warnings with reasons and moderator attribution, temporary bans, kicks, timeouts, unbans, multi-user moderation, escalation after repeated warnings, and moderation logs. Other ideas include welcome messages, a rules message with a member-role button, AutoMod, and an embed/button builder. Treat all of these as planned ideas unless a feature is specifically confirmed as released.",
+    "content": "The Discord dashboard's planned ideas include moderation tools (warnings with reasons, temporary bans, kicks, timeouts, unbans, multi-user moderation, escalation after repeated warnings, and logs), welcome messages, AutoMod, a rules message with a member-role button, and an embed/button builder. The dashboard is still being developed, so these ideas should not be treated as a list of currently released features.",
     "direct": true
   },
   {
@@ -395,7 +394,7 @@
       "share",
       "feature"
     ],
-    "content": "There is no confirmed Shiroows feature for creating custom chess accounts, custom chess passwords, or sharing custom chess accounts. Do not describe these as planned or available.",
+    "content": "Shiroows does not currently offer custom chess accounts, custom chess passwords, or shared custom chess accounts.",
     "direct": true
   },
   {
@@ -482,7 +481,102 @@
       "owner",
       "localai"
     ],
-    "content": "In Local · Owner mode, the website owner can use Teach LocalAi to save a short, approved fact with a title. Notes are stored in this browser only and are retrieved when a later question matches the topic. They do not retrain the model, change its weights, sync to other devices, or apply to Production mode. The owner can remove saved notes from the same panel.",
+    "content": "In Local · Owner mode, the website owner can teach LocalAi directly in the chat by sending a message that begins with “Remember this:” or “Correction:”. LocalAi saves the supplied fact as an owner-approved reference note in this browser, then retrieves it when a later question matches. The owner can review or remove notes in the Teach LocalAi panel. This is browser-local retrieval memory, not automatic learning from every message, model training, or fine-tuning. Notes do not sync to other devices or apply to Production mode.",
+    "direct": true
+  },
+  {
+    "id": "zaderoith-profile",
+    "title": "Who is Zaderoith",
+    "keywords": [
+      "zaderoith",
+      "who",
+      "developer",
+      "technical support",
+      "technical",
+      "support",
+      "team",
+      "contributor",
+      "role",
+      "works",
+      "shiroows"
+    ],
+    "content": "Zaderoith contributes to Shiroows as a Developer and technical-support contributor. They help with development, technical issues, and English copy. Locally is the project's owner and Founder & Developer.",
+    "direct": true
+  },
+  {
+    "id": "white-chess-strategy",
+    "title": "General chess strategy for White",
+    "keywords": [
+      "white",
+      "strategy",
+      "best strategy",
+      "playing white",
+      "white pieces",
+      "first move",
+      "plan",
+      "chess",
+      "opening principles"
+    ],
+    "content": "There is no single best plan for every White position. A reliable starting plan is to fight for the centre with 1.e4 or 1.d4, develop knights and bishops toward active squares, castle to protect the king, and connect the rooks. After development, look for a useful pawn break, an open file, or a target in Black's position. Avoid launching a flank attack before your pieces are ready. The right plan depends on Black's moves and the actual position.",
+    "direct": true
+  },
+  {
+    "id": "black-chess-strategy",
+    "title": "General chess strategy for Black",
+    "keywords": [
+      "black",
+      "strategy",
+      "best strategy",
+      "playing black",
+      "black pieces",
+      "respond",
+      "defend",
+      "counterplay",
+      "plan",
+      "chess",
+      "opening principles"
+    ],
+    "content": "There is no single best plan for every Black position. First, respond to White's centre: challenge it with ...e5 or ...c5 when appropriate, develop your knights and bishops, keep your king safe by castling, and avoid making too many pawn moves without a reason. Look for counterplay against White's centre and pieces rather than attacking blindly. The right plan depends on White's opening and the position.",
+    "direct": true
+  },
+  {
+    "id": "black-opening-recommendation",
+    "title": "Good chess openings for Black",
+    "keywords": [
+      "black",
+      "opening",
+      "openings",
+      "best opening",
+      "defence",
+      "defense",
+      "against e4",
+      "against d4",
+      "caro kann",
+      "sicilian",
+      "queens gambit declined",
+      "king indian",
+      "beginner",
+      "chess"
+    ],
+    "content": "There is no universally best opening for Black; the choice depends on White's first move and your preferred style. Against 1.e4, the Caro-Kann Defence (1...c6) is a solid, relatively straightforward option; the Sicilian Defence (1...c5) creates more unbalanced, tactical positions. Against 1.d4, the Queen's Gambit Declined (1...d5 and ...e6) is a classical solid choice; the King's Indian Defence is more dynamic and often gives Black counterattacking chances. For a newer player seeking clear plans, start by learning the Caro-Kann against 1.e4 and the Queen's Gambit Declined against 1.d4. These are suggestions, not objectively best choices in every position.",
+    "direct": true
+  },
+  {
+    "id": "white-opening-recommendation",
+    "title": "Good chess openings for White",
+    "keywords": [
+      "white",
+      "opening",
+      "openings",
+      "best opening",
+      "beginner",
+      "italian",
+      "london",
+      "e4",
+      "d4",
+      "chess"
+    ],
+    "content": "There is no universally best opening for White. For a newer player, 1.e4 followed by the Italian Game (1.e4 e5 2.Nf3 Nc6 3.Bc4) teaches development, centre control, and attacking ideas. 1.d4 followed by a simple Queen's Pawn setup is another sound approach. Choose an opening you understand and learn its plans rather than memorising traps.",
     "direct": true
   }
 ];
