@@ -8,7 +8,7 @@
     : new URL("./", window.location.href);
   const style = document.createElement("link");
   style.rel = "stylesheet";
-  style.href = new URL("assistant-widget.css", baseUrl).href;
+  style.href = new URL("assistant-widget.css?v=20261221-3", baseUrl).href;
   document.head.append(style);
 
   const root = document.createElement("div");
@@ -38,11 +38,18 @@
 
   function openDrawer() {
     if (!loaded) {
-      const url = new URL("ai.html?embed=1", baseUrl);
-      frame.src = url.href;
-      loaded = true;
+      // Use the site's root URL explicitly and bust the cached iframe document.
+      // This prevents an old/cached homepage path from appearing inside the drawer.
+      const url = new URL("/ai.html?embed=1&v=20261221-3", window.location.origin);
       frame.addEventListener("load", function () {
         try {
+          const loadedUrl = new URL(frame.contentWindow.location.href);
+          if (loadedUrl.pathname !== "/ai.html") {
+            if (frame.src !== url.href) frame.src = url.href;
+            return;
+          }
+          // Same-origin fallback: guarantee the embed-only layout even if ai-embed.js is cached.
+          frame.contentDocument.documentElement.classList.add("assistant-embed");
           frame.contentWindow.postMessage({
             type: "shiroows:page-context",
             page: {
@@ -51,8 +58,12 @@
             }
           }, window.location.origin);
         } catch (_) {}
-      }, { once: true });
+      });
+      frame.src = url.href;
+      loaded = true;
     }
+    root.classList.add("is-open");
+    document.body.classList.add("localai-modal-open");
     drawer.classList.add("is-open");
     drawer.setAttribute("aria-hidden", "false");
     launcher.setAttribute("aria-expanded", "true");
@@ -61,6 +72,8 @@
 
   function closeDrawer(restoreFocus) {
     drawer.classList.remove("is-open");
+    root.classList.remove("is-open");
+    document.body.classList.remove("localai-modal-open");
     drawer.setAttribute("aria-hidden", "true");
     launcher.setAttribute("aria-expanded", "false");
     if (restoreFocus !== false) launcher.focus();
@@ -78,7 +91,7 @@
       openDrawer();
       return;
     }
-    if (drawer.classList.contains("is-open") && !root.contains(event.target)) {
+    if (drawer.classList.contains("is-open") && event.target === root) {
       closeDrawer(false);
     }
   });
