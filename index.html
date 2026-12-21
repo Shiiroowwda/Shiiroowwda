@@ -570,7 +570,26 @@
 #projects .hero-actions{margin-top:11px!important}
 @media(max-width:700px){#projects .grid{grid-template-columns:1fr!important}#projects .card,#projects .card:first-child,#projects .card:not(:first-child){padding:14px!important}}
 
-</style>
+
+    /* Final spacing and project-card alignment. */
+    #projects{padding-bottom:20px!important}
+    #services{padding-top:20px!important;padding-bottom:28px!important}
+    #about{padding-top:20px!important}
+    #projects .grid{align-items:stretch!important;gap:12px 14px!important}
+    #projects .card{display:flex!important;flex-direction:column!important;align-items:stretch!important}
+    #projects .project-card-heading{display:flex!important;align-items:center!important;gap:10px!important;min-height:34px!important}
+    #projects .project-card-heading .card-mark{flex:0 0 34px!important;margin:0!important}
+    #projects .project-card-heading h3{display:block!important;min-width:0!important;margin:0!important;line-height:1.35!important}
+    #projects .card p{margin:10px 0 0!important}
+    #projects .card .tags{margin-top:10px!important}
+    #projects .card .project-state{margin-top:10px!important}
+    #projects .card .hero-actions{margin-top:10px!important}
+    @media(max-width:650px){
+      #projects{padding-bottom:16px!important}
+      #services{padding-top:16px!important;padding-bottom:24px!important}
+      #about{padding-top:16px!important}
+    }
+  </style>
 </head>
 <body>
   <header class="site-header">
@@ -696,26 +715,26 @@
       </div>
       <div class="grid">
         <article class="card">
-          <span class="card-mark">⌘</span><h3 data-text="botProjectTitle">Discord bot dashboard</h3>
+          <div class="project-card-heading"><span class="card-mark">⌘</span><h3 data-text="botProjectTitle">Discord bot dashboard</h3></div>
           <p data-text="botProjectDescription">A dashboard for configuring the bot and server features.</p>
           <div class="tags"><span class="tag">Discord</span><span class="tag">Node.js</span></div>
           <span class="project-state working" data-text="botProjectState">In progress</span>
           <div class="hero-actions"><a class="btn" href="./dashboard-preview.html" data-text="dashboardPreview">View dashboard preview</a></div>
         </article>
         <article class="card">
-          <span class="card-mark">◈</span><h3 data-text="robloxProjectTitle">Roblox games</h3>
+          <div class="project-card-heading"><span class="card-mark">◈</span><h3 data-text="robloxProjectTitle">Roblox games</h3></div>
           <p data-text="robloxProjectDescription">A planned project to learn game development in Roblox Studio.</p>
           <div class="tags"><span class="tag">Luau</span><span class="tag">Roblox Studio</span></div>
           <span class="project-state planned" data-text="plannedState">Planned</span>
         </article>
         <article class="card">
-          <span class="card-mark">⌁</span><h3 data-text="webProjectTitle">Websites and tools</h3>
+          <div class="project-card-heading"><span class="card-mark">⌁</span><h3 data-text="webProjectTitle">Websites and tools</h3></div>
           <p data-text="webProjectDescription">Small websites and tools I may build in the future.</p>
           <div class="tags"><span class="tag">HTML</span><span class="tag">JavaScript</span></div>
           <span class="project-state planned" data-text="plannedState">Planned</span>
         </article>
         <article class="card chess-project">
-          <span class="card-mark">♟</span><h3>Chess analytics</h3>
+          <div class="project-card-heading"><span class="card-mark">♟</span><h3>Chess analytics</h3></div>
           <p>Import finished Chess.com or Lichess games, review every move, and track accuracy and streaks.</p>
           <div class="tags"><span class="tag">Tools</span><span class="tag">Chess</span></div>
           <span class="project-state working">Early access</span>
