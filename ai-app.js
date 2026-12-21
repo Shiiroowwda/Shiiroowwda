@@ -85,8 +85,12 @@
   function showSignedOut() {
     sessionCheckGeneration += 1;
     session = null;
+    const wasLocalMode = activeMode === "local";
     isOwner = false;
     activeMode = "production";
+    if (wasLocalMode) {
+      clearConversation("You are signed out. The Local conversation was cleared and Production mode is selected.");
+    }
     modeControls.hidden = true;
     updateModeButtons();
     gate.hidden = false;
@@ -174,6 +178,7 @@
   }
 
   async function selectMode(nextMode) {
+    if (busy) return;
     if (nextMode === "local" && !isOwner) return;
     if (nextMode !== "production" && nextMode !== "local") return;
     if (activeMode === nextMode) return;
