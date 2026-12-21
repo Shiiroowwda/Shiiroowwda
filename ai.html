@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#080d19">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.discordapp.com https://media.discordapp.net https://woofpetixocdymxxstsc.supabase.co; connect-src 'self' http://127.0.0.1:8080 http://localhost:8080 https://woofpetixocdymxxstsc.supabase.co wss://woofpetixocdymxxstsc.supabase.co; font-src 'self' data:; frame-src 'none'; form-action 'self';">
+  <script src="./ai-embed.js"></script>
   <title>LocalAi — Assistant | Shiroows</title>
   <style>
     :root{
@@ -208,7 +209,33 @@
       .side-panel { display:flex; }
     }
 
+
+    html.assistant-embed,html.assistant-embed body {
+      width:100%;height:100%;min-height:100%;overflow:hidden;background:#11120f;
+    }
+    html.assistant-embed header,
+    html.assistant-embed .page-heading,
+    html.assistant-embed .side-panel,
+    html.assistant-embed .footnote { display:none!important; }
+    html.assistant-embed main {
+      width:100%;height:100dvh;max-width:none;margin:0;padding:0;
+    }
+    html.assistant-embed .wrap { width:100%;max-width:none;margin:0; }
+    html.assistant-embed .layout {
+      display:grid;grid-template-columns:minmax(0,1fr);gap:0;height:100%;
+    }
+    html.assistant-embed .chat-panel {
+      width:100%;height:100dvh;min-height:0;border:0;border-radius:0;box-shadow:none;
+    }
+    html.assistant-embed .chat-stage { min-height:0; }
+    html.assistant-embed .messages { min-height:0;max-height:none;flex:1;overflow:auto; }
+    html.assistant-embed .composer { padding:11px; }
+    html.assistant-embed .quick-prompts { padding:0 12px 10px; }
+    html.assistant-embed .composer-note { font-size:.65rem; }
+    html.assistant-embed .auth-gate { padding:14px; }
+    html.assistant-embed .gate-card { padding:17px; }
   </style>
+  <link rel="stylesheet" href="./site-ui.css">
 </head>
 <body>
   <header>
@@ -227,7 +254,7 @@
       <div>
         <div class="eyebrow">Assistant</div>
         <h1>LocalAi</h1>
-        <p class="intro">Ask about Shiroows, its projects, website features, or chess. Local mode uses curated references and owner-approved notes.</p>
+        <p class="intro">Search public Shiroows pages, ask general questions, and explore chess topics. LocalAi retrieves relevant context before the model writes a reply.</p>
       </div>
       <div class="status" id="serviceStatus"><span class="status-dot"></span><span id="serviceStatusText">Checking assistant</span></div>
     </div>
@@ -249,18 +276,18 @@
         </div>
 
         <div class="teach-tools" id="teachTools" hidden>
-          <button class="quiet-button" id="teachButton" type="button">Manage notes</button>
+          <button class="quiet-button" id="teachButton" type="button">Manage memory</button>
           <span class="teach-tools-note" id="learnedNotesCount">0 saved notes</span>
         </div>
-        <section class="teach-panel" id="teachPanel" hidden aria-label="Teach LocalAi">
-          <div class="teach-panel-title">Saved owner knowledge</div>
+        <section class="teach-panel" id="teachPanel" hidden aria-label="Manage LocalAi memory">
+          <div class="teach-panel-title">LocalAi memory</div>
           <input class="teach-input" id="teachTitle" maxlength="80" placeholder="Topic (for example: Shiroows roadmap)" aria-label="Knowledge title">
           <textarea class="teach-textarea" id="teachContent" maxlength="700" placeholder="Write the fact LocalAi should remember…" aria-label="Knowledge note"></textarea>
           <div class="teach-actions">
             <button class="send-button" id="saveTeachButton" type="button">Save note</button>
             <button class="quiet-button" id="cancelTeachButton" type="button">Close</button>
           </div>
-          <p class="teach-help">Use “Remember this:” or “Correction:” directly in chat to teach LocalAi. Notes are saved only in this browser; this does not retrain the model.</p>
+          <p class="teach-help">LocalAi can automatically remember safe project facts, corrections, and preferences shared in Local · Owner chat. Memory stays in this browser and can be reviewed or removed here; model weights are not changed.</p>
           <div class="teach-note-list" id="teachNoteList"></div>
         </section>
 
@@ -268,13 +295,9 @@
           <div class="messages" id="chatMessages" role="log" aria-live="polite" aria-relevant="additions text">
             <div class="message assistant">
               <span class="message-label">LocalAi</span>
-              <div class="bubble">Hello. I'm LocalAi. Ask me about Shiroows, website features, or chess.
+              <div class="bubble">Hello. I'm LocalAi. I can search public Shiroows pages, use general knowledge, and explain chess topics.
 
-In Local · Owner mode, you can teach me directly in this chat:
-• Remember this: [fact]
-• Correction: [correct fact]
-
-I’ll save approved notes in this browser and use them when relevant. This does not retrain the model.</div>
+In Local · Owner mode, I can automatically remember selected safe project facts, corrections, and preferences you share. I won't save obvious private or sensitive details. Memory stays in this browser and does not retrain the model.</div>
             </div>
           </div>
 
@@ -309,31 +332,46 @@ I’ll save approved notes in this browser and use them when relevant. This does
       <aside class="side-panel" aria-label="LocalAi information">
         <section class="side-section">
           <h2>What it knows</h2>
-          <p>Verified public information about Shiroows, its people and projects, website guides, chess rules, strategy, openings, and endgames. In Local · Owner mode, the owner can teach new facts directly in chat using “Remember this:” or “Correction:”.</p>
-          <div class="tag-row"><span class="tag">Projects</span><span class="tag">Website help</span><span class="tag">Chess</span><span class="tag">Owner-taught notes</span></div>
+          <p>LocalAi searches public Shiroows pages and relevant reference notes for each question. It then combines useful context with its own general knowledge and reasoning to write an answer, rather than returning a fixed answer from a data list.</p>
+          <div class="tag-row"><span class="tag">Public page search</span><span class="tag">General knowledge</span><span class="tag">Chess</span><span class="tag">Local memory</span></div>
+        </section>
+        <section class="side-section">
+          <h2>How it learns</h2>
+          <ul>
+            <li>In Local · Owner chat, it can automatically remember selected safe project facts, corrections, and stated preferences you share.</li>
+            <li>Questions, casual conversation, and unverified guesses are not automatically saved as facts.</li>
+            <li>Memory is stored in this browser only. Use Manage memory to review or remove saved items.</li>
+            <li>Saved memory is retrieved as context. It does not retrain or fine-tune the model.</li>
+          </ul>
+        </section>
+        <section class="side-section">
+          <h2>Privacy rules</h2>
+          <ul>
+            <li>Never disclose private Discord messages, member information, account records, saved chess data, credentials, or hidden site data.</li>
+            <li>Only public website content and non-sensitive browser-local memory may be used as references.</li>
+            <li>Obvious passwords, tokens, contact details, and sensitive personal information are filtered from memory. Do not enter them in chat.</li>
+            <li>Filters are not a guarantee. Avoid sharing sensitive information in the first place.</li>
+          </ul>
         </section>
         <section class="side-section">
           <h2>Current limits</h2>
           <ul>
-            <li>It cannot read private Discord messages, member data, or live server channels.</li>
-            <li>It cannot access private dashboard settings or your saved chess accounts.</li>
-            <li>It cannot change settings, moderate members, or analyse a live chess position from chat.</li>
-            <li>It does not automatically learn from every conversation. In Local · Owner mode, send “Remember this: [fact]” or “Correction: [correct fact]” to save a lesson.</li>
-            <li>Owner-taught notes stay in this browser and are not model training or shared with Production mode.</li>
-            <li>The lightweight local model can still make mistakes; verify important information.</li>
+            <li>This version searches public Shiroows pages and local references, not the whole internet.</li>
+            <li>The small local Qwen model can misunderstand complex questions or produce inaccurate answers.</li>
+            <li>It cannot change website settings, moderate Discord, or analyse a live chess position from this chat.</li>
           </ul>
         </section>
         <section class="side-section">
           <h2>Possible future features</h2>
-          <p>Future integrations may let LocalAi guide authorised dashboard settings and help with Chess Analytics using permitted account data. For now, it is an information and learning assistant; it cannot perform those actions. Any future change would require explicit permission, a preview, and confirmation.</p>
+          <p>A dedicated web-search service and permission-based links to Chess Analytics or dashboard tools could be added later. Those external integrations are not active yet and would need separate setup and privacy controls.</p>
         </section>
         <section class="side-section">
-          <div class="callout">AI can make mistakes. Do not send passwords, API keys, private member information, or sensitive account details.</div>
+          <div class="callout">Privacy first: LocalAi must not disclose private data. Do not submit passwords, API keys, tokens, or sensitive personal information.</div>
         </section>
       </aside>
     </div>
 
-    <p class="footnote">Chat context stays in this tab only and is cleared when you start a new chat or reload the page. Local mode uses curated references and owner-approved notes; it does not retrain the model.</p>
+    <p class="footnote">LocalAi retrieves public website content and relevant browser-local memory before generating answers. Automatic memory stores selected non-sensitive facts; it does not retrain the model.</p>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
