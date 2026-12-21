@@ -613,6 +613,20 @@
     return results.flat().slice(0, 4);
   }
 
+  function buildProductionReferences(siteResults, webResults) {
+    const site = (siteResults || []).slice(0, 2).map((item) => ({
+      title: String(item.title || "Shiroows public page").slice(0, 120),
+      url: new URL(String(item.url || "./"), window.location.origin).href,
+      content: String(item.content || "").replace(/\s+/g, " ").slice(0, 420)
+    }));
+    const web = (webResults || []).slice(0, 3).map((item) => ({
+      title: String(item.title || "Public web result").slice(0, 120),
+      url: String(item.url || "").slice(0, 500),
+      content: String(item.content || "").replace(/\s+/g, " ").slice(0, 420)
+    }));
+    return site.concat(web).filter((item) => item.content.length > 30).slice(0, 4);
+  }
+
   function appendRetrievedSources(reply, webResults) {
     const sources = [];
     const seen = new Set();
@@ -795,32 +809,34 @@
     busy = true;
     sendButton.disabled = true;
     input.disabled = true;
-    notice.textContent = requestMode === "local" ? "Searching public Shiroows pages and relevant web sources…" : "LocalAi is thinking…";
+    notice.textContent = "Searching public Shiroows pages and relevant web sources…";
     const waiting = addMessage("assistant", "Thinking…");
     waiting.querySelector(".bubble").classList.add("thinking");
 
     try {
       let reply = "";
+      const retrievalQuestion = buildFollowUpSearchQuestion(question);
+      const [siteResults, webResults] = await Promise.all([
+        searchPublicSite(retrievalQuestion),
+        searchExternalKnowledge(retrievalQuestion)
+      ]);
       if (requestMode === "local") {
-        const retrievalQuestion = buildFollowUpSearchQuestion(question);
         const rankedKnowledge = retrieveLocalKnowledge(retrievalQuestion, 3);
         const directAnswer = getDirectLocalAnswer(question);
         if (directAnswer) {
           reply = directAnswer;
         } else {
-          const [siteResults, webResults] = await Promise.all([
-            searchPublicSite(retrievalQuestion),
-            searchExternalKnowledge(retrievalQuestion)
-          ]);
           reply = await requestLocalReply(localPromptHistory(conversation), rankedKnowledge, siteResults, webResults);
           reply = appendRetrievedSources(reply, webResults);
         }
       } else {
+        const references = buildProductionReferences(siteResults, webResults);
         const { data, error } = await supabase.functions.invoke("shiroows-ai", {
-          body: { messages: conversation }
+          body: { messages: conversation, references: references }
         });
         if (error) throw error;
         reply = String(data && data.reply || "").trim();
+        reply = appendRetrievedSources(reply, webResults);
       }
 
       waiting.remove();
@@ -832,7 +848,7 @@
         ? (autoMemorySaved
           ? "Local reply generated. A safe, useful fact was remembered in this browser."
           : "Local reply generated from relevant public-site references, selected public web sources, and local memory.")
-        : "Chat context is temporary and stays in this tab.";
+        : "Production reply generated from public references. Chat context stays in this tab.";
       setStatus(requestMode === "local" ? "Local knowledge ready" : "Production reply received", "ready");
     } catch (error) {
       waiting.remove();
