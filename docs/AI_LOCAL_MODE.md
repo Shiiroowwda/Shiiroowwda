@@ -29,16 +29,24 @@ The file `local-ai-knowledge.js` contains curated public facts about Shiroows, p
 
 If no relevant reference is found, LocalAi should say that it does not have verified information rather than guess. Keep project status and planned-vs-released features accurate when editing the knowledge file.
 
-## Teach LocalAi: owner-approved notes
+## Teach LocalAi directly in chat
 
-In **Local · Owner**, the owner can open **Teach LocalAi** and save a note with a title and fact. Notes are:
+In **Local · Owner** mode, the owner can teach LocalAi without leaving the conversation. Start a message with one of these explicit prefixes:
 
+- `Remember this: Zaderoith is a Developer and technical-support contributor to Shiroows.`
+- `Correction: Chess Analytics is an early-access tool for reviewing imported chess games.`
+- `Learn: Shiroows roadmap = LocalAi, Chess Analytics, and the Discord dashboard.`
+
+LocalAi confirms when a note has been saved and can retrieve it in later questions in Local mode. A note with the same title is updated instead of duplicated. Use **Teach LocalAi** to review or remove saved notes.
+
+Notes are:
 - Stored in browser `localStorage` on this device only.
 - Limited to 30 notes, 80 characters per title, and 700 characters per note.
 - Retrieved as context when a question matches the note.
-- Removable from the Teach panel.
+- Not automatically created from ordinary conversations.
+- Not shared with Production mode or other devices.
 
-This is retrieval memory, not model training or fine-tuning. The model weights do not change. Notes do not sync to other devices or Production mode, and they are not uploaded to Supabase. Save only facts that have been checked. Avoid secrets, passwords, API keys, private member information, or other sensitive information.
+This is retrieval memory, not model training or fine-tuning. The model weights do not change. Save only accurate, approved facts. Do not save secrets, passwords, API keys, private member information, or other sensitive details.
 
 ## Browser origin / CORS
 
