@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { classifyMove, expectedPoints } from "../chess-classification.js";
+import { classifyMove, expectedPoints, parseMultiPvNumber } from "../chess-classification.js";
 
 const move={from:"e2",to:"e4",color:"w",san:"e4",before:"before-fen",after:"after-fen"};
 
@@ -34,4 +34,14 @@ test("Brilliant is rejected if the engine takes the offered piece",()=>{
  const sac={...move,from:"g5",to:"f7"};
  const r=classifyMove(sac,{bestmove:"g5f7",score:{type:"cp",value:0},playedScore:0,secondScore:null,pv:["g5f7","a8f7"]},AcceptedChess);
  assert.notEqual(r.category,"Brilliant");
+});
+
+
+test("MultiPV parser distinguishes the engine's first and second lines",()=>{
+ assert.equal(parseMultiPvNumber("info depth 12 multipv 1 score cp 34 pv e2e4 e7e5"),1);
+ assert.equal(parseMultiPvNumber("info depth 12 multipv 2 score cp 12 pv d2d4 d7d5"),2);
+});
+test("MultiPV parser defaults safely when the field is missing and ignores case",()=>{
+ assert.equal(parseMultiPvNumber("info depth 8 score cp 0 pv e2e4"),1);
+ assert.equal(parseMultiPvNumber("INFO DEPTH 8 MULTIPV 3 SCORE CP 0 pv e2e4"),3);
 });
