@@ -481,7 +481,7 @@
       "owner",
       "localai"
     ],
-    "content": "In Local · Owner mode, the website owner can use Teach LocalAi to save a short, approved fact with a title. Notes are stored in this browser only and are retrieved when a later question matches the topic. They do not retrain the model, change its weights, sync to other devices, or apply to Production mode. The owner can remove saved notes from the same panel.",
+    "content": "In Local · Owner mode, the website owner can teach LocalAi directly in the chat by sending a message that begins with “Remember this:” or “Correction:”. LocalAi saves the supplied fact as an owner-approved reference note in this browser, then retrieves it when a later question matches. The owner can review or remove notes in the Teach LocalAi panel. This is browser-local retrieval memory, not automatic learning from every message, model training, or fine-tuning. Notes do not sync to other devices or apply to Production mode.",
     "direct": true
   },
   {
