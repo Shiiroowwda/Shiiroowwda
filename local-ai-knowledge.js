@@ -50,6 +50,7 @@
       "upcoming",
       "website",
       "projects",
+      "project",
       "ideas",
       "what",
       "will"
@@ -395,6 +396,93 @@
       "feature"
     ],
     "content": "There is no confirmed Shiroows feature for creating custom chess accounts, custom chess passwords, or sharing custom chess accounts. Do not describe these as planned or available.",
+    "direct": true
+  },
+  {
+    "id": "chess-mating-patterns",
+    "title": "Chess mating patterns",
+    "keywords": [
+      "anastasia",
+      "boden",
+      "greek gift",
+      "smothered mate",
+      "back rank mate",
+      "mating pattern",
+      "checkmate",
+      "chess"
+    ],
+    "content": "Back-rank mate is delivered along the opponent's back rank, often because its own pawns block escape squares. Smothered mate is a knight checkmate against a king boxed in by its own pieces. Anastasia's mate commonly uses a rook and knight to restrict the king. Boden's mate is a bishop-based pattern using crossing diagonals. The Greek Gift is a bishop sacrifice on h7 or h2 intended to expose the king; it is sound only when the follow-up works. These are patterns to recognize, not automatic sacrifices.",
+    "direct": true
+  },
+  {
+    "id": "chess-advanced-tactics",
+    "title": "Advanced chess tactics",
+    "keywords": [
+      "attraction",
+      "desperado",
+      "perpetual check",
+      "sacrifice",
+      "deflection",
+      "decoy",
+      "zwischenzug",
+      "interference",
+      "chess tactics"
+    ],
+    "content": "Attraction forces an enemy piece, often the king, onto a vulnerable square. A desperado is a trapped piece that makes a forcing capture or threat before it is lost. Perpetual check is a sequence of checks the opponent cannot escape, usually leading to a draw by repetition. Zwischenzug is an in-between move played before the obvious continuation. Interference blocks a line between an enemy piece and its target.",
+    "direct": true
+  },
+  {
+    "id": "chess-how-to-analytics",
+    "title": "How to use Chess Analytics",
+    "keywords": [
+      "how",
+      "use",
+      "chess",
+      "analytics",
+      "import",
+      "game",
+      "pgn",
+      "analyze",
+      "analyse",
+      "stockfish",
+      "review",
+      "moves"
+    ],
+    "content": "To review a game in Shiroows Chess Analytics, import a completed Chess.com or Lichess game, or import a PGN file. Open the imported game and manually start the analysis. Stockfish then evaluates the positions and candidate moves in the browser. Review the move list and analysis summary. LocalAi cannot read your saved library or start an analysis from chat. Exact button labels may change with the website interface.",
+    "direct": true
+  },
+  {
+    "id": "website-account-settings",
+    "title": "Website account settings",
+    "keywords": [
+      "account",
+      "settings",
+      "discord",
+      "login",
+      "profile",
+      "avatar",
+      "display",
+      "name",
+      "picture",
+      "website"
+    ],
+    "content": "Shiroows website accounts use Discord sign-in. The Account settings page lets a signed-in visitor edit the website display name and profile picture, restore the Discord picture, and sign out. It does not let the visitor change their Discord account itself.",
+    "direct": true
+  },
+  {
+    "id": "localai-learning",
+    "title": "How to teach LocalAi",
+    "keywords": [
+      "teach",
+      "learn",
+      "learning",
+      "memory",
+      "notes",
+      "remember",
+      "owner",
+      "localai"
+    ],
+    "content": "In Local · Owner mode, the website owner can use Teach LocalAi to save a short, approved fact with a title. Notes are stored in this browser only and are retrieved when a later question matches the topic. They do not retrain the model, change its weights, sync to other devices, or apply to Production mode. The owner can remove saved notes from the same panel.",
     "direct": true
   }
 ];
