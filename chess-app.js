@@ -475,10 +475,11 @@ function renderBoard(fen, move) {
 }
 function showMoveAt(moveIndex) {
   const moves = state.selectedMoves || [];
+  if (!state.selectedStartFen) return;
   const nextIndex = Math.max(0, Math.min(moves.length, Number(moveIndex) || 0));
   state.currentMoveIndex = nextIndex;
   const move = nextIndex ? moves[nextIndex - 1] : null;
-  const fen = move ? move.after : (state.selectedStartFen || new Chess().fen());
+  const fen = move ? move.after : state.selectedStartFen;
   state.selectedFen = fen;
   renderBoard(fen, move);
   $("currentMoveLabel").textContent = move ? (Math.floor((nextIndex - 1) / 2) + 1) + (move.color === "w" ? ". " : "... ") + move.san : "Starting position";
