@@ -299,7 +299,7 @@
       return { entry, score, matches: matched.size };
     }).filter((item) => item.score >= 1.7 && item.matches >= 1);
 
-    return ranked.sort((a, b) => b.score - a.score).slice(0, limit || 3);
+    return ranked.sort((a, b) => b.score - a.score || Number(Boolean(b.entry.ownerNote)) - Number(Boolean(a.entry.ownerNote))).slice(0, limit || 3);
   }
 
   function isGreeting(question) {
