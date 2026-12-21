@@ -607,15 +607,27 @@
     return site.concat(web).filter((item) => item.content.length > 30).slice(0, 4);
   }
 
-  function appendRetrievedSources(reply, webResults) {
+  function appendRetrievedSources(reply, retrievedResults) {
     const sources = [];
     const seen = new Set();
-    (webResults || []).forEach((item) => {
-      if (!item.url || seen.has(item.url)) return;
-      seen.add(item.url);
-      sources.push("• " + item.title + " — " + item.url);
+    (retrievedResults || []).forEach((item) => {
+      if (!item.url) return;
+      let url;
+      try {
+        url = new URL(String(item.url), window.location.origin);
+      } catch (_) {
+        return;
+      }
+      const host = url.hostname.toLowerCase();
+      const isSitePage = host === window.location.hostname.toLowerCase();
+      const isWikipedia = host === "en.wikipedia.org" || host === "id.wikipedia.org";
+      if (!isSitePage && !isWikipedia) return;
+      if (url.protocol !== "https:" && !(isSitePage && url.protocol === "http:")) return;
+      if (seen.has(url.href)) return;
+      seen.add(url.href);
+      sources.push("• " + String(item.title || "Reference").slice(0, 120) + " — " + url.href);
     });
-    return sources.length ? reply.trim() + "\n\nSources checked:\n" + sources.join("\n") : reply;
+    return sources.length ? reply.trim() + "\n\nSources checked:\n" + sources.slice(0, 4).join("\n") : reply;
   }
 
   async function checkLocalServer() {
@@ -807,7 +819,7 @@
           reply = directAnswer;
         } else {
           reply = await requestLocalReply(localPromptHistory(conversation), rankedKnowledge, siteResults, webResults);
-          reply = appendRetrievedSources(reply, webResults);
+          reply = appendRetrievedSources(reply, siteResults.concat(webResults));
         }
       } else {
         const references = buildProductionReferences(siteResults, webResults);
@@ -816,7 +828,7 @@
         });
         if (error) throw error;
         reply = String(data && data.reply || "").trim();
-        reply = appendRetrievedSources(reply, webResults);
+        reply = appendRetrievedSources(reply, siteResults.concat(webResults));
       }
 
       waiting.remove();
