@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#080d19">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.discordapp.com https://media.discordapp.net https://woofpetixocdymxxstsc.supabase.co; connect-src 'self' https://woofpetixocdymxxstsc.supabase.co wss://woofpetixocdymxxstsc.supabase.co; font-src 'self' data:; frame-src 'none'; form-action 'self';">
-  <title>Shiroows AI — Website Assistant</title>
+  <title>LocalAi — Assistant | Shiroows</title>
   <style>
     :root{
       color-scheme:dark;
@@ -105,6 +105,88 @@
       .side-section:nth-child(even){border-left:0;padding-left:0}
       .nav-link,.nav-button{padding:7px 9px;font-size:.78rem}
     }
+  
+    /* LocalAi follows the site's dark editorial palette and restrained chess workspace styling. */
+    :root {
+      color-scheme: dark;
+      --bg:#080808; --surface:#111111; --surface2:#191919; --line:#343434;
+      --text:#f2f0eb; --muted:#aaa79f; --accent:#e9e5dc; --accent2:#c9c5bb;
+      --good:#d4d1c8; --warn:#b5ad98; --danger:#d0a29a; --radius:3px;
+    }
+    body { background:var(--bg); color:var(--text); font-family:Arial,Helvetica,sans-serif; }
+    .wrap { width:min(1120px,calc(100% - 64px)); }
+    header { height:76px; background:rgba(8,8,8,.96); border-bottom:1px solid #292929; backdrop-filter:none; }
+    .nav { gap:20px; }
+    .brand { font-size:1.28rem; letter-spacing:-.06em; }
+    .brand span { color:var(--accent); }
+    .nav-link,.nav-button { padding:8px 0; border:0; border-bottom:1px solid transparent; border-radius:0; color:#aaa79f; }
+    .nav-link:hover,.nav-button:hover { color:var(--text); border-color:#77736b; }
+    main { padding:48px 0 54px; }
+    .page-heading { align-items:flex-end; margin-bottom:30px; }
+    .eyebrow { color:#c9c5bb; font-size:.68rem; letter-spacing:.18em; font-weight:600; }
+    h1 { margin:15px 0 17px; font-family:Georgia,"Times New Roman",serif; font-size:clamp(2.8rem,6vw,4.6rem); font-weight:400; line-height:1.02; letter-spacing:-.065em; }
+    .intro { max-width:590px; color:#aaa79f; font-size:.94rem; line-height:1.8; }
+    .status { border-radius:2px; border-color:#45433e; color:#b9b5ac; }
+    .status-dot { background:#b5ad98; box-shadow:none; }
+    .layout { grid-template-columns:minmax(0,1fr) 276px; gap:24px; }
+    .chat-panel,.side-panel { background:#111111; border:1px solid #343434; border-radius:3px; box-shadow:none; }
+    .chat-panel { min-height:660px; }
+    .chat-top { padding:17px 19px; border-color:#343434; }
+    .assistant-mark { width:38px; height:38px; border:1px solid #55524a; border-radius:2px; background:#1a1a18; color:#e9e5dc; }
+    .assistant-name { color:#f2f0eb; font-size:.98rem; }
+    .assistant-sub { color:#918d85; }
+    .quiet-button { border-color:#514f49; border-radius:2px; color:#c5c1b8; }
+    .quiet-button:hover { border-color:#d0ccc2; color:#fff; }
+    .messages { padding:22px; }
+    .message-label { color:#8f8b83; font-size:.66rem; letter-spacing:.07em; text-transform:uppercase; }
+    .bubble { border:1px solid #363636; border-radius:2px; background:#151515; color:#e8e5dc; padding:12px 14px; }
+    .message.user .bubble { background:#23231f; border-color:#56564c; color:#f2f0eb; }
+    .message.error .bubble { border-color:#75554e; color:#e5c0b8; }
+    .quick-prompts { padding:0 18px 15px; }
+    .prompt-chip { border:1px solid #48463f; border-radius:2px; background:transparent; color:#c4c0b7; padding:7px 10px; }
+    .prompt-chip:hover { border-color:#b8b3a8; color:#fff; background:#191919; }
+    .composer { border-top:1px solid #343434; background:#101010; padding:15px 17px 17px; }
+    .composer-box { border:1px solid #4b4942; border-radius:2px; background:#090909; padding:8px; }
+    .composer-box:focus-within { border-color:#c5c0b5; box-shadow:0 0 0 2px rgba(220,216,205,.07); }
+    textarea { color:var(--text); caret-color:#f2f0eb; }
+    textarea::placeholder { color:#77736b; }
+    .send-button { min-width:78px; border:1px solid #eeeae1; border-radius:2px; background:#eeeae1; color:#090909; }
+    .send-button:hover:not(:disabled) { background:#d5d1c8; border-color:#d5d1c8; }
+    .send-button:disabled { opacity:.4; cursor:not-allowed; }
+    .composer-note { color:#858178; }
+    .side-panel { padding:19px; gap:19px; }
+    .side-section+ .side-section { border-color:#343434; }
+    h2 { color:#f0eee7; }
+    .side-panel p,.side-panel ul { color:#aaa79f; }
+    .tag { border:1px solid #45433d; border-radius:2px; background:#191919; color:#d0ccc2; }
+    .callout { border-left-color:#898579; color:#b7b2a8; }
+    .auth-gate { background:rgba(8,8,8,.94); backdrop-filter:blur(5px); }
+    .gate-card { border:1px solid #45433d; border-radius:3px; background:#111; box-shadow:0 20px 70px rgba(0,0,0,.45); }
+    .gate-card h2 { font-family:Georgia,"Times New Roman",serif; font-size:1.35rem; font-weight:400; }
+    .gate-card p { color:#aaa79f; }
+    .primary-link { border:1px solid #eeeae1; border-radius:2px; background:#eeeae1; color:#090909; }
+    .auth-note { color:#8d8981!important; }
+    .footnote { color:#858178; }
+    :focus-visible { outline:2px solid #d5d1c8; outline-offset:3px; }
+    @media(max-width:850px) {
+      .wrap { width:min(1120px,calc(100% - 42px)); }
+      .layout { grid-template-columns:1fr; }
+      .side-panel { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    }
+    @media(max-width:580px) {
+      .wrap { width:calc(100% - 32px); }
+      header { height:66px; }
+      main { padding:32px 0 38px; }
+      .nav { min-height:66px; }
+      .page-heading { margin-bottom:20px; }
+      .chat-panel { min-height:calc(100dvh - 165px); }
+      .messages { padding:15px 12px; }
+      .chat-top { padding:12px; }
+      .quick-prompts { padding:0 12px 12px; }
+      .composer { padding:11px; }
+      .side-panel { display:flex; }
+    }
+
   </style>
 </head>
 <body>
@@ -122,19 +204,19 @@
   <main class="wrap">
     <div class="page-heading">
       <div>
-        <div class="eyebrow">Shiroows website assistant</div>
-        <h1>Ask Shiroows AI.</h1>
+        <div class="eyebrow">Assistant</div>
+        <h1>LocalAi</h1>
         <p class="intro">Questions about Shiroows, its projects, Discord features, or chess. General and unusual questions are welcome too.</p>
       </div>
       <div class="status" id="serviceStatus"><span class="status-dot"></span><span id="serviceStatusText">Checking assistant</span></div>
     </div>
 
     <div class="layout">
-      <section class="chat-panel" aria-label="Shiroows AI chat">
+      <section class="chat-panel" aria-label="LocalAi chat">
         <div class="chat-top">
           <div class="assistant-id">
-            <div class="assistant-mark" aria-hidden="true">AI</div>
-            <div><div class="assistant-name">Shiroows AI</div><span class="assistant-sub">Project guide · Chess learning companion</span></div>
+            <div class="assistant-mark" aria-hidden="true">L</div>
+            <div><div class="assistant-name">LocalAi</div><span class="assistant-sub">Assistant</span></div>
           </div>
           <div class="top-tools">
             <button class="quiet-button" id="clearChatButton" type="button">New chat</button>
@@ -144,8 +226,8 @@
         <div class="chat-stage">
           <div class="messages" id="chatMessages" role="log" aria-live="polite" aria-relevant="additions text">
             <div class="message assistant">
-              <span class="message-label">Shiroows AI</span>
-              <div class="bubble">Hey! I'm Shiroows AI. Ask me about the projects, planned Discord dashboard features, or chess concepts from en passant to endgame technique.
+              <span class="message-label">LocalAi</span>
+              <div class="bubble">Hello. I'm LocalAi. Ask me about Shiroows projects, planned Discord dashboard features, or chess concepts from en passant to endgame technique.
 
 I can explain and guide, but I cannot change settings or access private Discord data.</div>
             </div>
@@ -154,8 +236,8 @@ I can explain and guide, but I cannot change settings or access private Discord 
           <div class="auth-gate" id="authGate">
             <div class="gate-card">
               <div class="eyebrow">Account required</div>
-              <h2>Sign in with Discord to chat</h2>
-              <p>The assistant is limited to signed-in Shiroows visitors so its public endpoint is harder to abuse. Your messages are not saved as a chat history in the Shiroows database.</p>
+              <h2>Sign in with Discord to send messages</h2>
+              <p>You can write a message below. Sign in with Discord before sending it. Chat messages are not saved as a permanent history.</p>
               <a class="primary-link" id="signInLink" href="./index.html#projects">Continue to Discord sign-in</a>
               <p class="auth-note" id="authMessage" role="status" aria-live="polite">Sign in on the homepage, then open Shiroows AI again.</p>
             </div>
@@ -170,16 +252,16 @@ I can explain and guide, but I cannot change settings or access private Discord 
         </div>
 
         <form class="composer" id="chatForm">
-          <label class="sr-only" for="chatInput">Ask Shiroows AI</label>
+          <label class="sr-only" for="chatInput">Message LocalAi</label>
           <div class="composer-box">
-            <textarea id="chatInput" maxlength="1200" rows="2" placeholder="Ask something about Shiroows or chess…" disabled></textarea>
-            <button class="send-button" id="sendButton" type="submit" disabled>Send</button>
+            <textarea id="chatInput" maxlength="1200" rows="2" placeholder="Message LocalAi…" aria-label="Message LocalAi"></textarea>
+            <button class="send-button" id="sendButton" type="submit">Send</button>
           </div>
-          <div class="composer-note"><span id="chatNotice">Sign in to start chatting.</span><span id="charCount">0 / 1200</span></div>
+          <div class="composer-note"><span id="chatNotice">You can write a draft. Sign in with Discord to send it.</span><span id="charCount">0 / 1200</span></div>
         </form>
       </section>
 
-      <aside class="side-panel" aria-label="Assistant information">
+      <aside class="side-panel" aria-label="LocalAi information">
         <section class="side-section">
           <h2>What it knows</h2>
           <p>Approved public information about Shiroows, its projects, intended bot features, and a broad chess learning glossary.</p>
