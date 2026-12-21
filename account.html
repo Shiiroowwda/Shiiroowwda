@@ -79,10 +79,21 @@
   <link rel="stylesheet" href="./site-ui.css">
 </head>
 <body>
-  <header>
+  <header class="site-header">
     <nav class="wrap">
       <a class="brand" href="./index.html">shiroows<span>.</span></a>
-      <a class="back" href="./index.html" data-text="back">← Back to website</a>
+      <div class="nav-right">
+        <nav class="site-primary-links" aria-label="Main website navigation">
+          <a href="./index.html#home">Home</a>
+          <a href="./index.html#projects">Projects</a>
+          <a href="./ai.html">AI</a>
+          <a href="./chess.html">Chess</a>
+          <a href="./index.html#services">Features</a>
+          <a href="./index.html#about">About</a>
+          <a href="./account.html" aria-current="page">Account</a>
+        </nav>
+        <a class="back" href="./index.html" data-text="back">← Back to website</a>
+      </div>
     </nav>
   </header>
   <main class="wrap">
