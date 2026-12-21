@@ -408,7 +408,7 @@
       font-size:.61rem; letter-spacing:.14em;
     }
     .profile-slide-hint { display:none; }
-    .profile-slides { position:relative; min-height:286px; }
+    .profile-slides { position:relative; min-height:304px; }
     .profile-slide {
       position:absolute; inset:0; opacity:0; visibility:hidden;
       transform:translateX(16px); filter:blur(1px);
@@ -423,6 +423,7 @@
     .profile-slide[data-direction="previous"].is-active { transform:translateX(0); }
     .profile-slide[data-direction="next"] { transform:translateX(16px); }
     .profile-slide[data-direction="next"].is-active { transform:translateX(0); }
+    .workflow-mark { display:grid; place-items:center; width:72px; height:72px; border:1px solid #53594a; border-radius:19px; color:#d9ddcf; background:linear-gradient(145deg,#292d23,#171914); font-size:1.05rem; font-weight:750; letter-spacing:.08em; }
     .profile-identity { gap:17px; min-height:84px; }
     .avatar-wrap { width:84px; height:84px; flex-basis:84px; }
     .owner-avatar,.owner-avatar-fallback { width:72px; height:72px; border-radius:19px; }
@@ -475,7 +476,7 @@
     @media(max-width:650px) {
       .hero { grid-template-columns:1fr; gap:36px; }
       .profile { max-width:100%; margin:0; padding:22px 20px 18px; }
-      .profile-slides { min-height:270px; }
+      .profile-slides { min-height:292px; }
       .profile-identity { gap:14px; }
       #services .card { padding:22px 0; }
       #services .service-tags { gap:7px; }
@@ -540,33 +541,8 @@
       #services .card,#services .card+.card { padding:18px 0!important; border-right:0!important; border-bottom:1px solid #33382f!important; }
       #services .card:last-child { border-bottom:0!important; }
     }
-<style id="website-final-polish">
-body{font-family:Arial,Helvetica,sans-serif!important}h1,h2.section-title,#projects .card h3,#services .card h3{font-family:Arial,Helvetica,sans-serif!important;letter-spacing:-.02em!important}.btn,#discordLogin,.account-trigger,.profile-arrow{border-radius:6px!important;box-shadow:none!important}
-#projects .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:13px!important}
-#projects .card,#projects .card:first-child,#projects .card:not(:first-child){display:grid!important;grid-template-columns:36px minmax(0,1fr)!important;grid-template-rows:auto auto auto auto auto auto!important;align-content:start;column-gap:12px!important;row-gap:5px!important;min-width:0;min-height:170px;padding:18px!important;border:1px solid #353a31!important;border-radius:7px!important;background:#171915!important}
-#projects .card .card-mark{grid-column:1!important;grid-row:1/span 6!important;width:34px;height:34px;display:grid;place-items:center;border-radius:5px!important;background:#22261e;border:1px solid #444a3c}
-#projects .card h3,#projects .card p,#projects .card .tags,#projects .card .project-state,#projects .card .hero-actions{grid-column:2!important;min-width:0}
-#projects .card h3{margin:0!important;font:650 .98rem/1.35 Arial,Helvetica,sans-serif!important}#projects .card p{margin:2px 0 0!important;font-size:.81rem;line-height:1.55}
-#projects .card .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px!important}#projects .card .tag,#services .service-tags .tag{padding:5px 9px!important;border:1px solid #41473a!important;border-radius:5px!important;background:#20231d!important;color:#c4c9bb!important}
-#projects .project-state,#projects .project-state.planned,#projects .project-state.working{display:inline-flex!important;align-items:center;justify-self:start;width:max-content;max-width:100%;min-height:29px;margin-top:8px!important;padding:5px 13px!important;border:1px solid #555d4b!important;border-radius:7px!important;background:#22271e!important;color:#d0d7c5!important;font-size:.69rem;line-height:1.3;letter-spacing:.01em}
-#projects .hero-actions{display:flex;justify-content:flex-start;align-items:center;margin-top:8px!important;gap:8px}#projects .hero-actions .btn{width:auto!important;min-width:0;min-height:36px;margin:0!important;padding:8px 12px!important}#projects .chess-project .card-mark{border-radius:5px!important}
-#services .grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:0!important;border-top:1px solid #3a3d35!important;border-bottom:1px solid #3a3d35!important}
-#services .card,#services .card+.card{min-width:0;padding:20px 15px!important;border:0!important;border-right:1px solid #33382f!important;border-radius:0!important;background:transparent!important}#services .card:last-child{border-right:0!important}
-#services .card h3{font-size:.94rem!important;font-weight:650!important}#services .service-tags{display:flex;flex-wrap:wrap;gap:6px!important}#services .service-tags .tag{min-height:26px!important;padding:4px 8px!important;font-size:.65rem!important}#services .hero-actions{margin-top:13px!important}
-@media(max-width:900px){#services .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}#services .card:nth-child(2){border-right:0!important}#services .card:nth-child(-n+2){border-bottom:1px solid #33382f!important}}
-@media(max-width:650px){#projects .grid,#services .grid{grid-template-columns:1fr!important}#projects .card,#projects .card:first-child,#projects .card:not(:first-child){min-height:0;padding:16px!important}#services .card,#services .card+.card{padding:18px 0!important;border-right:0!important;border-bottom:1px solid #33382f!important}#services .card:last-child{border-bottom:0!important}}
-/* Compact project layout and readable status labels. */
-#projects .grid{align-items:start!important;grid-auto-flow:row!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
-#projects .card{height:auto!important;min-height:0!important;padding:17px!important;min-width:0!important}
-#projects .card h3{margin:9px 0 5px!important}
-#projects .card .tags{margin-top:10px!important}
-#projects .project-state,#projects .project-state.planned,#projects .project-state.working{display:inline-flex!important;align-items:center!important;justify-self:start!important;width:max-content!important;min-height:27px!important;margin:10px 0 0!important;padding:5px 11px!important;border:1px solid #55594f!important;border-radius:5px!important;background:#20231d!important;color:#d0d2c7!important;line-height:1.2!important}
-#projects .card.chess-project{display:flex!important;flex-direction:column!important;align-items:flex-start!important}
-#projects .card.chess-project .hero-actions{margin-top:12px!important}
-@media(max-width:700px){#projects .grid{grid-template-columns:1fr!important}}
 
-
-/* Correct the project grid: no forced multi-row cards or oversized empty space. */
+/* Project grid correction: compact cards, no artificial multi-row layout. */
 #projects .grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:auto!important;grid-auto-flow:row!important;align-items:start!important;gap:12px!important}
 #projects .card,#projects .card:first-child,#projects .card:not(:first-child){display:block!important;position:relative!important;height:auto!important;min-height:0!important;padding:16px!important;border:1px solid var(--line)!important;border-radius:7px!important}
 #projects .card-mark{display:inline-grid!important;vertical-align:middle!important;border-radius:5px!important}
@@ -578,7 +554,22 @@ body{font-family:Arial,Helvetica,sans-serif!important}h1,h2.section-title,#proje
 #projects .btn,#projects .project-state{border-radius:5px!important}
 @media(max-width:650px){#projects .grid{grid-template-columns:1fr!important}#projects .card,#projects .card:first-child,#projects .card:not(:first-child){padding:14px!important}}
 
-</style>
+
+/* Final Projects layout: equal cards, compact spacing, no forced row spans. */
+#projects .grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-flow:row!important;grid-auto-rows:auto!important;align-items:start!important;gap:14px!important;border-top:0!important}
+#projects .card,#projects .card:first-child,#projects .card:not(:first-child){display:block!important;grid-row:auto!important;grid-column:auto!important;position:relative!important;min-width:0!important;width:auto!important;height:auto!important;min-height:0!important;padding:17px!important;border:1px solid #373a34!important;border-radius:7px!important;background:#171915!important}
+#projects .card:first-child{padding-right:17px!important;border-right:1px solid #373a34!important;border-bottom:1px solid #373a34!important}
+#projects .card:first-child h3{max-width:none!important;margin:10px 0 7px!important;font-family:Arial,Helvetica,sans-serif!important;font-size:1.05rem!important;font-weight:650!important;letter-spacing:-.02em!important}
+#projects .card:not(:first-child){grid-template-columns:none!important;column-gap:0!important}
+#projects .card:not(:first-child) .card-mark{grid-row:auto!important}
+#projects .card h3{display:inline-block!important;vertical-align:middle!important;margin:0 0 0 9px!important;font-size:1rem!important}
+#projects .card p{margin:9px 0 0!important;line-height:1.6!important}
+#projects .card-mark{display:inline-grid!important;vertical-align:middle!important;border-radius:5px!important}
+#projects .tags{margin-top:10px!important}
+#projects .project-state,#projects .project-state.planned,#projects .project-state.working{display:inline-flex!important;align-items:center!important;justify-self:start!important;width:max-content!important;min-height:28px!important;margin:11px 0 0!important;padding:5px 11px!important;border:1px solid #50564a!important;border-radius:5px!important;background:#20231d!important;line-height:1.2!important}
+#projects .hero-actions{margin-top:11px!important}
+@media(max-width:700px){#projects .grid{grid-template-columns:1fr!important}#projects .card,#projects .card:first-child,#projects .card:not(:first-child){padding:14px!important}}
+
 </style>
 </head>
 <body>
@@ -623,8 +614,8 @@ body{font-family:Arial,Helvetica,sans-serif!important}h1,h2.section-title,#proje
           <a class="text-link" href="#about" data-text="aboutMe">A little about me ↗</a>
         </div>
       </div>
-      <aside class="profile" aria-label="People behind Shiroows">
-        <div class="profile-topline"><span>PEOPLE BEHIND SHIROOWS</span></div>
+      <aside class="profile" aria-label="Shiroows team and workflow">
+        <div class="profile-topline"><span>TEAM &amp; WORKFLOW</span></div>
 
         <div class="profile-slides" id="profileSlides" aria-live="polite">
           <article class="profile-slide is-active" data-profile-slide="0">
@@ -640,10 +631,10 @@ body{font-family:Arial,Helvetica,sans-serif!important}h1,h2.section-title,#proje
                 <span class="profile-source" id="ownerProfileSource">Discord profile</span>
               </div>
             </div>
-            <p class="profile-role">Founder · Project direction</p>
+            <p class="profile-role">Founder &amp; Developer</p>
             <div class="profile-note">
-              <span class="note-label">WHAT I DO</span>
-              <p>Ideas, design, website and the direction of Shiroows.</p>
+              <span class="note-label">PROJECT CONTRIBUTION</span>
+              <p>I build and maintain the website, shape new features, and guide the overall direction of Shiroows.</p>
             </div>
             <a class="profile-discord-link" id="ownerDiscordLink" href="https://discord.com/users/1347469355062919278" target="_blank" rel="noopener noreferrer">View Discord profile ↗</a>
           </article>
@@ -661,20 +652,37 @@ body{font-family:Arial,Helvetica,sans-serif!important}h1,h2.section-title,#proje
                 <span class="profile-source" id="zaderoithProfileSource">Discord profile</span>
               </div>
             </div>
-            <p class="profile-role">Developer · Coding and English</p>
+            <p class="profile-role">Developer · Technical support</p>
             <div class="profile-note">
-              <span class="note-label">WHAT HE DOES</span>
-              <p>Helps with coding, technical ideas and English writing.</p>
+              <span class="note-label">PROJECT CONTRIBUTION</span>
+              <p>Contributes to development, helps solve technical issues, and reviews English copy.</p>
             </div>
             <a class="profile-discord-link" id="zaderoithDiscordLink" href="https://discord.com/users/1287292316410712109" target="_blank" rel="noopener noreferrer">View Discord profile ↗</a>
           </article>
         </div>
+
+          <article class="profile-slide" data-profile-slide="2" aria-hidden="true" inert>
+            <div class="profile-identity">
+              <div class="avatar-wrap"><div class="workflow-mark" aria-hidden="true">AI</div></div>
+              <div class="profile-person-copy">
+                <h2>AI-assisted UI</h2>
+                <p>Design exploration</p>
+                <span class="profile-source">ChatGPT · AI tools</span>
+              </div>
+            </div>
+            <p class="profile-role">UI concepts · Prototyping</p>
+            <div class="profile-note">
+              <span class="note-label">DESIGN PROCESS</span>
+              <p>Some early interface ideas and prototypes are explored with ChatGPT, then reviewed, refined, and implemented by the team.</p>
+            </div>
+          </article>
 
         <div class="profile-controls" aria-label="Team profile controls">
           <button class="profile-arrow" id="profilePrevious" type="button" aria-label="Previous profile" disabled>←</button>
           <div class="profile-dots">
             <button class="profile-dot is-active" type="button" data-profile-index="0" aria-label="Show Locally profile" aria-pressed="true"></button>
             <button class="profile-dot" type="button" data-profile-index="1" aria-label="Show Zaderoith profile" aria-pressed="false"></button>
+            <button class="profile-dot" type="button" data-profile-index="2" aria-label="Show AI-assisted UI process" aria-pressed="false"></button>
           </div>
           <button class="profile-arrow" id="profileNext" type="button" aria-label="Next profile">→</button>
         </div>

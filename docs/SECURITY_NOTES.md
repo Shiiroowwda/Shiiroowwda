@@ -36,3 +36,18 @@ This is a practical checklist for the current static website and the planned bot
 ## Current deployment limits
 
 GitHub Pages can serve static files and the meta CSP, but it cannot configure every HTTP response header from this repository. The additional response headers must be set by the hosting/proxy layer. No security control can guarantee that a site is impossible to compromise.
+
+
+## Supabase security review (2026-12-21)
+
+- Row Level Security is enabled on the public account, game, owner-profile, team-profile, and avatar-object tables inspected during the review. Chess account and game policies restrict authenticated users to rows owned by their own Supabase user ID.
+- The public avatar bucket is intentionally public so avatar images can load without signing in. Uploads are limited to PNG/JPEG/WebP and 2 MB; object write/delete policies restrict the first storage path segment to the authenticated user's ID.
+- `public.bot_status` has RLS enabled and no browser-accessible policies. Direct browser reads/writes are denied by default; the status API is intended to use the server-side Worker.
+- Supabase's security checks reported leaked-password protection disabled. The current site uses Discord OAuth, but this Auth setting should be enabled before password-based sign-in is offered.
+- No RLS-disabled public table was reported by the security check. This check is not a guarantee that the application is immune to every vulnerability.
+
+## Deployment and header limitations
+
+- GitHub Pages can serve meta CSP and referrer policies, but it cannot configure all HTTP response headers from repository files. Configure `X-Content-Type-Options`, `Permissions-Policy`, and `X-Frame-Options` / CSP `frame-ancestors` at the hosting or proxy layer. A meta CSP cannot enforce `frame-ancestors`.
+- Homepage, account settings, and the dashboard preview still use inline scripts and therefore retain `'unsafe-inline'` in their meta CSP. A future hardening pass should move those scripts into versioned external files or replace the inline permission with script hashes.
+- The Lichess proxy requires Supabase JWT verification, allows only known origins and fixed Lichess operations, validates usernames, caps game export size, rejects oversized JSON request bodies, and aborts upstream requests after 15 seconds.
