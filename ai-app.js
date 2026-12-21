@@ -669,7 +669,8 @@
       const host = url.hostname.toLowerCase();
       const isSitePage = host === window.location.hostname.toLowerCase();
       const isWikipedia = host === "en.wikipedia.org" || host === "id.wikipedia.org";
-      if (!isSitePage && !isWikipedia) return;
+      const isChessStats = host === "api.posira.dev";
+      if (!isSitePage && !isWikipedia && !isChessStats) return;
       if (url.protocol !== "https:" && !(isSitePage && url.protocol === "http:")) return;
       if (seen.has(url.href)) return;
       seen.add(url.href);
