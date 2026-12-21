@@ -13,6 +13,11 @@ export const CATEGORY_META = Object.freeze({
   Tricky: { symbol: "⚡", tone: "tricky", label: "Tricky" }
 });
 
+export function parseMultiPvNumber(line) {
+  const match = String(line || "").match(/\bmultipv\s+(\d+)/i);
+  return match ? Number(match[1]) : 1;
+}
+
 export function categoryMeta(category) {
   return CATEGORY_META[category] || { symbol: "·", tone: "good", label: String(category || "Move") };
 }
