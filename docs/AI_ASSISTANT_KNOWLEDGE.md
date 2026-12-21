@@ -1,4 +1,4 @@
-# Shiroows AI — approved knowledge base
+# LocalAi — approved knowledge base
 
 This knowledge base is for the website assistant. It is intentionally focused on public project information and educational chess content. Keep it updated when project facts become verified.
 
@@ -6,10 +6,10 @@ This knowledge base is for the website assistant. It is intentionally focused on
 - Shiroows is an independent personal project space.
 - Public owner identity: Locally, Discord username .locally., role Founder & Developer.
 - Zaderoith contributes as Developer · Technical support.
-- The website prefers a restrained dark interface with blue accents, straightforward copy, and responsive layouts.
+- The website uses a restrained dark interface with neutral warm-white and grey accents, straightforward copy, and responsive layouts.
 
 ## Projects
-### Shiroows AI
+### LocalAi
 A website chatbot for questions about Shiroows, public project features, general subjects, and chess. It is separate from the planned Discord bot. The first version is Q&A only and does not control any system.
 
 ### Discord bot dashboard
