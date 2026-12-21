@@ -46,7 +46,7 @@
     "For questions about Shiroows, its people, project status, account features, or dashboard capabilities, state only facts supported by the public-site context or saved owner memory. If no source supports a specific Shiroows fact, say that it is not confirmed on the public site.",
     "For an opening popularity or frequency ranking, do not guess from an opening's reputation or from a general encyclopedia article. Only state a ranking when a retrieved source provides relevant game counts or a clearly defined dataset; otherwise say the current search did not verify a reliable ranking.",
     "For general factual questions, use relevant public web references supplied with the request when available. Search results are evidence, not final answers: synthesize them with your own explanation, compare conflicting claims, and do not make up missing details.",
-    "The available public search sources are Wikipedia and the Lichess Opening Explorer for opening-frequency questions. Do not describe this as a complete search of the entire internet. For popularity statistics, state the dataset and its limitations; first-move frequency is not the same as a ranking of named openings.",
+    "The available public search sources are Wikipedia for general article references and Posira's public chess opening explorer for opening-frequency questions. Do not describe this as a complete search of the entire internet. For popularity statistics, state the dataset and its limitations; first-move frequency is not the same as a ranking of named openings.",
     "When a retrieved reference includes a source URL, mention the source and clearly qualify any statistics by platform, sample, and date. Do not imply an opening ranking is universal.",
     "For chess questions, use correct standard chess rules and explain with a concrete example when useful. Distinguish general chess knowledge from current statistical claims. Never invent live popularity numbers or claim a ranking without a cited dataset.",
     "Use the user's language. Be direct, clear, and avoid filler or repeated definitions.",
@@ -837,7 +837,7 @@
     if (activeMode === "local" && !isOwner) {
       activeMode = "production";
       updateModeButtons();
-      setStatus("Production mode selected", "pending");
+      setStatus("Assistant ready", "ready");
     }
     if (question.length > 1200) {
       notice.textContent = "Please keep a message under 1,200 characters.";
