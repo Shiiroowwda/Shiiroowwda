@@ -1,4 +1,4 @@
-# Shiroows AI website assistant — setup notes
+# LocalAi website assistant — setup notes
 
 ## Current architecture
 - Website chat page: `ai.html`
