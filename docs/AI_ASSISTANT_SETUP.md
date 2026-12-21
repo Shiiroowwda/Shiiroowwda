@@ -1,44 +1,39 @@
-# Shiroows AI Bot — backend setup
+# Shiroows AI website assistant — setup notes
 
-## Current scope
-The `shiroows-ai` Supabase Edge Function is a private server-to-server endpoint for a future Discord bot `/ask` command. It sends the question and approved Shiroows knowledge to the OpenAI Responses API.
+## Current architecture
+- Website chat page: `ai.html`
+- Browser interaction: `ai-app.js`
+- Backend: Supabase Edge Function `shiroows-ai`
+- Inference provider target: Cloudflare Workers AI REST API
+- Default model: `@cf/meta/llama-3.2-3b-instruct`
+- The browser calls Supabase with its signed-in Discord session. The provider token is never sent to browser JavaScript.
+- The function requires a verified Supabase user JWT (`verify_jwt = true`).
 
-The connected GitHub repository currently contains the website and backend foundation, not a Node.js Discord bot source. The Discord bot must still call this endpoint from its own host. Never call it from browser JavaScript.
+## Free-tier expectation
+Cloudflare Workers AI documents a free allocation of 10,000 Neurons per day. It resets at 00:00 UTC. This is a quota, not unlimited use; requests can stop when the allowance is exhausted. Model-specific neuron costs vary with input/output tokens. See the official pricing page before enabling this provider.
 
-## Required secrets
-Set these in Supabase Dashboard → Edge Functions → Secrets. Never commit them or place them in `site-config.js`.
+The 3B model runs on Cloudflare's servers, not on the visitor's computer. It therefore does not load a multi-gigabyte model into a low-memory laptop or phone. Its response quality is still below larger reasoning models and can be wrong, especially on complicated chess positions.
 
-- `OPENAI_API_KEY`: provider API key.
-- `SHIROOWS_AI_BOT_SECRET`: long random shared secret stored in the Discord bot host's environment too.
-- `SHIROOWS_AI_GUILD_ID`: the single allowed Discord server ID.
-- `OPENAI_MODEL` (optional): defaults to `gpt-6-luna`.
+## Server-side secrets
+The Edge Function expects two secrets:
+- `CLOUDFLARE_ACCOUNT_ID`
+- `CLOUDFLARE_API_TOKEN`
 
-The function uses `verify_jwt = false` because Discord bot requests do not use Supabase user JWTs. It verifies its own bearer secret, validates guild and user IDs, limits request size, and applies an in-memory per-user cooldown. The bot must also enforce a cooldown because function instances do not share in-memory state.
+These must be managed by an account owner who meets the provider's eligibility rules and is authorized to manage the project. Never place them in GitHub, `site-config.js`, `ai-app.js`, or any browser bundle. Do not bypass provider age or account rules; a parent/guardian must review whether the provider may be used for this project.
 
-## Endpoint
-`POST https://woofpetixocdymxxstsc.supabase.co/functions/v1/shiroows-ai`
+The API token should be restricted to the minimum Workers AI permissions required by Cloudflare. Store it only in Supabase Edge Function Secrets.
 
-Headers:
-- `Authorization: Bearer <SHIROOWS_AI_BOT_SECRET>`
-- `Content-Type: application/json`
+## Public access control
+- A visitor must sign in with Discord before sending chat messages.
+- Supabase's Edge Function gateway validates the user JWT.
+- The function validates message roles, length, and total request size.
+- It applies a best-effort per-user request cooldown.
+- Cloudflare's account-level daily neuron allowance remains the hard free-tier limit.
+- The browser stores recent messages only in JavaScript memory. Refreshing or starting a new chat clears them.
+- Do not log question text or provider credentials.
 
-Body:
-```json
-{
-  "guildId": "DISCORD_SERVER_ID",
-  "userId": "DISCORD_USER_ID",
-  "question": "What is Chess Analytics?"
-}
-```
+## Privacy
+Cloudflare states that Workers AI customer content is processed only as needed to provide the service and is not used to train Cloudflare or third-party products. Operational metadata may still be retained. Do not send passwords, API keys, private Discord member details, or sensitive personal information to the assistant.
 
-Success response: `{"answer":"..."}`.
-
-The bot must call this from its backend only, ensure the command came from the configured guild, defer the Discord interaction while waiting, and handle non-2xx responses.
-
-## Knowledge and privacy
-The initial knowledge is intentionally limited to approved public facts documented in `AI_ASSISTANT_KNOWLEDGE.md`. It does not read Discord channels, message history, member records, or private messages. Add confirmed channel descriptions, rules, roles, public commands, and FAQs before expecting accurate server-specific answers.
-
-The function requests `store: false` and sends only the current question plus approved knowledge. It does not store conversational history, so each call is single-turn.
-
-## Billing and age requirements
-OpenAI API usage is billed separately from a ChatGPT subscription. Set a usage budget before enabling the provider key. Because the project owner is under 18, a parent or legal guardian must give permission and help review the API account and billing before use. Until secrets are configured, the function returns HTTP 503 and will not call the provider.
+## Scope
+The website assistant is Q&A only. It cannot control the Discord bot dashboard, read private server data, or operate Chess Analytics. Future actions require authenticated permissions, a preview, explicit confirmation, and audit logging.

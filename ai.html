@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d19">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.discordapp.com https://media.discordapp.net https://woofpetixocdymxxstsc.supabase.co; connect-src 'self' https://woofpetixocdymxxstsc.supabase.co wss://woofpetixocdymxxstsc.supabase.co; font-src 'self' data:; frame-src 'none'; form-action 'self';">
+  <title>Shiroows AI — Website Assistant</title>
+  <style>
+    :root{
+      color-scheme:dark;
+      --bg:#080d19;--surface:#0e1726;--surface2:#121e30;--line:#26364d;
+      --text:#eef4ff;--muted:#9baac0;--accent:#78aaff;--accent2:#54c6ed;
+      --good:#80d8b3;--warn:#e9c77c;--danger:#f09c9c;--radius:14px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -22%,#182c4b 0,transparent 45%),var(--bg);color:var(--text);font:15px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    a{color:inherit;text-decoration:none}
+    button,textarea{font:inherit}
+    button{cursor:pointer}
+    .wrap{width:min(1160px,calc(100% - 36px));margin:auto}
+    header{height:68px;border-bottom:1px solid rgba(125,155,197,.17);background:rgba(8,13,25,.82);backdrop-filter:blur(14px)}
+    .nav{height:100%;display:flex;align-items:center;justify-content:space-between;gap:18px}
+    .brand{font-size:1.12rem;font-weight:800;letter-spacing:-.045em}.brand span{color:var(--accent)}
+    .nav-actions{display:flex;align-items:center;gap:10px}
+    .nav-link,.nav-button{border:1px solid var(--line);border-radius:9px;background:transparent;color:var(--muted);padding:8px 12px;font-size:.88rem}
+    .nav-link:hover,.nav-button:hover{color:var(--text);border-color:#54729b}
+    main{padding:38px 0 46px}
+    .page-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:0 0 22px}
+    .eyebrow{color:var(--accent);font-size:.72rem;font-weight:750;letter-spacing:.13em;text-transform:uppercase}
+    h1{font-size:clamp(1.8rem,4vw,2.5rem);letter-spacing:-.05em;line-height:1.08;margin:8px 0 9px}
+    .intro{max-width:650px;color:var(--muted);margin:0;font-size:.94rem}
+    .status{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:6px 10px;color:var(--muted);font-size:.75rem;white-space:nowrap}
+    .status-dot{width:7px;height:7px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 3px rgba(233,199,124,.1)}
+    .layout{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:16px;align-items:stretch}
+    .chat-panel,.side-panel{border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(180deg,rgba(18,30,48,.95),rgba(12,21,35,.97));box-shadow:0 18px 65px rgba(0,0,0,.18)}
+    .chat-panel{display:flex;flex-direction:column;min-height:650px;overflow:hidden}
+    .chat-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line)}
+    .assistant-id{display:flex;align-items:center;gap:11px;min-width:0}
+    .assistant-mark{width:38px;height:38px;display:grid;place-items:center;border:1px solid #46658a;border-radius:11px;background:#13243a;color:#9cc4ff;font-weight:800;letter-spacing:-.04em}
+    .assistant-name{font-size:.96rem;font-weight:750}.assistant-sub{display:block;color:var(--muted);font-size:.74rem;font-weight:450}
+    .top-tools{display:flex;gap:7px;align-items:center}
+    .quiet-button{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;padding:7px 10px;font-size:.78rem}
+    .quiet-button:hover{border-color:#58769a;color:var(--text)}
+    .messages{flex:1;min-height:320px;max-height:540px;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:15px;scroll-behavior:smooth}
+    .message{max-width:min(86%,720px);display:flex;flex-direction:column;gap:4px}
+    .message.user{align-self:flex-end}
+    .message.assistant{align-self:flex-start}
+    .message-label{font-size:.7rem;color:var(--muted);padding:0 3px}
+    .bubble{border:1px solid var(--line);border-radius:12px;padding:11px 13px;background:#101d2f;color:#e8effb;white-space:pre-wrap;overflow-wrap:anywhere}
+    .message.user .bubble{background:#172944;border-color:#38577e}
+    .message.error .bubble{border-color:#774b50;color:#ffd1d1}
+    .thinking{color:var(--muted);font-size:.83rem;padding:4px 3px}
+    .quick-prompts{padding:0 18px 14px;display:flex;gap:7px;flex-wrap:wrap}
+    .prompt-chip{border:1px solid #30445e;border-radius:999px;background:#101b2b;color:#b9c9de;padding:7px 10px;font-size:.75rem}
+    .prompt-chip:hover{border-color:#6183af;color:#eff5ff}
+    .composer{padding:14px 16px 16px;border-top:1px solid var(--line);background:rgba(7,13,23,.36)}
+    .composer-box{display:flex;align-items:flex-end;gap:10px;border:1px solid #344964;border-radius:12px;padding:9px;background:#0a1321}
+    .composer-box:focus-within{border-color:#6795d1;box-shadow:0 0 0 3px rgba(120,170,255,.09)}
+    textarea{display:block;flex:1;resize:vertical;min-height:46px;max-height:130px;border:0;outline:0;background:transparent;color:var(--text);padding:8px 5px;line-height:1.5}
+    textarea::placeholder{color:#72839b}
+    .send-button{min-width:78px;border:1px solid #577ba7;border-radius:9px;background:#1c3554;color:#eaf2ff;padding:9px 13px;font-weight:700}
+    .send-button:hover:not(:disabled){background:#274a73}
+    .send-button:disabled{opacity:.45;cursor:not-allowed}
+    .composer-note{display:flex;justify-content:space-between;gap:12px;margin:8px 3px 0;color:#8292a8;font-size:.69rem}
+    .side-panel{padding:17px;display:flex;flex-direction:column;gap:17px}
+    .side-section+ .side-section{border-top:1px solid var(--line);padding-top:15px}
+    h2{font-size:.85rem;margin:0 0 8px;letter-spacing:-.015em}
+    .side-panel p{color:var(--muted);font-size:.78rem;margin:0}
+    .side-panel ul{color:var(--muted);font-size:.77rem;margin:8px 0 0;padding-left:17px}
+    .side-panel li+li{margin-top:6px}
+    .tag-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+    .tag{border:1px solid #30445e;border-radius:7px;padding:3px 7px;color:#bdd0e9;font-size:.68rem}
+    .callout{border-left:2px solid #5b84b4;padding:2px 0 2px 10px;color:#b5c4d8;font-size:.75rem}
+    .auth-gate{position:absolute;inset:0;display:grid;place-items:center;background:rgba(7,13,23,.94);backdrop-filter:blur(7px);padding:20px;z-index:2}
+    .chat-stage{position:relative;display:flex;flex-direction:column;flex:1}
+    .gate-card{width:min(440px,100%);padding:22px;border:1px solid #38516f;border-radius:14px;background:#101d2e;box-shadow:0 20px 70px rgba(0,0,0,.35)}
+    .gate-card h2{font-size:1.08rem;margin-bottom:6px}.gate-card p{font-size:.84rem;color:var(--muted);margin:0 0 15px}
+    .primary-link{display:inline-flex;align-items:center;justify-content:center;border:1px solid #5d83b2;border-radius:9px;background:#1d385c;padding:9px 14px;color:#f1f6ff;font-size:.84rem;font-weight:700}
+    .auth-note{font-size:.72rem!important;margin:10px 0 0!important}
+    .footnote{color:#75869d;font-size:.72rem;margin:16px 2px 0}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    [hidden]{display:none!important}
+    @media(max-width:850px){
+      .layout{grid-template-columns:1fr}
+      .side-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+      .side-section+ .side-section{border-top:0;padding-top:0}
+      .side-section:nth-child(even){border-left:1px solid var(--line);padding-left:14px}
+    }
+    @media(max-width:580px){
+      .wrap{width:min(100% - 22px,1160px)}
+      header{height:60px}
+      main{padding:25px 0 32px}
+      .page-heading{display:block}
+      .page-heading .status{margin-top:12px}
+      .chat-panel{min-height:calc(100dvh - 165px)}
+      .messages{padding:15px 12px;max-height:none}
+      .message{max-width:94%}
+      .chat-top{padding:12px}
+      .quick-prompts{padding:0 12px 12px}
+      .composer{padding:11px}
+      .side-panel{display:flex}
+      .side-section+ .side-section{border-top:1px solid var(--line);padding-top:14px}
+      .side-section:nth-child(even){border-left:0;padding-left:0}
+      .nav-link,.nav-button{padding:7px 9px;font-size:.78rem}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="./index.html">shiroows<span>.</span></a>
+      <div class="nav-actions">
+        <a class="nav-link" href="./index.html#projects">Projects</a>
+        <a class="nav-link" href="./chess.html">Chess</a>
+        <a class="nav-button" id="accountLink" href="./account.html">Account</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="page-heading">
+      <div>
+        <div class="eyebrow">Shiroows website assistant</div>
+        <h1>Ask Shiroows AI.</h1>
+        <p class="intro">Questions about Shiroows, its projects, Discord features, or chess. General and unusual questions are welcome too.</p>
+      </div>
+      <div class="status" id="serviceStatus"><span class="status-dot"></span><span id="serviceStatusText">Checking assistant</span></div>
+    </div>
+
+    <div class="layout">
+      <section class="chat-panel" aria-label="Shiroows AI chat">
+        <div class="chat-top">
+          <div class="assistant-id">
+            <div class="assistant-mark" aria-hidden="true">AI</div>
+            <div><div class="assistant-name">Shiroows AI</div><span class="assistant-sub">Project guide · Chess learning companion</span></div>
+          </div>
+          <div class="top-tools">
+            <button class="quiet-button" id="clearChatButton" type="button">New chat</button>
+          </div>
+        </div>
+
+        <div class="chat-stage">
+          <div class="messages" id="chatMessages" role="log" aria-live="polite" aria-relevant="additions text">
+            <div class="message assistant">
+              <span class="message-label">Shiroows AI</span>
+              <div class="bubble">Hey! I'm Shiroows AI. Ask me about the projects, planned Discord dashboard features, or chess concepts from en passant to endgame technique.
+
+I can explain and guide, but I cannot change settings or access private Discord data.</div>
+            </div>
+          </div>
+
+          <div class="auth-gate" id="authGate">
+            <div class="gate-card">
+              <div class="eyebrow">Account required</div>
+              <h2>Sign in with Discord to chat</h2>
+              <p>The assistant is limited to signed-in Shiroows visitors so its public endpoint is harder to abuse. Your messages are not saved as a chat history in the Shiroows database.</p>
+              <a class="primary-link" id="signInLink" href="./index.html#projects">Continue to Discord sign-in</a>
+              <p class="auth-note" id="authMessage" role="status" aria-live="polite">Sign in on the homepage, then open Shiroows AI again.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="quick-prompts" id="quickPrompts">
+          <button class="prompt-chip" type="button" data-prompt="Explain en passant with a simple example.">En passant</button>
+          <button class="prompt-chip" type="button" data-prompt="What is the difference between a fork, a pin, and a skewer?">Chess tactics</button>
+          <button class="prompt-chip" type="button" data-prompt="What is Shiroows currently building?">Shiroows projects</button>
+          <button class="prompt-chip" type="button" data-prompt="What is the Shiroows Discord dashboard intended to do?">Bot dashboard</button>
+        </div>
+
+        <form class="composer" id="chatForm">
+          <label class="sr-only" for="chatInput">Ask Shiroows AI</label>
+          <div class="composer-box">
+            <textarea id="chatInput" maxlength="1200" rows="2" placeholder="Ask something about Shiroows or chess…" disabled></textarea>
+            <button class="send-button" id="sendButton" type="submit" disabled>Send</button>
+          </div>
+          <div class="composer-note"><span id="chatNotice">Sign in to start chatting.</span><span id="charCount">0 / 1200</span></div>
+        </form>
+      </section>
+
+      <aside class="side-panel" aria-label="Assistant information">
+        <section class="side-section">
+          <h2>What it knows</h2>
+          <p>Approved public information about Shiroows, its projects, intended bot features, and a broad chess learning glossary.</p>
+          <div class="tag-row"><span class="tag">Projects</span><span class="tag">Discord</span><span class="tag">Chess</span><span class="tag">General Q&A</span></div>
+        </section>
+        <section class="side-section">
+          <h2>Current limits</h2>
+          <ul>
+            <li>It cannot read private Discord messages, member data, or live server channels.</li>
+            <li>It cannot access private dashboard settings or saved chess accounts.</li>
+            <li>It cannot change settings, ban members, or run a chess analysis.</li>
+            <li>It does not discuss internal authorship or questions about whether Shiroows projects were made entirely with AI.</li>
+          </ul>
+        </section>
+        <section class="side-section">
+          <h2>Possible future features</h2>
+          <p>With proper permissions, the assistant may later help explain dashboard settings, prepare configuration suggestions, and guide chess analysis. Applying a change would require permission and a clear confirmation.</p>
+        </section>
+        <section class="side-section">
+          <div class="callout">AI can make mistakes. Do not send passwords, API keys, private member information, or sensitive account details.</div>
+        </section>
+      </aside>
+    </div>
+
+    <p class="footnote">Chat context stays in this tab only and is cleared when you start a new chat or reload the page. AI replies are informational, not official moderation decisions or chess-engine results.</p>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./site-config.js"></script>
+  <script src="./ai-app.js" defer></script>
+</body>
+</html>
