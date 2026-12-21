@@ -36,7 +36,7 @@
     "at","it","its","be","as","by","my","your","our","their","i","you","we","they","he","she",
     "apa","siapa","kapan","dimana","mengapa","kenapa","bagaimana","gimana","jelaskan","jelasin",
     "tentang","yang","dan","atau","dari","untuk","ini","itu","adalah","apa","sih","dong","nya",
-    "kah","ke","di","aku","saya","kamu","gw","gue","bisa","tidak","enggak","nggak"
+    "kah","ke","di","aku","saya","kamu","gw","gue","bisa","tidak","enggak","nggak","simple","example","examples","basic","basics","easy","quick","quickly","please","show","give","tell"
   ]);
 
   const BASE_SYSTEM_PROMPT = [
@@ -279,6 +279,8 @@
     productionModeButton.setAttribute("aria-pressed", String(activeMode === "production"));
     localModeButton.setAttribute("aria-pressed", String(activeMode === "local"));
     modeControls.hidden = !isOwner;
+    const ownerLearningInfo = $("ownerLearningInfo");
+    if (ownerLearningInfo) ownerLearningInfo.hidden = !isOwner;
     updateTeachTools();
   }
 
@@ -304,7 +306,7 @@
     isOwner = false;
     activeMode = "production";
     if (wasLocalMode) {
-      clearConversation("You are signed out. The Local conversation was cleared and Production mode is selected.");
+      clearConversation("You are signed out. Sign in again to continue.");
     }
     modeControls.hidden = true;
     updateModeButtons();
@@ -352,25 +354,28 @@
 
     if (!isOwner && activeMode === "local") {
       activeMode = "production";
-      clearConversation("Mode changed to Production. The previous Local conversation was cleared.");
+      clearConversation("Your chat was reset because the signed-in account changed.");
     }
 
     updateModeButtons();
     notice.textContent = isOwner
-      ? "Signed in. Production is available; Local mode and owner notes are reserved for the website owner."
-      : "Signed in. Production mode is available.";
-    setStatus("Production mode selected", "pending");
+      ? "Signed in as owner. Local mode is available."
+      : "Signed in.";
+    setStatus("Assistant ready", "ready");
     input.focus();
   }
 
-  function clearConversation(message) {
+  function clearConversation(message, silent) {
     conversation = [];
     messagesNode.replaceChildren();
-    addMessage("assistant", message || (
-      activeMode === "local"
-        ? "Local mode is active. Messages are sent to the Qwen model running on this computer."
-        : "Production mode is active. Messages are sent to the Shiroows AI response service."
-    ));
+    if (!silent) {
+      const intro = message || (
+        activeMode === "local"
+          ? "Local mode is active. Messages are sent to the Qwen model running on this computer."
+          : "Production mode is active. Messages are sent to the Shiroows AI response service."
+      );
+      if (intro) addMessage("assistant", intro);
+    }
     notice.textContent = "Chat context stays in this tab only. Switching modes clears the previous conversation.";
     input.value = "";
     countNode.textContent = "0 / 1200";
@@ -472,7 +477,8 @@
   }
 
   async function searchPublicSite(question) {
-    const query = normalizeWords(question);
+    if (!isShiroowsQuestion(question)) return [];
+    const query = normalizeWords(question).filter((word) => word.length > 2);
     if (!query.length) return [];
     const pages = [
       { path: "./index.html", title: "Shiroows homepage" },
@@ -501,13 +507,18 @@
     const candidates = documents.flat();
     return candidates.map((item) => {
       const words = normalizeWords(item.title + " " + item.content);
+      const titleWords = normalizeWords(item.title);
       const matched = query.filter((word) => words.includes(word));
-      let score = matched.length * 1.5;
-      if (query.length > 1 && matched.length >= 2) score += 1;
-      return { ...item, score };
-    }).filter((item) => item.score >= 1.5)
+      const titleMatches = query.filter((word) => titleWords.includes(word));
+      const coverage = matched.length / query.length;
+      const score = titleMatches.length * 3 + matched.length;
+      return { ...item, score, matchedCount: matched.length, coverage };
+    }).filter((item) =>
+      item.matchedCount >= Math.min(2, query.length) &&
+      (query.length < 3 || item.coverage >= 0.4)
+    )
       .sort((a, b) => b.score - a.score)
-      .slice(0, 5);
+      .slice(0, 3);
   }
 
   function detectSearchLanguage(question) {
@@ -528,11 +539,17 @@
   async function searchWikipedia(question) {
     const language = detectSearchLanguage(question);
     const endpoint = "https://" + language + ".wikipedia.org/w/api.php";
+    const queryWords = normalizeWords(question);
+    if (!queryWords.length) return [];
+
+    // Search with topic words instead of filler and instruction text.
+    const searchTerms = queryWords.filter((word) => word.length > 2 || word === "en");
+    if (!searchTerms.length) return [];
     const params = new URLSearchParams({
       action: "query",
       list: "search",
-      srsearch: String(question || "").slice(0, 180),
-      srlimit: "4",
+      srsearch: searchTerms.join(" ").slice(0, 180),
+      srlimit: "6",
       srprop: "snippet|timestamp",
       format: "json",
       origin: "*"
@@ -547,7 +564,7 @@
       if (!response.ok) return [];
       const payload = await response.json();
       const matches = payload && payload.query && Array.isArray(payload.query.search)
-        ? payload.query.search.slice(0, 3)
+        ? payload.query.search.slice(0, 6)
         : [];
       if (!matches.length) return [];
 
@@ -578,16 +595,36 @@
         }
       } catch (_) {}
 
-      return matches.map((item) => ({
-        title: item.title || "Wikipedia result",
-        url: "https://" + language + ".wikipedia.org/wiki/" + encodeURIComponent(String(item.title || "").replace(/ /g, "_")),
-        timestamp: item.timestamp ? new Date(item.timestamp).toISOString().slice(0, 10) : "",
-        content: extracts.get(item.title) || cleanSearchSnippet(item.snippet || "")
-      })).filter((item) => item.content.length > 35);
+      return matches.map((item) => {
+        const content = extracts.get(item.title) || cleanSearchSnippet(item.snippet || "");
+        const titleWords = normalizeWords(item.title || "");
+        const contentWords = normalizeWords(content);
+        const matched = searchTerms.filter((word) => titleWords.includes(word) || contentWords.includes(word));
+        const titleMatches = searchTerms.filter((word) => titleWords.includes(word));
+        const exactTitle = searchTerms.every((word) => titleWords.includes(word));
+        const coverage = matched.length / searchTerms.length;
+        return {
+          title: item.title || "Wikipedia result",
+          url: "https://" + language + ".wikipedia.org/wiki/" + encodeURIComponent(String(item.title || "").replace(/ /g, "_")),
+          timestamp: item.timestamp ? new Date(item.timestamp).toISOString().slice(0, 10) : "",
+          content,
+          score: titleMatches.length * 4 + matched.length,
+          exactTitle,
+          matchedCount: matched.length,
+          coverage
+        };
+      }).filter((item) =>
+        item.content.length > 35 &&
+        (item.exactTitle || (
+          item.matchedCount >= Math.min(2, searchTerms.length) &&
+          item.coverage >= (searchTerms.length > 2 ? 0.4 : 0.5)
+        ))
+      ).sort((a, b) => b.score - a.score).slice(0, 2);
     } catch (_) {
       return [];
     }
   }
+
   async function searchChessOpeningStats(question) {
     const match = /(?:\b(?:most|popular|common|frequent|widely used|most played|most used)\b.{0,70}\b(?:opening|openings|defence|defense|first move)\b|\b(?:opening|openings|defence|defense|first move)\b.{0,70}\b(?:popular|common|frequent|most used|most played)\b|\b(?:paling sering|paling banyak|paling populer|sering dipakai|banyak dimainkan)\b.{0,70}\b(?:opening|pembukaan|catur)\b)/i;
     if (!match.test(String(question || ""))) return [];
@@ -655,7 +692,10 @@
     return site.concat(web).filter((item) => item.content.length > 30).slice(0, 4);
   }
 
-  function appendRetrievedSources(reply, retrievedResults) {
+  function appendRetrievedSources(reply, retrievedResults, question) {
+    const queryWords = normalizeWords(question);
+    if (!queryWords.length) return reply;
+
     const sources = [];
     const seen = new Set();
     (retrievedResults || []).forEach((item) => {
@@ -672,11 +712,22 @@
       const isChessStats = host === "api.posira.dev";
       if (!isSitePage && !isWikipedia && !isChessStats) return;
       if (url.protocol !== "https:" && !(isSitePage && url.protocol === "http:")) return;
+
+      const titleWords = normalizeWords(item.title || "");
+      const contentWords = normalizeWords(item.content || "");
+      const matches = queryWords.filter((word) => titleWords.includes(word) || contentWords.includes(word));
+      const fullTitleMatch = queryWords.every((word) => titleWords.includes(word));
+      const coverage = matches.length / queryWords.length;
+      if (!fullTitleMatch && (
+        matches.length < Math.min(2, queryWords.length) ||
+        (queryWords.length > 2 && coverage < 0.4)
+      )) return;
+
       if (seen.has(url.href)) return;
       seen.add(url.href);
       sources.push("• " + String(item.title || "Reference").slice(0, 120) + " — " + url.href);
     });
-    return sources.length ? reply.trim() + "\n\nSources checked:\n" + sources.slice(0, 4).join("\n") : reply;
+    return sources.length ? reply.trim() + "\n\nSources checked:\n" + sources.slice(0, 3).join("\n") : reply;
   }
 
   async function checkLocalServer() {
@@ -699,9 +750,7 @@
     if (activeMode === nextMode) return;
 
     activeMode = nextMode;
-    clearConversation(nextMode === "local"
-      ? "Local mode selected. LocalAi will search public Shiroows pages, relevant references, and safe browser-local memory before answering."
-      : "Production mode selected. This starts a separate conversation; previous Local messages were cleared.");
+    clearConversation("", true);
     updateModeButtons();
 
     if (activeMode === "local") {
@@ -717,8 +766,8 @@
         notice.textContent = "Start llama-server on this computer at 127.0.0.1:8080. Public-page search is ready once the model connects.";
       }
     } else {
-      setStatus("Production mode selected", "pending");
-      notice.textContent = "Messages will use the Shiroows production response service.";
+      setStatus("Production ready", "ready");
+      notice.textContent = "Production assistant ready.";
     }
     input.focus();
   }
@@ -868,7 +917,7 @@
           reply = directAnswer;
         } else {
           reply = await requestLocalReply(localPromptHistory(conversation), rankedKnowledge, siteResults, webResults);
-          reply = appendRetrievedSources(reply, siteResults.concat(webResults));
+          reply = appendRetrievedSources(reply, siteResults.concat(webResults), retrievalQuestion);
         }
       } else {
         const references = buildProductionReferences(siteResults, webResults);
@@ -877,7 +926,7 @@
         });
         if (error) throw error;
         reply = String(data && data.reply || "").trim();
-        reply = appendRetrievedSources(reply, siteResults.concat(webResults));
+        reply = appendRetrievedSources(reply, siteResults.concat(webResults), retrievalQuestion);
       }
 
       waiting.remove();
@@ -978,17 +1027,8 @@
     }
   });
 
-  document.querySelectorAll("[data-prompt]").forEach((button) => {
-    button.addEventListener("click", function () {
-      input.value = button.dataset.prompt || "";
-      countNode.textContent = input.value.length + " / 1200";
-      sendButton.disabled = busy || !input.value.trim();
-      input.focus();
-    });
-  });
-
   $("clearChatButton").addEventListener("click", function () {
-    clearConversation("New chat started. Ask LocalAi about Shiroows, website features, or chess concepts.");
+    clearConversation("", true);
   });
   productionModeButton.addEventListener("click", () => selectMode("production"));
   localModeButton.addEventListener("click", () => selectMode("local"));
