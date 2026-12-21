@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080808">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.discordapp.com https://media.discordapp.net https://woofpetixocdymxxstsc.supabase.co; connect-src 'self' https://woofpetixocdymxxstsc.supabase.co wss://woofpetixocdymxxstsc.supabase.co; font-src 'self' data:; frame-src 'none'; form-action 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.discordapp.com https://media.discordapp.net https://woofpetixocdymxxstsc.supabase.co; connect-src 'self' https://woofpetixocdymxxstsc.supabase.co wss://woofpetixocdymxxstsc.supabase.co; font-src 'self' data:; frame-src 'self'; form-action 'self';">
   <title>Account Settings — Shiroows</title>
   <style>
     :root {
@@ -76,12 +76,24 @@
     :focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; }
     a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { border-radius: 4px; }
 </style>
+  <link rel="stylesheet" href="./site-ui.css">
 </head>
 <body>
-  <header>
+  <header class="site-header">
     <nav class="wrap">
       <a class="brand" href="./index.html">shiroows<span>.</span></a>
-      <a class="back" href="./index.html" data-text="back">← Back to website</a>
+      <div class="nav-right">
+        <nav class="site-primary-links" aria-label="Main website navigation">
+          <a href="./index.html#home">Home</a>
+          <a href="./index.html#projects">Projects</a>
+          <a href="./ai.html">AI</a>
+          <a href="./chess.html">Chess</a>
+          <a href="./index.html#services">Features</a>
+          <a href="./index.html#about">About</a>
+          <a href="./account.html" aria-current="page">Account</a>
+        </nav>
+        <a class="back" href="./index.html" data-text="back">← Back to website</a>
+      </div>
     </nav>
   </header>
   <main class="wrap">
@@ -377,5 +389,6 @@
       });
     })();
   </script>
+  <script src="./assistant-widget.js" defer></script>
 </body>
 </html>
