@@ -40,7 +40,12 @@
     .assistant-id{display:flex;align-items:center;gap:11px;min-width:0}
     .assistant-mark{width:38px;height:38px;display:grid;place-items:center;border:1px solid #46658a;border-radius:11px;background:#13243a;color:#9cc4ff;font-weight:800;letter-spacing:-.04em}
     .assistant-name{font-size:.96rem;font-weight:750}.assistant-sub{display:block;color:var(--muted);font-size:.74rem;font-weight:450}
-    .top-tools{display:flex;gap:7px;align-items:center;flex-wrap:wrap}\n    .mode-controls{display:flex;align-items:center;gap:4px;border:1px solid #45433e;padding:3px}\n    .mode-button{border:1px solid transparent;background:transparent;color:#aaa79f;border-radius:2px;padding:6px 9px;font-size:.72rem}\n    .mode-button:hover{color:#f2f0eb}\n    .mode-button.active{background:#eeeae1;color:#090909;border-color:#eeeae1}\n    .mode-button:focus-visible{outline:2px solid #d5d1c8;outline-offset:2px}
+    .top-tools{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+    .mode-controls{display:flex;align-items:center;gap:4px;border:1px solid #45433e;padding:3px}
+    .mode-button{border:1px solid transparent;background:transparent;color:#aaa79f;border-radius:2px;padding:6px 9px;font-size:.72rem}
+    .mode-button:hover{color:#f2f0eb}
+    .mode-button.active{background:#eeeae1;color:#090909;border-color:#eeeae1}
+    .mode-button:focus-visible{outline:2px solid #d5d1c8;outline-offset:2px}
     .quiet-button{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;padding:7px 10px;font-size:.78rem}
     .quiet-button:hover{border-color:#58769a;color:var(--text)}
     .messages{flex:1;min-height:320px;max-height:540px;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:15px;scroll-behavior:smooth}
@@ -219,6 +224,10 @@
             <div><div class="assistant-name">LocalAi</div><span class="assistant-sub">Assistant</span></div>
           </div>
           <div class="top-tools">
+            <div class="mode-controls" id="modeControls" hidden aria-label="Assistant mode">
+              <button class="mode-button active" id="productionModeButton" type="button" aria-pressed="true">Production</button>
+              <button class="mode-button" id="localModeButton" type="button" aria-pressed="false">Local · Owner</button>
+            </div>
             <button class="quiet-button" id="clearChatButton" type="button">New chat</button>
           </div>
         </div>
