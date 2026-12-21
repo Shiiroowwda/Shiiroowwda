@@ -19,13 +19,15 @@
 .localai-launcher:hover { transform: translateY(-3px); border-color: rgba(231,229,220,.72); background: #24251f; box-shadow: 0 16px 42px rgba(0,0,0,.44); }
 .localai-launcher:focus-visible, .localai-close:focus-visible { outline: 2px solid #deded5; outline-offset: 3px; }
 .localai-launcher-mark {
+  position: relative;
   display: grid; place-items: center; width: 25px; height: 25px;
   border: 1px solid rgba(231,229,220,.38); border-radius: 50%;
   color: #efeee7; font-size: 12px; font-weight: 700;
 }
 .localai-launcher-mark::after {
-  content: ""; position: absolute; width: 5px; height: 5px; margin: 15px 0 0 15px;
-  border-radius: 50%; background: #a9c8a3; box-shadow: 0 0 10px rgba(169,200,163,.6);
+  content: ""; position: absolute; right: -1px; bottom: -1px; width: 6px; height: 6px;
+  border: 1px solid #151611; border-radius: 50%;
+  background: #a9c8a3; box-shadow: 0 0 10px rgba(169,200,163,.6);
 }
 .localai-drawer {
   position: fixed; right: 24px; bottom: 82px; z-index: 999;
