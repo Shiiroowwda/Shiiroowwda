@@ -588,9 +588,57 @@
       return [];
     }
   }
+  async function searchChessOpeningStats(question) {
+    const match = /(?:\b(?:most|popular|common|frequent|widely used|most played|most used)\b.{0,70}\b(?:opening|openings|defence|defense|first move)\b|\b(?:opening|openings|defence|defense|first move)\b.{0,70}\b(?:popular|common|frequent|most used|most played)\b|\b(?:paling sering|paling banyak|paling populer|sering dipakai|banyak dimainkan)\b.{0,70}\b(?:opening|pembukaan|catur)\b)/i;
+    if (!match.test(String(question || ""))) return [];
+
+    const endpoint = new URL("https://api.posira.dev/api/v1/explorer");
+    endpoint.searchParams.set("top_n", "12");
+    try {
+      const response = await fetch(endpoint.href, {
+        method: "GET",
+        cache: "no-store",
+        headers: { Accept: "application/json" },
+        signal: AbortSignal.timeout(7000)
+      });
+      if (!response.ok) return [];
+      const payload = await response.json();
+      const moves = Array.isArray(payload && payload.moves) ? payload.moves : [];
+      const ranked = moves.map((move) => ({
+        san: String(move.san || "Unknown"),
+        games: Number(move.games || 0),
+        whitePct: Number(move.white_pct),
+        drawPct: Number(move.draw_pct),
+        blackPct: Number(move.black_pct)
+      })).filter((move) => move.games > 0).sort((a, b) => b.games - a.games).slice(0, 8);
+      if (!ranked.length) return [];
+      const totalGames = Number(payload.total_games || 0);
+      const summary = ranked.map((move, index) =>
+        (index + 1) + ". " + move.san + " — " + move.games.toLocaleString("en") +
+        " games" + (totalGames > 0 ? " (" + (move.games / totalGames * 100).toFixed(1) + "%)" : "") +
+        (Number.isFinite(move.whitePct) && Number.isFinite(move.drawPct) && Number.isFinite(move.blackPct)
+          ? "; White " + (move.whitePct * 100).toFixed(1) + "%, draws " +
+            (move.drawPct * 100).toFixed(1) + "%, Black " + (move.blackPct * 100).toFixed(1) + "%"
+          : "")
+      ).join("\n");
+      return [{
+        title: "Posira chess opening explorer — starting-position move statistics",
+        url: endpoint.href,
+        timestamp: new Date().toISOString().slice(0, 10),
+        content: "Live aggregate game counts from the Posira opening database. The query starts from the initial chess position, so these are first moves, not a ranking of named opening variations. Total games in this response: " + (totalGames || "not supplied") + ". The most common first moves are:\n" + summary
+      }];
+    } catch (_) {
+      return [];
+    }
+  }
+
   async function searchExternalKnowledge(question) {
     if (isGreeting(question) || isShiroowsQuestion(question)) return [];
-    return await searchWikipedia(question);
+    const [articles, chessStats] = await Promise.all([
+      searchWikipedia(question),
+      searchChessOpeningStats(question)
+    ]);
+    return articles.concat(chessStats).slice(0, 4);
   }
 
   function buildProductionReferences(siteResults, webResults) {
