@@ -166,7 +166,7 @@
 
   function buildFollowUpSearchQuestion(question) {
     const text = String(question || "").trim();
-    const sideFollowUp = text.match(/^(?:(?:and|but)\\s+)?(?:(?:how|what)\\s+about\\s+)?(?:playing\\s+)?(black|white)\\??$/i);
+    const sideFollowUp = text.match(/^(?:(?:and|but)\s+)?(?:(?:how|what)\s+about\s+)?(?:playing\s+)?(black|white)\\??$/i);
     if (!sideFollowUp) return text;
 
     const previousUser = conversation.slice(0, -1).reverse().find((item) =>
