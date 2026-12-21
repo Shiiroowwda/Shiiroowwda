@@ -366,6 +366,17 @@
       const titlePhrase = String(entry.title || "").toLowerCase();
       if (phrase && titlePhrase && (phrase.includes(titlePhrase) || titlePhrase.includes(phrase))) score += 2;
       score += Math.min(matched.size, 4) * 0.15;
+
+      // Topic intent outranks generic words such as "best", "chess", or "opening".
+      if (/\\b(opening|openings|defence|defense|sicilian|caro.?kann|queen.?s gambit|king.?s indian)\\b/i.test(question)) {
+        if (/\\bblack\\b/i.test(question) && entry.id === "black-opening-recommendation") score += 8;
+        if (/\\bwhite\\b/i.test(question) && entry.id === "white-opening-recommendation") score += 8;
+      }
+      if (/\\b(strategy|strategies|plan|plans|playing)\\b/i.test(question)) {
+        if (/\\bblack\\b/i.test(question) && entry.id === "black-chess-strategy") score += 8;
+        if (/\\bwhite\\b/i.test(question) && entry.id === "white-chess-strategy") score += 8;
+      }
+      if (entry.ownerNote && matched.size > 0) score += 5;
       return { entry, score, matches: matched.size };
     }).filter((item) => item.score >= 1.7 && item.matches >= 1);
 
