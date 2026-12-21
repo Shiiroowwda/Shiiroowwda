@@ -44,6 +44,7 @@
     "You are a generative assistant: use your general knowledge and reasoning to answer ordinary questions. Retrieved references are evidence and context, not a fixed answer database.",
     "Before answering, use the relevant REFERENCE CONTEXT supplied with the request. Combine sources with your own explanation; do not copy a reference blindly.",
     "For questions about Shiroows, its people, project status, account features, or dashboard capabilities, state only facts supported by the public-site context or saved owner memory. If no source supports a specific Shiroows fact, say that it is not confirmed on the public site.",
+    "For an opening popularity or frequency ranking, do not guess from an opening's reputation or from a general encyclopedia article. Only state a ranking when a retrieved source provides relevant game counts or a clearly defined dataset; otherwise say the current search did not verify a reliable ranking.",
     "For general factual questions, use relevant public web references supplied with the request when available. Search results are evidence, not final answers: synthesize them with your own explanation, compare conflicting claims, and do not make up missing details.",
     "The available public search sources are Wikipedia and the Lichess Opening Explorer for opening-frequency questions. Do not describe this as a complete search of the entire internet. For popularity statistics, state the dataset and its limitations; first-move frequency is not the same as a ranking of named openings.",
     "When a retrieved reference includes a source URL, mention the source and clearly qualify any statistics by platform, sample, and date. Do not imply an opening ranking is universal.",
@@ -120,7 +121,7 @@
 
   function isSensitiveMemoryText(value) {
     const text = String(value || "");
-    return /\b(?:password|passcode|api[\s_-]?key|access token|refresh token|private key|secret|credential|email|phone|telephone|address|birthday|date of birth|medical|health record|bank|payment|discord id|user id|ip address|private message|direct messages?|private channel|member (?:data|list|information)|moderation logs?|staff schedules?|account records?|authentication records?|saved chess games?|session cookie|confidential|school address|my name is|my age is)\b/i.test(text) ||
+    return /\b(?:password|passcode|api[\s_-]?key|access token|refresh token|private key|secret|credential|email|phone|telephone|address|birthday|date of birth|age|aged|born|school|classmate|student|family|friend|relative|parent|sibling|medical|health record|bank|payment|discord id|user id|ip address|private message|direct messages?|private channel|member (?:data|list|information)|moderation logs?|staff schedules?|account records?|authentication records?|saved chess games?|session cookie|confidential|my name is|my age is)\b/i.test(text) ||
       /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(text) ||
       /(?:\+?\d[\d ()-]{8,}\d)/.test(text) ||
       /\b(?:password|token|secret|api[_ -]?key)\s*[:=]/i.test(text);
@@ -546,71 +547,50 @@
       if (!response.ok) return [];
       const payload = await response.json();
       const matches = payload && payload.query && Array.isArray(payload.query.search)
-        ? payload.query.search
+        ? payload.query.search.slice(0, 3)
         : [];
-      return matches.slice(0, 3).map((item) => ({
+      if (!matches.length) return [];
+
+      let extracts = new Map();
+      try {
+        const extractParams = new URLSearchParams({
+          action: "query",
+          prop: "extracts",
+          exintro: "1",
+          explaintext: "1",
+          exchars: "950",
+          titles: matches.map((item) => item.title).join("|"),
+          format: "json",
+          origin: "*"
+        });
+        const extractResponse = await fetch(endpoint + "?" + extractParams.toString(), {
+          method: "GET",
+          cache: "no-store",
+          headers: { Accept: "application/json" },
+          signal: AbortSignal.timeout(6500)
+        });
+        if (extractResponse.ok) {
+          const extractPayload = await extractResponse.json();
+          const pages = extractPayload && extractPayload.query && extractPayload.query.pages
+            ? Object.values(extractPayload.query.pages)
+            : [];
+          extracts = new Map(pages.map((page) => [page.title, cleanSearchSnippet(page.extract || "")]));
+        }
+      } catch (_) {}
+
+      return matches.map((item) => ({
         title: item.title || "Wikipedia result",
         url: "https://" + language + ".wikipedia.org/wiki/" + encodeURIComponent(String(item.title || "").replace(/ /g, "_")),
         timestamp: item.timestamp ? new Date(item.timestamp).toISOString().slice(0, 10) : "",
-        content: cleanSearchSnippet(item.snippet || "")
+        content: extracts.get(item.title) || cleanSearchSnippet(item.snippet || "")
       })).filter((item) => item.content.length > 35);
     } catch (_) {
       return [];
     }
   }
-
-  async function searchLichessOpeningStats(question) {
-    const popularOpeningQuestion = /(?:\b(?:most|popular|common|frequent|widely used|most played|most used)\b.{0,70}\b(?:opening|openings|defence|defense|first move)\b|\b(?:opening|openings|defence|defense|first move)\b.{0,70}\b(?:popular|common|frequent|most used|most played)\b|\b(?:paling sering|paling banyak|paling populer|sering dipakai|banyak dimainkan)\b.{0,70}\b(?:opening|pembukaan|catur)\b)/i;
-    if (!popularOpeningQuestion.test(String(question || ""))) return [];
-
-    const endpoint = new URL("https://explorer.lichess.ovh/lichess");
-    endpoint.searchParams.set("variant", "standard");
-    endpoint.searchParams.set("fen", "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
-    endpoint.searchParams.set("moves", "8");
-    endpoint.searchParams.set("topGames", "0");
-    endpoint.searchParams.set("recentGames", "0");
-    try {
-      const response = await fetch(endpoint.href, {
-        method: "GET",
-        cache: "no-store",
-        headers: { Accept: "application/json" },
-        signal: AbortSignal.timeout(6500)
-      });
-      if (!response.ok) return [];
-      const payload = await response.json();
-      const moves = Array.isArray(payload && payload.moves) ? payload.moves : [];
-      const ranked = moves.map((move) => ({
-        san: String(move.san || move.uci || "Unknown"),
-        games: Number(move.white || 0) + Number(move.draws || 0) + Number(move.black || 0),
-        white: Number(move.white || 0),
-        draws: Number(move.draws || 0),
-        black: Number(move.black || 0)
-      })).filter((move) => move.games > 0).sort((a, b) => b.games - a.games).slice(0, 6);
-      if (!ranked.length) return [];
-      const summary = ranked.map((move, index) =>
-        (index + 1) + ". " + move.san + " — " + move.games.toLocaleString("en") +
-        " games (White wins " + move.white.toLocaleString("en") +
-        ", draws " + move.draws.toLocaleString("en") +
-        ", Black wins " + move.black.toLocaleString("en") + ")"
-      ).join("\n");
-      return [{
-        title: "Lichess Opening Explorer — standard chess first-move statistics",
-        url: endpoint.href,
-        timestamp: new Date().toISOString().slice(0, 10),
-        content: "Live aggregate counts returned by the public Lichess opening database for the initial position. This ranks first moves only, not named opening variations, and represents Lichess games rather than every chess game worldwide. Top first moves:\n" + summary
-      }];
-    } catch (_) {
-      return [];
-    }
-  }
-
   async function searchExternalKnowledge(question) {
     if (isGreeting(question) || isShiroowsQuestion(question)) return [];
-    const results = await Promise.all([
-      searchWikipedia(question),
-      searchLichessOpeningStats(question)
-    ]);
-    return results.flat().slice(0, 4);
+    return await searchWikipedia(question);
   }
 
   function buildProductionReferences(siteResults, webResults) {
