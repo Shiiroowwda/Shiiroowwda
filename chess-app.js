@@ -1381,6 +1381,7 @@ async function init() {
   $("analysisProgress").hidden = true;
   $("engineStatus").textContent = "Engine not loaded";
   void updateBrowserDiagnostics();
+  window.addEventListener("load", updateBrowserDiagnostics, { once: true });
   if (!supabase) {
     setStatus("Database connection is unavailable. You can still import PGN files for this session.", "warning");
     renderConnection();
