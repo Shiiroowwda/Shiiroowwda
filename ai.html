@@ -249,18 +249,18 @@
         </div>
 
         <div class="teach-tools" id="teachTools" hidden>
-          <button class="quiet-button" id="teachButton" type="button">Teach LocalAi</button>
+          <button class="quiet-button" id="teachButton" type="button">Manage notes</button>
           <span class="teach-tools-note" id="learnedNotesCount">0 saved notes</span>
         </div>
         <section class="teach-panel" id="teachPanel" hidden aria-label="Teach LocalAi">
-          <div class="teach-panel-title">Owner-approved knowledge</div>
+          <div class="teach-panel-title">Saved owner knowledge</div>
           <input class="teach-input" id="teachTitle" maxlength="80" placeholder="Topic (for example: Shiroows roadmap)" aria-label="Knowledge title">
           <textarea class="teach-textarea" id="teachContent" maxlength="700" placeholder="Write the fact LocalAi should remember…" aria-label="Knowledge note"></textarea>
           <div class="teach-actions">
             <button class="send-button" id="saveTeachButton" type="button">Save note</button>
             <button class="quiet-button" id="cancelTeachButton" type="button">Close</button>
           </div>
-          <p class="teach-help">Notes are saved only in this browser. LocalAi uses them as reference when a question matches; this does not retrain the model.</p>
+          <p class="teach-help">Use “Remember this:” or “Correction:” directly in chat to teach LocalAi. Notes are saved only in this browser; this does not retrain the model.</p>
           <div class="teach-note-list" id="teachNoteList"></div>
         </section>
 
