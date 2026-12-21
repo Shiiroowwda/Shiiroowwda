@@ -408,7 +408,7 @@
       font-size:.61rem; letter-spacing:.14em;
     }
     .profile-slide-hint { display:none; }
-    .profile-slides { position:relative; min-height:286px; }
+    .profile-slides { position:relative; min-height:304px; }
     .profile-slide {
       position:absolute; inset:0; opacity:0; visibility:hidden;
       transform:translateX(16px); filter:blur(1px);
@@ -423,6 +423,7 @@
     .profile-slide[data-direction="previous"].is-active { transform:translateX(0); }
     .profile-slide[data-direction="next"] { transform:translateX(16px); }
     .profile-slide[data-direction="next"].is-active { transform:translateX(0); }
+    .workflow-mark { display:grid; place-items:center; width:72px; height:72px; border:1px solid #53594a; border-radius:19px; color:#d9ddcf; background:linear-gradient(145deg,#292d23,#171914); font-size:1.05rem; font-weight:750; letter-spacing:.08em; }
     .profile-identity { gap:17px; min-height:84px; }
     .avatar-wrap { width:84px; height:84px; flex-basis:84px; }
     .owner-avatar,.owner-avatar-fallback { width:72px; height:72px; border-radius:19px; }
@@ -475,7 +476,7 @@
     @media(max-width:650px) {
       .hero { grid-template-columns:1fr; gap:36px; }
       .profile { max-width:100%; margin:0; padding:22px 20px 18px; }
-      .profile-slides { min-height:270px; }
+      .profile-slides { min-height:292px; }
       .profile-identity { gap:14px; }
       #services .card { padding:22px 0; }
       #services .service-tags { gap:7px; }
@@ -613,8 +614,8 @@
           <a class="text-link" href="#about" data-text="aboutMe">A little about me ↗</a>
         </div>
       </div>
-      <aside class="profile" aria-label="People behind Shiroows">
-        <div class="profile-topline"><span>PEOPLE BEHIND SHIROOWS</span></div>
+      <aside class="profile" aria-label="Shiroows team and workflow">
+        <div class="profile-topline"><span>TEAM &amp; WORKFLOW</span></div>
 
         <div class="profile-slides" id="profileSlides" aria-live="polite">
           <article class="profile-slide is-active" data-profile-slide="0">
@@ -630,10 +631,10 @@
                 <span class="profile-source" id="ownerProfileSource">Discord profile</span>
               </div>
             </div>
-            <p class="profile-role">Founder · Project direction</p>
+            <p class="profile-role">Founder &amp; Developer</p>
             <div class="profile-note">
-              <span class="note-label">WHAT I DO</span>
-              <p>Ideas, design, website and the direction of Shiroows.</p>
+              <span class="note-label">PROJECT CONTRIBUTION</span>
+              <p>I build and maintain the website, shape new features, and guide the overall direction of Shiroows.</p>
             </div>
             <a class="profile-discord-link" id="ownerDiscordLink" href="https://discord.com/users/1347469355062919278" target="_blank" rel="noopener noreferrer">View Discord profile ↗</a>
           </article>
@@ -651,20 +652,37 @@
                 <span class="profile-source" id="zaderoithProfileSource">Discord profile</span>
               </div>
             </div>
-            <p class="profile-role">Developer · Coding and English</p>
+            <p class="profile-role">Developer · Technical support</p>
             <div class="profile-note">
-              <span class="note-label">WHAT HE DOES</span>
-              <p>Helps with coding, technical ideas and English writing.</p>
+              <span class="note-label">PROJECT CONTRIBUTION</span>
+              <p>Contributes to development, helps solve technical issues, and reviews English copy.</p>
             </div>
             <a class="profile-discord-link" id="zaderoithDiscordLink" href="https://discord.com/users/1287292316410712109" target="_blank" rel="noopener noreferrer">View Discord profile ↗</a>
           </article>
         </div>
+
+          <article class="profile-slide" data-profile-slide="2" aria-hidden="true" inert>
+            <div class="profile-identity">
+              <div class="avatar-wrap"><div class="workflow-mark" aria-hidden="true">AI</div></div>
+              <div class="profile-person-copy">
+                <h2>AI-assisted UI</h2>
+                <p>Design exploration</p>
+                <span class="profile-source">ChatGPT · AI tools</span>
+              </div>
+            </div>
+            <p class="profile-role">UI concepts · Prototyping</p>
+            <div class="profile-note">
+              <span class="note-label">DESIGN PROCESS</span>
+              <p>Some early interface ideas and prototypes are explored with ChatGPT, then reviewed, refined, and implemented by the team.</p>
+            </div>
+          </article>
 
         <div class="profile-controls" aria-label="Team profile controls">
           <button class="profile-arrow" id="profilePrevious" type="button" aria-label="Previous profile" disabled>←</button>
           <div class="profile-dots">
             <button class="profile-dot is-active" type="button" data-profile-index="0" aria-label="Show Locally profile" aria-pressed="true"></button>
             <button class="profile-dot" type="button" data-profile-index="1" aria-label="Show Zaderoith profile" aria-pressed="false"></button>
+            <button class="profile-dot" type="button" data-profile-index="2" aria-label="Show AI-assisted UI process" aria-pressed="false"></button>
           </div>
           <button class="profile-arrow" id="profileNext" type="button" aria-label="Next profile">→</button>
         </div>
