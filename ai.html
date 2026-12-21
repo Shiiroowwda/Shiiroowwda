@@ -336,8 +336,8 @@ In Local · Owner mode, I can automatically remember selected safe project facts
       <aside class="side-panel" aria-label="LocalAi information">
         <section class="side-section">
           <h2>What it knows</h2>
-          <p>LocalAi searches public Shiroows pages and selected public web sources. Wikipedia article search provides public reference material for general questions. The local model reads the relevant excerpts, combines them with its own general knowledge, and writes the reply. The local model reads those references, combines relevant evidence with its general knowledge, and writes its own answer.</p>
-          <div class="tag-row"><span class="tag">Shiroows pages</span><span class="tag">Wikipedia search</span><span class="tag">AI reasoning</span><span class="tag">Local memory</span></div>
+          <p>LocalAi searches public Shiroows pages and selected public sources. Wikipedia provides article references for general questions; Posira provides live chess opening-frequency data from its indexed game database. The local model reads the relevant results, combines them with its own reasoning, and writes the answer. The local model reads those references, combines relevant evidence with its general knowledge, and writes its own answer.</p>
+          <div class="tag-row"><span class="tag">Shiroows pages</span><span class="tag">Wikipedia</span><span class="tag">Chess statistics</span><span class="tag">AI reasoning</span></div>
         </section>
         <section class="side-section">
           <h2>How it learns</h2>
@@ -360,8 +360,8 @@ In Local · Owner mode, I can automatically remember selected safe project facts
         <section class="side-section">
           <h2>Current limits</h2>
           <ul>
-            <li>Public web retrieval currently searches Wikipedia articles; it is not a full-web search engine, and some topics may have no relevant result.</li>
-            <li>Do not treat an encyclopedia article or a small sample as proof of the most-played opening. LocalAi must only state a ranking when a relevant source includes a clearly defined dataset and comparable counts.</li>
+            <li>General web references currently come from Wikipedia article search, while opening-popularity questions use Posira's public chess opening explorer. This is not a full-web search engine, and some topics may have no relevant result.</li>
+            <li>Chess opening counts depend on the provider's indexed games and filters. LocalAi must describe the dataset and distinguish a popular first move (such as 1.e4) from a named opening variation.</li>
             <li>The small local Qwen model can misunderstand sources or produce inaccurate answers. Check cited sources for important claims.</li>
             <li>It cannot change website settings, moderate Discord, access private accounts, or analyse a live chess position from this chat.</li>
           </ul>
