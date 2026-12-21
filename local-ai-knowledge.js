@@ -481,7 +481,7 @@
       "owner",
       "localai"
     ],
-    "content": "In Local · Owner mode, the website owner can teach LocalAi directly in the chat by sending a message that begins with “Remember this:” or “Correction:”. LocalAi saves the supplied fact as an owner-approved reference note in this browser, then retrieves it when a later question matches. The owner can review or remove notes in the Teach LocalAi panel. This is browser-local retrieval memory, not automatic learning from every message, model training, or fine-tuning. Notes do not sync to other devices or apply to Production mode.",
+    "content": "In Local · Owner mode, LocalAi can automatically remember selected safe project facts, corrections, and preferences shared in chat. It does not treat questions, casual conversation, or guesses as facts. Memory is stored in this browser, can be reviewed or removed in the memory panel, and is retrieved as context for relevant questions. This is not model training or fine-tuning and does not sync to other devices or Production mode.",
     "direct": true
   },
   {
@@ -579,5 +579,28 @@
     "content": "There is no universally best opening for White. For a newer player, 1.e4 followed by the Italian Game (1.e4 e5 2.Nf3 Nc6 3.Bc4) teaches development, centre control, and attacking ideas. 1.d4 followed by a simple Queen's Pawn setup is another sound approach. Choose an opening you understand and learn its plans rather than memorising traps.",
     "direct": true
   }
-];
+  ,
+  {
+    "id": "chess-most-common-openings",
+    "title": "Most common chess openings in Chess.com statistics",
+    "keywords": [
+      "most used opening",
+      "most common opening",
+      "most popular opening",
+      "opening popularity",
+      "opening frequency",
+      "opening statistics",
+      "most played",
+      "chess openings",
+      "queen pawn",
+      "king pawn",
+      "french defense",
+      "scandinavian defense",
+      "sicilian defense"
+    ],
+    "content": "A Chess.com statistics page titled Chess Stats, checked on December 21, 2026, lists these most common openings on Chess.com in this order: Queen's Pawn Opening (1.d4), King's Pawn Opening (1.e4), French Defense (1.e4 e6), Scandinavian Defense (1.e4 d5), Sicilian Defense (1.e4 c5), Caro-Kann Defense (1.e4 c6), then Italian Game (1.e4 e5 2.Nf3 Nc6 3.Bc4). This ranking is specific to the Chess.com data presented on that page; it is not a universal ranking across every chess platform, rating level, or time control. Source: https://www.chess.com/terms/chess-stats",
+    "source": "https://www.chess.com/terms/chess-stats",
+    "direct": false
+  }
+]; 
 })();
