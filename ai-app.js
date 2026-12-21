@@ -106,36 +106,36 @@
 
   function isSensitiveMemoryText(value) {
     const text = String(value || "");
-    return /\\b(?:password|passcode|api[\\s_-]?key|access token|refresh token|private key|secret|credential|email|phone|telephone|home address|street address|birthday|date of birth|medical|health record|bank|payment|discord id|user id|ip address|private message|dm|school address|my name is|my age is)\\b/i.test(text) ||
-      /[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/i.test(text) ||
-      /(?:\\+?\\d[\\d ()-]{8,}\\d)/.test(text) ||
-      /\\b(?:password|token|secret|api[_ -]?key)\\s*[:=]/i.test(text);
+    return /\b(?:password|passcode|api[\s_-]?key|access token|refresh token|private key|secret|credential|email|phone|telephone|home address|street address|birthday|date of birth|medical|health record|bank|payment|discord id|user id|ip address|private message|dm|school address|my name is|my age is)\b/i.test(text) ||
+      /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(text) ||
+      /(?:\+?\d[\d ()-]{8,}\d)/.test(text) ||
+      /\b(?:password|token|secret|api[_ -]?key)\s*[:=]/i.test(text);
   }
 
   function extractAutomaticLearning(message) {
     const raw = String(message || "").trim();
     if (raw.length < 18 || raw.length > MAX_NOTE_CONTENT || raw.includes("?") || isGreeting(raw) || parseLearningInstruction(raw)) return null;
-    if (/^(?:what|who|when|where|why|how|can|could|should|does|do|is|are|apa|siapa|kapan|dimana|kenapa|bagaimana)\\b/i.test(raw)) return null;
+    if (/^(?:what|who|when|where|why|how|can|could|should|does|do|is|are|apa|siapa|kapan|dimana|kenapa|bagaimana)\b/i.test(raw)) return null;
     if (isSensitiveMemoryText(raw)) return null;
 
-    const correction = raw.match(/^(?:actually[,;:]?|correction[,;:]?|no[,;:]?|that's wrong[,;:]?|the correct (?:fact|version) is)\\s*([\\s\\S]{12,})$/i);
+    const correction = raw.match(/^(?:actually[,;:]?|correction[,;:]?|no[,;:]?|that's wrong[,;:]?|the correct (?:fact|version) is)\s*([\s\S]{12,})$/i);
     if (correction) {
       const content = correction[1].trim();
       const title = inferNoteTitle(content);
       return title && content.length >= 18 ? { title, content } : null;
     }
 
-    const relation = raw.match(/^(.{2,70}?)\\s+(?:is|are|means|refers to|stands for|adalah|merupakan|yaitu)\\s+(.{12,})$/i);
-    if (relation && !/^(?:it|this|that|there|he|she|they|i|we|you)\\b/i.test(relation[1].trim())) {
+    const relation = raw.match(/^(.{2,70}?)\s+(?:is|are|means|refers to|stands for|adalah|merupakan|yaitu)\s+(.{12,})$/i);
+    if (relation && !/^(?:it|this|that|there|he|she|they|i|we|you)\b/i.test(relation[1].trim())) {
       return { title: relation[1].trim().slice(0, MAX_NOTE_TITLE), content: raw };
     }
 
-    const preference = raw.match(/^(?:i|we|aku|gw|gue)\\s+(?:prefer|like|usually use|use|want|am building|are building|lebih suka|suka|biasanya pakai|ingin|sedang membuat)\\s+([\\s\\S]{12,})$/i);
+    const preference = raw.match(/^(?:i|we|aku|gw|gue)\s+(?:prefer|like|usually use|use|want|am building|are building|lebih suka|suka|biasanya pakai|ingin|sedang membuat)\s+([\s\S]{12,})$/i);
     if (preference) {
       return { title: "Owner preference", content: raw };
     }
 
-    const projectFact = raw.match(/^(?:for shiroows|on this website|the shiroows website|the dashboard|chess analytics|untuk shiroows|di website ini)\\s*[:,]?\\s*([\\s\\S]{15,})$/i);
+    const projectFact = raw.match(/^(?:for shiroows|on this website|the shiroows website|the dashboard|chess analytics|untuk shiroows|di website ini)\s*[:,]?\s*([\s\S]{15,})$/i);
     if (projectFact) {
       return { title: inferNoteTitle(projectFact[1]), content: raw };
     }
@@ -174,6 +174,9 @@
     const pair = raw.match(/^([^:=\n]{2,80})\s*[:=]\s*([\s\S]+)$/);
     const title = (pair ? pair[1] : inferNoteTitle(raw)).trim().slice(0, MAX_NOTE_TITLE);
     const content = (pair ? pair[2] : raw).trim();
+    if (isSensitiveMemoryText(content)) {
+      return { error: "I can't save private or sensitive information. Use public project facts or general learning notes instead." };
+    }
     if (!title || content.length < 8 || content.length > MAX_NOTE_CONTENT) {
       return { error: "A saved note needs a clear fact between 8 and 700 characters. Try “Remember this: [fact]” or “Correction: [correct fact]”." };
     }
@@ -438,13 +441,14 @@
   }
 
   function buildLocalContext(ranked, siteResults) {
-    const knowledge = ranked.map((item, index) =>
+    const knowledge = ranked.slice(0, 3).map((item, index) =>
       "[Reference " + (index + 1) + "] " + item.entry.title + "\n" + item.entry.content
     );
-    const website = (siteResults || []).map((item, index) =>
+    const website = (siteResults || []).slice(0, 3).map((item, index) =>
       "[Public website result " + (index + 1) + "] " + item.title + " (" + item.url + ")\n" + item.content
     );
-    return knowledge.concat(website).join("\n\n");
+    // Keep the prompt small enough for the lightweight 2k-context local model.
+    return knowledge.concat(website).join("\n\n").slice(0, 2200);
   }
 
   async function searchPublicSite(question) {
@@ -467,7 +471,7 @@
         const parsed = new DOMParser().parseFromString(markup, "text/html");
         parsed.querySelectorAll("script,style,noscript,header,footer,nav,form,button,input,textarea,select,svg,[hidden],.sidebar,.topbar").forEach((node) => node.remove());
         return Array.from(parsed.querySelectorAll("h1,h2,h3,h4,p,li,.eyebrow,.project-state,.feature-title"))
-          .map((node) => node.textContent.replace(/\\s+/g, " ").trim())
+          .map((node) => node.textContent.replace(/\s+/g, " ").trim())
           .filter((text) => text.length >= 24 && text.length <= 520)
           .map((content) => ({ title: page.title, url: page.path, content }));
       } catch (_) {
@@ -714,6 +718,10 @@
     const content = teachContent.value.trim();
     if (!title || !content) {
       notice.textContent = "Add both a short title and the fact LocalAi should remember.";
+      return;
+    }
+    if (isSensitiveMemoryText(title + " " + content)) {
+      notice.textContent = "Private or sensitive information cannot be saved in LocalAi memory.";
       return;
     }
     if (title.length > MAX_NOTE_TITLE || content.length > MAX_NOTE_CONTENT) {
