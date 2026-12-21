@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080808">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.discordapp.com https://media.discordapp.net https://woofpetixocdymxxstsc.supabase.co; connect-src 'self' https://woofpetixocdymxxstsc.supabase.co wss://woofpetixocdymxxstsc.supabase.co; font-src 'self' data:; frame-src 'none'; form-action 'self';">
+  <title>Account Settings — Shiroows</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg:#0b1020; --surface:#111a2b; --surface2:#162238; --line:#29374e;
+      --text:#f2f5fa; --muted:#a4b0c2; --accent:#79aaff; --blue:#4b8df5;
+      --danger:#ff8585; --radius:15px; --width:760px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:15px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    a{color:inherit;text-decoration:none}
+    button,select,input{font:inherit}
+    .wrap{width:min(var(--width),calc(100% - 34px));margin:auto}
+    header{border-bottom:1px solid var(--line)}
+    nav{min-height:68px;display:flex;justify-content:space-between;align-items:center;gap:15px}
+    .brand{font-size:1.15rem;font-weight:800;letter-spacing:-.04em}.brand span{color:var(--accent)}
+    .back{color:var(--muted);font-size:.9rem}
+    main{padding:55px 0 75px}
+    .eyebrow{color:var(--accent);font-size:.78rem;font-weight:750;text-transform:uppercase;letter-spacing:.08em}
+    h1{font-size:clamp(2.2rem,6vw,3.4rem);letter-spacing:-.06em;line-height:1.1;margin:8px 0}
+    .intro{color:var(--muted);margin:0 0 25px}
+    .panel{padding:22px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin-top:14px}
+    .panel h2{font-size:1.05rem;margin:0 0 15px}
+    .profile{display:flex;align-items:center;gap:15px}
+    .avatar{width:76px;height:76px;flex:none;object-fit:cover;border-radius:19px;background:var(--surface2);border:1px solid var(--line)}
+    .avatar-fallback{display:grid;place-items:center;font-size:1.7rem;font-weight:750}
+    .profile-name{font-weight:750;font-size:1.1rem}.muted{color:var(--muted);font-size:.88rem}
+    .fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .field{display:grid;gap:7px;margin:13px 0}
+    .field label{font-size:.84rem;color:var(--muted)}
+    .field input{width:100%;padding:11px 12px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:9px;outline:none}
+    .field input:focus{border-color:var(--accent)}
+    .field small{color:var(--muted);font-size:.77rem}
+    .actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+    .btn{min-height:40px;padding:9px 14px;border-radius:9px;color:var(--text);background:var(--surface2);border:1px solid var(--line);cursor:pointer}
+    .btn.primary{background:var(--blue);color:#081426;border-color:var(--blue);font-weight:700}
+    .btn.danger{color:#ffc2c2;border-color:#623b43;background:#311c28}
+    .btn:disabled{opacity:.6;cursor:wait}
+    .message{min-height:1.3em;margin:11px 0 0;color:var(--muted);font-size:.84rem;overflow-wrap:anywhere}
+    .details{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:18px}
+    .detail{padding:11px 12px;background:var(--bg);border:1px solid var(--line);border-radius:9px;min-width:0}
+    .detail-label{color:var(--muted);font-size:.74rem}.detail-value{overflow-wrap:anywhere;font-size:.86rem}
+    [hidden]{display:none!important}
+    footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:22px 0 32px;border-top:1px solid var(--line);color:var(--muted);font-size:.82rem}
+    @media(max-width:600px){.wrap{width:min(var(--width),calc(100% - 26px))}main{padding-top:40px}.panel{padding:17px}.fields,.details{grid-template-columns:1fr}}
+  
+    :root {
+      color-scheme: dark;
+      --bg:#080808; --surface:#111111; --surface2:#191919; --line:#383838;
+      --text:#ffffff; --muted:#a0a0a0; --accent:#ffffff; --blue:#ffffff;
+      --danger:#bcbcbc; --radius:14px; --width:760px;
+    }
+    body { background:#080808; color:#ffffff; }
+    header { border-color:#383838; }
+    .brand span,.eyebrow { color:#ffffff; }
+    .panel { background:#111111; border-color:#383838; }
+    .field input,.detail { background:#0b0b0b; border-color:#383838; }
+    .field input:focus { border-color:#ffffff; }
+    .btn { color:#ffffff; background:#0b0b0b; border:1px solid #ffffff; }
+    .btn.primary { color:#080808; background:#ffffff; border-color:#ffffff; }
+    .btn.primary:hover { color:#080808; background:#dedede; border-color:#dedede; }
+    .btn.danger { color:#ffffff; background:#111111; border-color:#ffffff; }
+    .btn:not(.primary):hover { background:#191919; border-color:#ffffff; }
+    .avatar { background:#191919; border-color:#555555; }
+
+  
+    /* Keyboard focus: maintain a visible, high-contrast outline in the monochrome theme. */
+    :focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { border-radius: 4px; }
+</style>
+</head>
+<body>
+  <header>
+    <nav class="wrap">
+      <a class="brand" href="./index.html">shiroows<span>.</span></a>
+      <a class="back" href="./index.html" data-text="back">← Back to website</a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <div class="eyebrow" data-text="eyebrow">Personal account</div>
+    <h1 data-text="title">Account settings</h1>
+    <p class="intro" data-text="intro">Manage the Discord profile and session connected to Shiroows.</p>
+
+    <section class="panel" id="loadingPanel" aria-live="polite" data-text="loading">Checking session...</section>
+
+    <section class="panel" id="signedOutPanel" hidden>
+      <h2 data-text="signedOutTitle">Not signed in</h2>
+      <p class="muted" data-text="signedOutDescription">Sign in with Discord from the homepage to open account settings.</p>
+      <a class="btn primary" href="./index.html" data-text="goHome">Back to home</a>
+    </section>
+
+    <section class="panel" id="accountPanel" hidden>
+      <h2 data-text="connectedAccount">Connected account</h2>
+      <div class="profile">
+        <img class="avatar" id="userAvatar" alt="Discord profile picture" hidden>
+        <div class="avatar avatar-fallback" id="avatarFallback">?</div>
+        <div><div class="profile-name" id="displayName">Discord account</div><div class="muted" id="username">Discord</div></div>
+      </div>
+
+      <div class="details">
+        <div class="detail"><div class="detail-label" data-text="provider">Login provider</div><div class="detail-value">Discord</div></div>
+        <div class="detail"><div class="detail-label" data-text="userId">User ID</div><div class="detail-value" id="supabaseId">—</div></div>
+        <div class="detail"><div class="detail-label" data-text="created">Account created</div><div class="detail-value" id="createdAt">—</div></div>
+        <div class="detail"><div class="detail-label" data-text="lastSignIn">Last sign-in</div><div class="detail-value" id="lastSignIn">—</div></div>
+      </div>
+
+      <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+      <h2 data-text="profileSettings">Website profile settings</h2>
+      <form id="profileForm">
+        <div class="fields">
+          <div class="field">
+            <label for="displayNameInput" data-text="displayNameLabel">Display name</label>
+            <input id="displayNameInput" maxlength="32" autocomplete="nickname" placeholder="Your display name">
+            <small data-text="displayNameHelp">Leave blank to use your Discord name.</small>
+          </div>
+          <div class="field">
+            <label for="avatarFile" data-text="avatarLabel">Profile picture</label>
+            <input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp">
+            <small data-text="avatarHelp">PNG, JPG, or WebP. Maximum 2 MB.</small>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="saveButton" type="submit" data-text="save">Save changes</button>
+          <button class="btn" id="resetAvatarButton" type="button" data-text="useDiscord">Use Discord picture</button>
+        </div>
+        <p class="message" id="profileMessage" role="status" aria-live="polite"></p>
+      </form>
+
+      <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+      <h2 data-text="session">Session</h2>
+      <div class="actions">
+        <button class="btn" id="copyIdButton" type="button" data-text="copyId">Copy account ID</button>
+        <button class="btn danger" id="logoutButton" type="button" data-text="logout">Sign out</button>
+      </div>
+      <p class="message" id="accountMessage" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+  <footer class="wrap"><span>© <span id="year"></span> Shiroows</span><span data-text="footer">Account settings</span></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./site-config.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      const config = window.SHIROOWS_CONFIG;
+      if (!config || !window.supabase) {
+        document.getElementById("loadingPanel").textContent = "Website configuration could not be loaded.";
+        return;
+      }
+
+      const language = "en";
+      const words = config.accountText.en;
+      document.querySelectorAll("[data-text]").forEach(function (el) {
+        const key = el.getAttribute("data-text");
+        if (words[key]) el.textContent = words[key];
+      });
+
+      const supabaseClient = window.supabase.createClient(config.supabaseUrl, config.supabasePublishableKey, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      });
+      const loadingPanel = document.getElementById("loadingPanel");
+      const accountPanel = document.getElementById("accountPanel");
+      const signedOutPanel = document.getElementById("signedOutPanel");
+      const displayNameInput = document.getElementById("displayNameInput");
+      const avatarFile = document.getElementById("avatarFile");
+      const saveButton = document.getElementById("saveButton");
+      const resetAvatarButton = document.getElementById("resetAvatarButton");
+      const profileMessage = document.getElementById("profileMessage");
+      const accountMessage = document.getElementById("accountMessage");
+      const logoutButton = document.getElementById("logoutButton");
+      const copyIdButton = document.getElementById("copyIdButton");
+      let activeUser = null;
+      let discordAvatarUrl = "";
+
+      function formatDate(value) {
+        if (!value) return "—";
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return "—";
+        return new Intl.DateTimeFormat("en-US", {
+          dateStyle: "medium", timeStyle: "short"
+        }).format(date);
+      }
+
+      function showSignedOut() {
+        loadingPanel.hidden = true;
+        accountPanel.hidden = true;
+        signedOutPanel.hidden = false;
+      }
+
+      function showAccount(user) {
+        activeUser = user;
+        const metadata = user.user_metadata || {};
+        const identity = (user.identities || []).find(function (item) { return item.provider === "discord"; });
+        const data = identity && identity.identity_data ? identity.identity_data : {};
+        const discordName = metadata.global_name || data.global_name || metadata.full_name || metadata.name || "Discord";
+        discordAvatarUrl = metadata.avatar_url || metadata.picture || data.avatar_url || "";
+        const avatarUrl = metadata.shiroows_avatar_url || discordAvatarUrl;
+        displayNameInput.value = metadata.shiroows_display_name || "";
+        document.getElementById("displayName").textContent = metadata.shiroows_display_name || discordName;
+        document.getElementById("username").textContent = metadata.user_name || metadata.preferred_username || data.username || "Discord";
+        document.getElementById("supabaseId").textContent = user.id || "—";
+        document.getElementById("createdAt").textContent = formatDate(user.created_at);
+        document.getElementById("lastSignIn").textContent = formatDate(user.last_sign_in_at);
+        document.getElementById("year").textContent = String(new Date().getFullYear());
+        const image = document.getElementById("userAvatar");
+        const fallback = document.getElementById("avatarFallback");
+        if (avatarUrl) {
+          image.src = avatarUrl;
+          image.hidden = false;
+          fallback.hidden = true;
+          image.onerror = function () { image.hidden = true; fallback.hidden = false; fallback.textContent = (discordName[0] || "?").toUpperCase(); };
+        } else {
+          image.hidden = true;
+          fallback.hidden = false;
+          fallback.textContent = (discordName[0] || "?").toUpperCase();
+        }
+        loadingPanel.hidden = true;
+        signedOutPanel.hidden = true;
+        accountPanel.hidden = false;
+      }
+
+      async function saveProfile(event) {
+        event.preventDefault();
+        if (!activeUser) return;
+        const displayName = displayNameInput.value.trim();
+        const file = avatarFile.files && avatarFile.files[0] ? avatarFile.files[0] : null;
+        if (displayName.length > 32) {
+          profileMessage.textContent = words.failed + ": display name must be 32 characters or fewer.";
+          return;
+        }
+        if (file && (!["image/png", "image/jpeg", "image/webp"].includes(file.type) || file.size > 2 * 1024 * 1024)) {
+          profileMessage.textContent = words.badFile;
+          return;
+        }
+
+        saveButton.disabled = true;
+        resetAvatarButton.disabled = true;
+        saveButton.textContent = words.saving;
+        profileMessage.textContent = "";
+        let uploadedPath = "";
+        try {
+          const previousAvatarPath = activeUser.user_metadata && activeUser.user_metadata.shiroows_avatar_path;
+          const nextMetadata = Object.assign({}, activeUser.user_metadata || {}, {
+            shiroows_display_name: displayName || null
+          });
+
+          if (file) {
+            const extension = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+            uploadedPath = activeUser.id + "/avatar-" + Date.now() + "." + extension;
+            const uploadResult = await supabaseClient.storage.from(config.storageBucket).upload(uploadedPath, file, {
+              cacheControl: "3600",
+              contentType: file.type,
+              upsert: false
+            });
+            if (uploadResult.error) throw uploadResult.error;
+            const publicResult = supabaseClient.storage.from(config.storageBucket).getPublicUrl(uploadedPath);
+            nextMetadata.shiroows_avatar_path = uploadedPath;
+            nextMetadata.shiroows_avatar_url = publicResult.data.publicUrl;
+          }
+
+          const updateResult = await supabaseClient.auth.updateUser({ data: nextMetadata });
+          if (updateResult.error) throw updateResult.error;
+          if (!updateResult.data.user) throw new Error("Supabase did not return the updated account data.");
+          activeUser = updateResult.data.user;
+          showAccount(activeUser);
+          avatarFile.value = "";
+          if (file && previousAvatarPath && previousAvatarPath !== uploadedPath &&
+              previousAvatarPath.indexOf(activeUser.id + "/") === 0) {
+            const removeResult = await supabaseClient.storage.from(config.storageBucket).remove([previousAvatarPath]);
+            if (removeResult.error) console.warn("Could not remove previous avatar:", removeResult.error);
+          }
+          profileMessage.textContent = file ? words.avatarSaved : words.saved;
+        } catch (error) {
+          console.error("Profile save failed:", error);
+          if (uploadedPath) {
+            await supabaseClient.storage.from(config.storageBucket).remove([uploadedPath]).catch(function () {});
+          }
+          profileMessage.textContent = words.failed + ": " + (error.message || "Unknown error");
+        } finally {
+          saveButton.disabled = false;
+          resetAvatarButton.disabled = false;
+          saveButton.textContent = words.save;
+        }
+      }
+
+      async function resetAvatar() {
+        if (!activeUser) return;
+        resetAvatarButton.disabled = true;
+        profileMessage.textContent = "";
+        try {
+          const metadata = Object.assign({}, activeUser.user_metadata || {}, {
+            shiroows_avatar_path: null,
+            shiroows_avatar_url: null
+          });
+          const oldPath = activeUser.user_metadata && activeUser.user_metadata.shiroows_avatar_path;
+          const result = await supabaseClient.auth.updateUser({ data: metadata });
+          if (result.error) throw result.error;
+          activeUser = result.data.user;
+          showAccount(activeUser);
+          if (oldPath && oldPath.indexOf(activeUser.id + "/") === 0) {
+            const removeResult = await supabaseClient.storage.from(config.storageBucket).remove([oldPath]);
+            if (removeResult.error) console.warn("Could not remove previous profile image:", removeResult.error);
+          }
+          profileMessage.textContent = words.reset;
+        } catch (error) {
+          console.error("Avatar reset failed:", error);
+          profileMessage.textContent = words.failed + ": " + (error.message || "Unknown error");
+        } finally {
+          resetAvatarButton.disabled = false;
+        }
+      }
+
+      document.getElementById("profileForm").addEventListener("submit", saveProfile);
+      resetAvatarButton.addEventListener("click", resetAvatar);
+      avatarFile.addEventListener("change", function () {
+        const file = avatarFile.files && avatarFile.files[0];
+        if (!file) return;
+        if (!["image/png", "image/jpeg", "image/webp"].includes(file.type) || file.size > 2 * 1024 * 1024) {
+          profileMessage.textContent = words.badFile;
+          avatarFile.value = "";
+          return;
+        }
+        const previewUrl = URL.createObjectURL(file);
+        const image = document.getElementById("userAvatar");
+        const fallback = document.getElementById("avatarFallback");
+        image.src = previewUrl;
+        image.hidden = false;
+        fallback.hidden = true;
+        image.onload = function () { URL.revokeObjectURL(previewUrl); };
+      });
+
+      copyIdButton.addEventListener("click", async function () {
+        if (!activeUser) return;
+        try {
+          await navigator.clipboard.writeText(activeUser.id);
+          accountMessage.textContent = words.copied;
+        } catch (error) {
+          accountMessage.textContent = words.copyFailed;
+        }
+      });
+
+      logoutButton.addEventListener("click", async function () {
+        logoutButton.disabled = true;
+        try {
+          const result = await supabaseClient.auth.signOut();
+          if (result.error) throw result.error;
+          activeUser = null;
+          showSignedOut();
+          accountMessage.textContent = words.signedOut;
+        } catch (error) {
+          accountMessage.textContent = words.serviceUnavailable + " " + (error.message || "");
+        } finally {
+          logoutButton.disabled = false;
+        }
+      });
+
+      function handleSession(session) {
+        if (session && session.user) showAccount(session.user);
+        else showSignedOut();
+      }
+
+      supabaseClient.auth.onAuthStateChange(function (_event, session) { handleSession(session); });
+      supabaseClient.auth.getSession().then(function (result) {
+        if (result.error) throw result.error;
+        handleSession(result.data.session);
+      }).catch(function (error) {
+        console.error("Session restore failed:", error);
+        loadingPanel.textContent = words.serviceUnavailable;
+      });
+    })();
+  </script>
+</body>
+</html>
