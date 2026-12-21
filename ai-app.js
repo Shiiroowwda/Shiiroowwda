@@ -62,14 +62,31 @@
     setStatus("Sign-in required", "pending");
   }
 
-  function showSignedIn(currentSession) {
+  async function showSignedIn(currentSession) {
     session = currentSession;
     gate.hidden = true;
-    input.disabled = false;
-    sendButton.disabled = false;
-    notice.textContent = "Replies are AI-generated and may be inaccurate.";
-    setStatus("Website assistant", "ready");
-    input.focus();
+    input.disabled = true;
+    sendButton.disabled = true;
+    notice.textContent = "Checking the AI service configuration…";
+    setStatus("Checking AI service", "pending");
+    try {
+      const { data, error } = await supabase.functions.invoke("shiroows-ai", { method: "GET" });
+      if (error) throw error;
+      if (!data || data.ready !== true) throw new Error("AI provider is not ready.");
+      setStatus("AI service ready", "ready");
+      notice.textContent = "Replies are AI-generated and may be inaccurate.";
+      input.disabled = false;
+      sendButton.disabled = false;
+      input.focus();
+    } catch (error) {
+      const status = error && error.context && error.context.status;
+      setStatus(status === 503 ? "Provider setup needed" : "AI service unavailable", "error");
+      notice.textContent = status === 503
+        ? "The chat page is ready, but the AI provider still needs server-side setup."
+        : "The AI service could not be checked. Try refreshing the page.";
+      input.disabled = true;
+      sendButton.disabled = true;
+    }
   }
 
   function clearConversation() {
@@ -191,10 +208,6 @@
   }).catch(function () {
     showSignedOut();
     $("authMessage").textContent = "Could not check your Discord session. Refresh the page and retry.";
-  });
-
-  $("clearChatButton").addEventListener("click", function () {
-    clearConversation();
   });
 
   setStatus("Checking sign-in", "pending");

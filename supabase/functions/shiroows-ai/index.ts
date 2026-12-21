@@ -96,19 +96,24 @@ Deno.serve(async (req: Request) => {
     return responseJson({ ok: true }, 200, origin);
   }
   if (origin && !ALLOWED_ORIGINS.has(origin)) return responseJson({ error: "Origin not allowed." }, 403);
-  if (req.method !== "POST") return responseJson({ error: "Use POST." }, 405, origin);
+  const userId = readUserIdFromVerifiedJwt(req);
+  if (!userId) return responseJson({ error: "A valid Discord sign-in is required." }, 401, origin);
 
   const accountId = Deno.env.get("CLOUDFLARE_ACCOUNT_ID") || "";
   const apiToken = Deno.env.get("CLOUDFLARE_API_TOKEN") || "";
+  if (req.method === "GET") {
+    if (!accountId || !apiToken || !/^[a-f0-9]{32}$/i.test(accountId)) {
+      return responseJson({ ready: false, error: "The AI provider has not been configured yet." }, 503, origin);
+    }
+    return responseJson({ ready: true, model: "Llama 3.2 3B" }, 200, origin);
+  }
+  if (req.method !== "POST") return responseJson({ error: "Use POST." }, 405, origin);
   if (!accountId || !apiToken) {
     return responseJson({ error: "The AI provider has not been configured yet." }, 503, origin);
   }
   if (!/^[a-f0-9]{32}$/i.test(accountId)) {
     return responseJson({ error: "AI provider configuration is invalid." }, 503, origin);
   }
-
-  const userId = readUserIdFromVerifiedJwt(req);
-  if (!userId) return responseJson({ error: "A valid Discord sign-in is required." }, 401, origin);
 
   const contentLength = Number(req.headers.get("content-length") || "0");
   if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
