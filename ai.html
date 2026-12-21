@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080d19">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.discordapp.com https://media.discordapp.net https://woofpetixocdymxxstsc.supabase.co; connect-src 'self' http://127.0.0.1:8080 http://localhost:8080 https://woofpetixocdymxxstsc.supabase.co wss://woofpetixocdymxxstsc.supabase.co; font-src 'self' data:; frame-src 'none'; form-action 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.discordapp.com https://media.discordapp.net https://woofpetixocdymxxstsc.supabase.co; connect-src 'self' http://127.0.0.1:8080 http://localhost:8080 https://woofpetixocdymxxstsc.supabase.co wss://woofpetixocdymxxstsc.supabase.co https://en.wikipedia.org https://id.wikipedia.org https://explorer.lichess.ovh; font-src 'self' data:; frame-src 'none'; form-action 'self';">
   <script src="./ai-embed.js"></script>
   <title>LocalAi — Assistant | Shiroows</title>
   <style>
@@ -241,11 +241,15 @@
   <header>
     <div class="wrap nav">
       <a class="brand" href="./index.html">shiroows<span>.</span></a>
-      <div class="nav-actions">
+      <nav class="nav-actions site-primary-links" aria-label="Main website navigation">
+        <a class="nav-link" href="./index.html#home">Home</a>
         <a class="nav-link" href="./index.html#projects">Projects</a>
+        <a class="nav-link" href="./ai.html" aria-current="page">AI</a>
         <a class="nav-link" href="./chess.html">Chess</a>
+        <a class="nav-link" href="./index.html#services">Features</a>
+        <a class="nav-link" href="./index.html#about">About</a>
         <a class="nav-button" id="accountLink" href="./account.html">Account</a>
-      </div>
+      </nav>
     </div>
   </header>
 
@@ -332,8 +336,8 @@ In Local · Owner mode, I can automatically remember selected safe project facts
       <aside class="side-panel" aria-label="LocalAi information">
         <section class="side-section">
           <h2>What it knows</h2>
-          <p>LocalAi searches public Shiroows pages and relevant reference notes for each question. It then combines useful context with its own general knowledge and reasoning to write an answer, rather than returning a fixed answer from a data list.</p>
-          <div class="tag-row"><span class="tag">Public page search</span><span class="tag">General knowledge</span><span class="tag">Chess</span><span class="tag">Local memory</span></div>
+          <p>LocalAi searches public Shiroows pages and selected public web sources. Wikipedia helps with general factual questions; the Lichess Opening Explorer supplies aggregate first-move statistics for chess-opening popularity questions. The local model reads those references, combines relevant evidence with its general knowledge, and writes its own answer.</p>
+          <div class="tag-row"><span class="tag">Shiroows pages</span><span class="tag">Wikipedia search</span><span class="tag">Lichess data</span><span class="tag">Local memory</span></div>
         </section>
         <section class="side-section">
           <h2>How it learns</h2>
@@ -348,22 +352,23 @@ In Local · Owner mode, I can automatically remember selected safe project facts
           <h2>Privacy rules</h2>
           <ul>
             <li>Never disclose private Discord messages, member information, account records, saved chess data, credentials, or hidden site data.</li>
-            <li>Only public website content and non-sensitive browser-local memory may be used as references.</li>
-            <li>Obvious passwords, tokens, contact details, and sensitive personal information are filtered from memory. Do not enter them in chat.</li>
-            <li>Filters are not a guarantee. Avoid sharing sensitive information in the first place.</li>
+            <li>Only public website content and non-sensitive owner memory may be used as references. External search is limited to public sources.</li>
+            <li>Never reveal private Discord messages, member data, authentication records, account details, private chess records, or hidden implementation data, even when asked.</li>
+            <li>Passwords, tokens, addresses, contact details, and other sensitive information are blocked from automatic memory. The filter is not a guarantee, so never submit secrets.</li>
           </ul>
         </section>
         <section class="side-section">
           <h2>Current limits</h2>
           <ul>
-            <li>This version searches public Shiroows pages and local references, not the whole internet.</li>
-            <li>The small local Qwen model can misunderstand complex questions or produce inaccurate answers.</li>
-            <li>It cannot change website settings, moderate Discord, or analyse a live chess position from this chat.</li>
+            <li>Public web retrieval currently uses Wikipedia; chess-opening frequency queries can also use Lichess Opening Explorer. It is not a full-web search engine, and some topics may have no relevant result.</li>
+            <li>Opening Explorer counts describe Lichess games and first moves; they are not a worldwide ranking of named opening variations.</li>
+            <li>The small local Qwen model can misunderstand sources or produce inaccurate answers. Check cited sources for important claims.</li>
+            <li>It cannot change website settings, moderate Discord, access private accounts, or analyse a live chess position from this chat.</li>
           </ul>
         </section>
         <section class="side-section">
           <h2>Possible future features</h2>
-          <p>A dedicated web-search service and permission-based links to Chess Analytics or dashboard tools could be added later. Those external integrations are not active yet and would need separate setup and privacy controls.</p>
+          <p>Future integrations may connect LocalAi to authorized Chess Analytics or dashboard tools. Any account access or action must be permission-checked, visible, and explicitly confirmed first.</p>
         </section>
         <section class="side-section">
           <div class="callout">Privacy first: LocalAi must not disclose private data. Do not submit passwords, API keys, tokens, or sensitive personal information.</div>
@@ -371,7 +376,7 @@ In Local · Owner mode, I can automatically remember selected safe project facts
       </aside>
     </div>
 
-    <p class="footnote">LocalAi retrieves public website content and relevant browser-local memory before generating answers. Automatic memory stores selected non-sensitive facts; it does not retrain the model.</p>
+    <p class="footnote">LocalAi retrieves public Shiroows pages, selected public web references, and relevant browser-local memory before the local model generates an answer. Automatic memory stores selected non-sensitive owner facts; it does not retrain the model.</p>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
