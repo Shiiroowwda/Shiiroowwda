@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#11120f">
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="Review your chess games, track performance, and understand every move with Shiroows Chess.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://cdn.jsdelivr.net https://unpkg.com 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://lichess1.org https://cdn.discordapp.com https://media.discordapp.net; connect-src 'self' https://woofpetixocdymxxstsc.supabase.co wss://woofpetixocdymxxstsc.supabase.co https://api.chess.com https://lichess.org https://cdn.jsdelivr.net https://unpkg.com; worker-src 'self' blob:; font-src 'self' data:; frame-src 'none'; form-action 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://cdn.jsdelivr.net https://unpkg.com 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://lichess1.org https://cdn.discordapp.com https://media.discordapp.net; connect-src 'self' https://woofpetixocdymxxstsc.supabase.co wss://woofpetixocdymxxstsc.supabase.co https://api.chess.com https://lichess.org https://cdn.jsdelivr.net https://unpkg.com; worker-src 'self' blob:; font-src 'self' data:; frame-src 'self'; form-action 'self';">
   <title>Chess Analytics — Shiroows</title>
   <style>
 :root{color-scheme:dark;--bg:#11120f;--surface:#191b17;--raised:#20231d;--hover:#272b23;--line:#383d33;--strong:#4c5345;--text:#e5e6dc;--muted:#a4a99b;--subtle:#818879;--accent:#c4cbb6;--accent-ink:#171a14;--radius:12px;--content:1240px}
@@ -132,12 +132,22 @@ h1{margin:8px 0 9px;font-family:Georgia,"Times New Roman",serif;font-size:clamp(
 .move-evaluation-badge.tricky,.category-chip.tricky{color:#d7c7f4!important;background:#3c3150!important;border-color:#75618f!important}
 .game-category-count.brilliant i{color:#b7f0dc!important}.game-category-count.great i{color:#c9e8a9!important}.game-category-count.best i{color:#e0e7b5!important}.game-category-count.excellent i{color:#b8e4ef!important}.game-category-count.good i{color:#d1d7c7!important}.game-category-count.inaccuracy i{color:#f2df9d!important}.game-category-count.mistake i{color:#f0c58d!important}.game-category-count.blunder i{color:#f2aaa5!important}.game-category-count.tricky i{color:#d7c7f4!important}
 </style>
+  <link rel="stylesheet" href="./site-ui.css">
 </head>
 <body>
   <header class="topbar">
     <div class="wrap nav">
       <a class="brand" href="./index.html">shiroows<span>.</span></a>
       <div class="nav-right">
+        <nav class="site-primary-links" aria-label="Main website navigation">
+          <a href="./index.html#home">Home</a>
+          <a href="./index.html#projects">Projects</a>
+          <a href="./ai.html">AI</a>
+          <a href="./chess.html" aria-current="page">Chess</a>
+          <a href="./index.html#services">Features</a>
+          <a href="./index.html#about">About</a>
+          <a href="./account.html">Account</a>
+        </nav>
         <a class="back-link" href="./index.html">← Back to website</a>
         <button class="button small quiet" id="openLibraryNavButton" type="button">Game library</button>
         <button class="button small primary" id="loginButton" type="button">Sign in with Discord</button>
@@ -329,12 +339,13 @@ h1{margin:8px 0 9px;font-family:Georgia,"Times New Roman",serif;font-size:clamp(
 
     <footer class="footer">
       <span>© <span id="year"></span> Shiroows · Chess Analytics</span>
-      <span class="disclaimer">Analysis runs in your browser after you request it. Accuracy and move labels are Shiroows estimates, not official Chess.com or Lichess statistics. Shiroows is an independent project and is not affiliated with Chess.com or Lichess. Engine: <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener noreferrer">Stockfish.js 19.0.2 Lite · GPL-3.0.</span>
+      <span class="disclaimer">Analysis runs in your browser after you request it. Accuracy and move labels are Shiroows estimates, not official Chess.com or Lichess statistics. Shiroows is an independent project and is not affiliated with Chess.com or Lichess. Engine: <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener noreferrer">Stockfish.js 19.0.2 Lite · GPL-3.0.</a></span>
     </footer>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./site-config.js"></script>
   <script type="module" src="./chess-app.js"></script>
+  <script src="./assistant-widget.js" defer></script>
 </body>
 </html>
