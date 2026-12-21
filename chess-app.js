@@ -55,7 +55,21 @@ const PIECES = {
 const PIECE_VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 };
 const CATEGORY_ORDER = ["Brilliant", "Best", "Great", "Excellent", "Good", "Inaccuracy", "Mistake", "Blunder"];
 const GAME_RENDER_CHUNK = 50;
-const GAME_METRICS = [{"key":"Brilliant","icon":"✦","label":"Brilliant"},{"key":"Best","icon":"★","label":"Best"},{"key":"Great","icon":"◆","label":"Great"},{"key":"Excellent","icon":"✓","label":"Excellent"},{"key":"Good","icon":"●","label":"Good"},{"key":"Inaccuracy","icon":"!","label":"Inaccuracy"},{"key":"Mistake","icon":"?!","label":"Mistake"},{"key":"Blunder","icon":"×","label":"Blunder"},{"key":"Tricky","icon":"⚡","label":"Tricky"}];
+const CATEGORY_META = {
+  Brilliant: { symbol: "✦", tone: "brilliant", label: "Brilliant" },
+  Best: { symbol: "★", tone: "best", label: "Best" },
+  Great: { symbol: "◆", tone: "great", label: "Great" },
+  Excellent: { symbol: "✓", tone: "excellent", label: "Excellent" },
+  Good: { symbol: "●", tone: "good", label: "Good" },
+  Inaccuracy: { symbol: "!", tone: "inaccuracy", label: "Inaccuracy" },
+  Mistake: { symbol: "?!", tone: "mistake", label: "Mistake" },
+  Blunder: { symbol: "×", tone: "blunder", label: "Blunder" },
+  Tricky: { symbol: "⚡", tone: "tricky", label: "Tricky" }
+};
+function categoryMeta(category) {
+  return CATEGORY_META[category] || { symbol: "·", tone: "good", label: String(category || "Move") };
+}
+const GAME_METRICS = Object.keys(CATEGORY_META).map((key) => ({key,icon:CATEGORY_META[key].symbol,label:CATEGORY_META[key].label}));
 
 function setStatus(message, kind) {
   const el = $("statusMessage");
@@ -445,6 +459,11 @@ function renderBoard(fen, move) {
   const chess = new Chess(fen);
   const sourceRows = chess.board();
   const rows = state.boardFlipped ? sourceRows.slice().reverse().map((row) => row.slice().reverse()) : sourceRows;
+  const selectedGame = getSelectedGame();
+  const analysis = move && selectedGame && Array.isArray(selectedGame.move_analysis)
+    ? selectedGame.move_analysis.find((entry) => Number(entry.ply) === state.currentMoveIndex)
+    : null;
+  const meta = analysis ? categoryMeta(analysis.category) : null;
   rows.forEach((row, rank) => {
     row.forEach((piece, file) => {
       const originalRank = state.boardFlipped ? 7 - rank : rank;
@@ -469,6 +488,14 @@ function renderBoard(fen, move) {
         coordinate.textContent = file === 0 ? String(8 - originalRank) : "abcdefgh"[originalFile];
         square.append(coordinate);
       }
+      if (meta && move && move.to === squareName) {
+        const marker = document.createElement("span");
+        marker.className = "analysis-square-marker " + meta.tone;
+        marker.textContent = meta.symbol;
+        marker.title = meta.label + " move";
+        marker.setAttribute("aria-label", meta.label + " move");
+        square.append(marker);
+      }
       board.append(square);
     });
   });
@@ -483,6 +510,20 @@ function showMoveAt(moveIndex) {
   state.selectedFen = fen;
   renderBoard(fen, move);
   $("currentMoveLabel").textContent = move ? (Math.floor((nextIndex - 1) / 2) + 1) + (move.color === "w" ? ". " : "... ") + move.san : "Starting position";
+  const selectedGame = getSelectedGame();
+  const currentAnalysis = move && selectedGame && Array.isArray(selectedGame.move_analysis)
+    ? selectedGame.move_analysis.find((entry) => Number(entry.ply) === nextIndex)
+    : null;
+  const currentEvaluation = $("currentMoveEvaluation");
+  if (currentAnalysis) {
+    const meta = categoryMeta(currentAnalysis.category);
+    currentEvaluation.className = "current-move-evaluation " + meta.tone;
+    currentEvaluation.textContent = meta.symbol + " " + meta.label + " · " + Number(currentAnalysis.accuracy || 0).toFixed(0) + "%";
+    currentEvaluation.hidden = false;
+  } else {
+    currentEvaluation.hidden = true;
+    currentEvaluation.textContent = "";
+  }
   [["firstMoveButton", nextIndex === 0], ["previousMoveButton", nextIndex === 0], ["nextMoveButton", nextIndex >= moves.length], ["lastMoveButton", nextIndex >= moves.length]].forEach(([id, disabled]) => { if ($(id)) $(id).disabled = disabled; });
   $("moveList").querySelectorAll(".move-item").forEach((button) => button.classList.toggle("is-current", Number(button.dataset.ply) === nextIndex));
 }
@@ -493,8 +534,6 @@ function renderReview(game) {
   $("reviewResult").textContent = (game.result || "unknown").toUpperCase();
   $("reviewResult").className = "pill result-pill " + (game.result || "unknown");
   const moves = state.selectedMoves || [];
-  const lastMove = moves.length ? moves[moves.length - 1] : null;
-  renderBoard(lastMove ? lastMove.after : new Chess().fen(), lastMove);
   $("moveCount").textContent = String(moves.length);
   $("moveList").replaceChildren();
   if (!moves.length) {
@@ -508,19 +547,23 @@ function renderReview(game) {
       button.dataset.ply = String(index + 1);
       button.addEventListener("click", () => showMoveAt(index + 1));
       const label = document.createElement("span");
+      label.className = "move-label";
       label.textContent = (Math.floor(index / 2) + 1) + (move.color === "w" ? ". " : "... ") + move.san;
       button.append(label);
       if (analysis) {
-        const badge = document.createElement("small");
-        badge.className = "move-category " + analysis.category.toLowerCase();
-        badge.textContent = analysis.category + " · " + Number(analysis.accuracy || 0).toFixed(0) + "%";
+        const meta = categoryMeta(analysis.category);
+        const badge = document.createElement("span");
+        badge.className = "move-evaluation-badge " + meta.tone;
+        badge.title = meta.label + " move · " + Number(analysis.accuracy || 0).toFixed(1) + "% estimated accuracy";
+        const icon = document.createElement("span");
+        icon.className = "evaluation-symbol";
+        icon.setAttribute("aria-hidden", "true");
+        icon.textContent = meta.symbol;
+        const name = document.createElement("span");
+        name.textContent = meta.label;
+        badge.append(icon, name);
         button.append(badge);
-        if (analysis.tricky) {
-          const trickyBadge = document.createElement("small");
-          trickyBadge.className = "move-category tricky";
-          trickyBadge.textContent = "Tricky";
-          button.append(trickyBadge);
-        }
+        if (analysis.tricky) button.title = "Tricky move";
       }
       $("moveList").append(button);
     });
@@ -544,17 +587,19 @@ function renderSummary(summary, moveAnalysis) {
   $("categoryBreakdown").replaceChildren();
   CATEGORY_ORDER.forEach((category) => {
     const count = Number(counts[category] || 0);
+    const meta = categoryMeta(category);
     const chip = document.createElement("span");
-    chip.className = "category-chip " + category.toLowerCase();
-    chip.textContent = category + " · " + count;
+    chip.className = "category-chip " + meta.tone;
+    chip.textContent = meta.symbol + " " + category + " · " + count;
     $("categoryBreakdown").append(chip);
   });
   const trickyCount = Number((summary && summary.trickyCount) || moveAnalysis.filter((entry) => entry.tricky).length || 0);
+  const trickyMeta = categoryMeta("Tricky");
   const trickyChip = document.createElement("span");
   trickyChip.className = "category-chip tricky";
-  trickyChip.textContent = "Tricky · " + trickyCount;
+  trickyChip.textContent = trickyMeta.symbol + " Tricky · " + trickyCount;
   $("categoryBreakdown").append(trickyChip);
-  $("analysisDepthLabel").textContent = "Stockfish 19.0.2 Lite · depth " + safeText(summary.depth, "12");
+  $("analysisDepthLabel").textContent = "Stockfish 19.0.2 Lite · depth " + safeText(summary.depth, "10");
 }
 function renderProgress(done, total, label) {
   const percent = total ? Math.round(done / total * 100) : 0;

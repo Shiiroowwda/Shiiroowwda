@@ -93,7 +93,33 @@ h1{margin:8px 0 9px;font-family:Georgia,"Times New Roman",serif;font-size:clamp(
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
     .game-list-load-more{width:100%;min-height:38px;justify-content:center;margin-top:3px}
-  </style>
+  
+/* Compact Chess review layout */
+.review-content{grid-template-columns:minmax(0,430px) minmax(0,1fr)!important;gap:16px!important;align-items:start}
+.chess-board{max-width:430px!important;border-width:3px!important}
+.board-position-meta{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap;text-align:right}
+.current-move-evaluation{display:inline-flex;align-items:center;gap:5px;padding:3px 7px;border:1px solid currentColor;border-radius:6px;font-size:.62rem;font-weight:750;white-space:nowrap}
+.coordinate{z-index:2}
+.analysis-square-marker{position:absolute;right:2px;top:2px;z-index:3;display:grid;place-items:center;width:clamp(15px,2vw,22px);height:clamp(15px,2vw,22px);border:1px solid rgba(255,255,255,.65);border-radius:50%;font-size:clamp(9px,1.3vw,13px);font-weight:900;line-height:1;box-shadow:0 1px 4px rgba(0,0,0,.38)}
+.board-tools{justify-content:flex-start!important;align-items:center!important;gap:7px!important;margin-top:8px!important}
+.board-nav-group{display:flex;align-items:center;gap:4px;padding:3px;border:1px solid #373d32;border-radius:8px;background:#151813}
+.board-nav-group:last-child{margin-left:auto}
+.board-tools .button{min-width:33px!important;min-height:29px!important;padding:4px 7px!important}
+.board-caption{margin-top:5px!important;font-size:.63rem!important}
+.move-area h3{margin-bottom:7px!important}
+.move-list{grid-template-columns:repeat(auto-fill,minmax(145px,1fr))!important;gap:5px!important;max-height:min(38vh,300px)!important}
+.move-item{min-height:34px!important;padding:5px 7px!important;border-radius:7px!important;font-size:.66rem!important;gap:5px!important}
+.move-item .move-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.move-evaluation-badge{display:inline-flex;align-items:center;gap:3px;flex:none;min-width:0;padding:2px 4px;border:1px solid currentColor;border-radius:5px;font-size:.54rem;font-weight:750;line-height:1.3;white-space:nowrap}
+.move-evaluation-badge .evaluation-symbol{font-size:.66rem;line-height:1}
+.brilliant{color:#a9e2d0;background:#1f4038}.best{color:#c7e8a6;background:#32462c}.great{color:#b9dca6;background:#2c3f2b}.excellent{color:#a9d9e5;background:#263f46}.good{color:#cdd1c2;background:#30352c}.inaccuracy{color:#f0dc91;background:#4a4326}.mistake{color:#efbd85;background:#493629}.blunder{color:#f0a7a0;background:#4b2c2a}.tricky{color:#d5c4f2;background:#3c3150}
+.analysis-square-marker.brilliant,.move-evaluation-badge.brilliant{color:#a9e2d0;background:#1f4038}.analysis-square-marker.best,.move-evaluation-badge.best{color:#c7e8a6;background:#32462c}.analysis-square-marker.great,.move-evaluation-badge.great{color:#b9dca6;background:#2c3f2b}.analysis-square-marker.excellent,.move-evaluation-badge.excellent{color:#a9d9e5;background:#263f46}.analysis-square-marker.good,.move-evaluation-badge.good{color:#cdd1c2;background:#30352c}.analysis-square-marker.inaccuracy,.move-evaluation-badge.inaccuracy{color:#f0dc91;background:#4a4326}.analysis-square-marker.mistake,.move-evaluation-badge.mistake{color:#efbd85;background:#493629}.analysis-square-marker.blunder,.move-evaluation-badge.blunder{color:#f0a7a0;background:#4b2c2a}.analysis-square-marker.tricky,.move-evaluation-badge.tricky{color:#d5c4f2;background:#3c3150}
+.current-move-evaluation.brilliant{color:#a9e2d0;background:#1f4038}.current-move-evaluation.best{color:#c7e8a6;background:#32462c}.current-move-evaluation.great{color:#b9dca6;background:#2c3f2b}.current-move-evaluation.excellent{color:#a9d9e5;background:#263f46}.current-move-evaluation.good{color:#cdd1c2;background:#30352c}.current-move-evaluation.inaccuracy{color:#f0dc91;background:#4a4326}.current-move-evaluation.mistake{color:#efbd85;background:#493629}.current-move-evaluation.blunder{color:#f0a7a0;background:#4b2c2a}
+.category-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 7px!important;border-radius:7px!important;font-size:.61rem!important}
+@media(max-width:980px){.review-content{grid-template-columns:minmax(0,1fr)!important}.board-area{width:100%;max-width:430px;margin:0 auto}.move-list{max-height:260px!important}}
+@media(max-width:700px){.board-area{width:min(100%,430px);margin:0 auto}.board-nav-group{flex:0 0 auto}.board-nav-group:last-child{margin-left:auto}.board-tools .button{flex:none}.move-list{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))!important;max-height:230px!important}}
+@media(max-width:480px){.move-list{grid-template-columns:repeat(auto-fill,minmax(135px,1fr))!important;max-height:210px!important}.move-item{padding:5px 6px!important;font-size:.63rem!important}.move-evaluation-badge{gap:2px;padding:2px 3px;font-size:.51rem}.summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+</style>
 </head>
 <body>
   <header class="topbar">
@@ -209,15 +235,18 @@ h1{margin:8px 0 9px;font-family:Georgia,"Times New Roman",serif;font-size:clamp(
                     <div class="board-area">
                       <div class="board-topline">
                         <span id="reviewResult" class="pill result-pill unknown">UNKNOWN</span>
-                        <span id="currentMoveLabel">Final position</span>
+                        <div class="board-position-meta">
+                          <span id="currentMoveLabel">Final position</span>
+                          <span id="currentMoveEvaluation" class="current-move-evaluation" hidden></span>
+                        </div>
                       </div>
                       <div class="chess-board" id="chessBoard" aria-label="Chessboard"></div>
                       <div class="board-tools">
                         <div class="board-nav-group" aria-label="Move navigation">
-                          <button class="button small quiet" id="firstMoveButton" type="button" aria-label="Starting position">|◀</button>
-                          <button class="button small quiet" id="previousMoveButton" type="button" aria-label="Previous move">◀</button>
-                          <button class="button small quiet" id="nextMoveButton" type="button" aria-label="Next move">▶</button>
-                          <button class="button small quiet" id="lastMoveButton" type="button" aria-label="Final position">▶|</button>
+                          <button class="button small quiet" id="firstMoveButton" type="button" aria-label="Starting position" title="Go to first move">|◀</button>
+                          <button class="button small quiet" id="previousMoveButton" type="button" aria-label="Previous move" title="Previous move">◀</button>
+                          <button class="button small quiet" id="nextMoveButton" type="button" aria-label="Next move" title="Next move">▶</button>
+                          <button class="button small quiet" id="lastMoveButton" type="button" aria-label="Final position" title="Go to final position">▶|</button>
                         </div>
                         <div class="board-nav-group">
                           <button class="button small quiet" id="flipBoardButton" type="button">Flip board</button>
