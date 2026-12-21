@@ -336,8 +336,8 @@ In Local · Owner mode, I can automatically remember selected safe project facts
       <aside class="side-panel" aria-label="LocalAi information">
         <section class="side-section">
           <h2>What it knows</h2>
-          <p>LocalAi searches public Shiroows pages and selected public web sources. Wikipedia helps with general factual questions; the Lichess Opening Explorer supplies aggregate first-move statistics for chess-opening popularity questions. The local model reads those references, combines relevant evidence with its general knowledge, and writes its own answer.</p>
-          <div class="tag-row"><span class="tag">Shiroows pages</span><span class="tag">Wikipedia search</span><span class="tag">Lichess data</span><span class="tag">Local memory</span></div>
+          <p>LocalAi searches public Shiroows pages and selected public web sources. Wikipedia article search provides public reference material for general questions. The local model reads the relevant excerpts, combines them with its own general knowledge, and writes the reply. The local model reads those references, combines relevant evidence with its general knowledge, and writes its own answer.</p>
+          <div class="tag-row"><span class="tag">Shiroows pages</span><span class="tag">Wikipedia search</span><span class="tag">AI reasoning</span><span class="tag">Local memory</span></div>
         </section>
         <section class="side-section">
           <h2>How it learns</h2>
@@ -360,15 +360,15 @@ In Local · Owner mode, I can automatically remember selected safe project facts
         <section class="side-section">
           <h2>Current limits</h2>
           <ul>
-            <li>Public web retrieval currently uses Wikipedia; chess-opening frequency queries can also use Lichess Opening Explorer. It is not a full-web search engine, and some topics may have no relevant result.</li>
-            <li>Opening Explorer counts describe Lichess games and first moves; they are not a worldwide ranking of named opening variations.</li>
+            <li>Public web retrieval currently searches Wikipedia articles; it is not a full-web search engine, and some topics may have no relevant result.</li>
+            <li>Do not treat an encyclopedia article or a small sample as proof of the most-played opening. LocalAi must only state a ranking when a relevant source includes a clearly defined dataset and comparable counts.</li>
             <li>The small local Qwen model can misunderstand sources or produce inaccurate answers. Check cited sources for important claims.</li>
             <li>It cannot change website settings, moderate Discord, access private accounts, or analyse a live chess position from this chat.</li>
           </ul>
         </section>
         <section class="side-section">
           <h2>Possible future features</h2>
-          <p>Future integrations may connect LocalAi to authorized Chess Analytics or dashboard tools. Any account access or action must be permission-checked, visible, and explicitly confirmed first.</p>
+          <p>Broader multi-site search and permission-based links to Chess Analytics or dashboard tools could be added later. External integrations need separate setup and privacy controls.</p>
         </section>
         <section class="side-section">
           <div class="callout">Privacy first: LocalAi must not disclose private data. Do not submit passwords, API keys, tokens, or sensitive personal information.</div>
