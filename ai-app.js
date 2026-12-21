@@ -121,7 +121,7 @@
   function parseLearningInstruction(message) {
     const patterns = [
       /^(?:please\s+)?(?:learn(?:\s+this)?|remember(?:\s+this|\s+that)?|save(?:\s+this)?)(?:\s*[:,-]\s*|\s+)([\s\S]+)$/i,
-      /^(?:correction|correct(?:ion)?|the correct fact is|here(?:'|’)s the correction)(?:\s*[:,-]\s*|\s+)([\s\S]+)$/i
+      /^(?:correction|correct\s+this|correct\s+that|the correct fact is|here(?:'|’)s the correction)(?:\s*[:,-]\s*|\s+)([\s\S]+)$/i
     ];
     let raw = "";
     for (const pattern of patterns) {
@@ -132,7 +132,7 @@
       }
     }
     if (!raw) return null;
-    raw = raw.trim();
+    raw = raw.replace(/^(?:no[,;]\s*|actually[,;]?\s*)/i, "").trim();
     const pair = raw.match(/^([^:=\n]{2,80})\s*[:=]\s*([\s\S]+)$/);
     const title = (pair ? pair[1] : inferNoteTitle(raw)).trim().slice(0, MAX_NOTE_TITLE);
     const content = (pair ? pair[2] : raw).trim();
