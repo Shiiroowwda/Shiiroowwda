@@ -268,9 +268,13 @@
           <div class="messages" id="chatMessages" role="log" aria-live="polite" aria-relevant="additions text">
             <div class="message assistant">
               <span class="message-label">LocalAi</span>
-              <div class="bubble">Hello. I'm LocalAi. Ask me about Shiroows projects, planned Discord dashboard features, or chess concepts from en passant to endgame technique.
+              <div class="bubble">Hello. I'm LocalAi. Ask me about Shiroows, website features, or chess.
 
-I can explain and guide, but I cannot change settings or access private Discord data.</div>
+In Local · Owner mode, you can teach me directly in this chat:
+• Remember this: [fact]
+• Correction: [correct fact]
+
+I’ll save approved notes in this browser and use them when relevant. This does not retrain the model.</div>
             </div>
           </div>
 
@@ -305,21 +309,23 @@ I can explain and guide, but I cannot change settings or access private Discord 
       <aside class="side-panel" aria-label="LocalAi information">
         <section class="side-section">
           <h2>What it knows</h2>
-          <p>Approved public information about Shiroows, its projects, intended bot features, and a broad chess learning glossary.</p>
-          <div class="tag-row"><span class="tag">Projects</span><span class="tag">Discord</span><span class="tag">Chess</span><span class="tag">General Q&A</span></div>
+          <p>Verified public information about Shiroows, its people and projects, website guides, chess rules, strategy, openings, and endgames. In Local · Owner mode, the owner can teach new facts directly in chat.</p>
+          <div class="tag-row"><span class="tag">Projects</span><span class="tag">Website help</span><span class="tag">Chess</span><span class="tag">Owner-taught notes</span></div>
         </section>
         <section class="side-section">
           <h2>Current limits</h2>
           <ul>
             <li>It cannot read private Discord messages, member data, or live server channels.</li>
-            <li>It cannot access private dashboard settings or saved chess accounts.</li>
-            <li>It cannot change settings, ban members, or run a chess analysis.</li>
-            <li>It does not discuss internal authorship or questions about whether Shiroows projects were made entirely with AI.</li>
+            <li>It cannot access private dashboard settings or your saved chess accounts.</li>
+            <li>It cannot change settings, moderate members, or analyse a live chess position from chat.</li>
+            <li>It does not automatically learn from every conversation. Only explicit owner instructions in Local · Owner mode are saved.</li>
+            <li>Owner-taught notes stay in this browser and are not model training or shared with Production mode.</li>
+            <li>The lightweight local model can still make mistakes; verify important information.</li>
           </ul>
         </section>
         <section class="side-section">
           <h2>Possible future features</h2>
-          <p>With proper permissions, the assistant may later help explain dashboard settings, prepare configuration suggestions, and guide chess analysis. Applying a change would require permission and a clear confirmation.</p>
+          <p>Future integrations may let LocalAi guide authorised dashboard settings and help with Chess Analytics using permitted account data. For now, it is an information and learning assistant; it cannot perform those actions. Any future change would require explicit permission, a preview, and confirmation.</p>
         </section>
         <section class="side-section">
           <div class="callout">AI can make mistakes. Do not send passwords, API keys, private member information, or sensitive account details.</div>
