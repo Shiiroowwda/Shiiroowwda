@@ -1,4 +1,4 @@
-import { CATEGORY_META, CATEGORY_ORDER, GAME_METRICS, categoryMeta, classifyMove } from "./chess-classification.js";
+import { CATEGORY_META, CATEGORY_ORDER, GAME_METRICS, categoryMeta, classifyMove, scoreToCp } from "./chess-classification.js";
 
 let Chess = null;
 let chessLibraryPromise = null;
@@ -990,16 +990,16 @@ function ensureEngine() {
       const search = state.pendingSearch;
       if (line.startsWith("info ")) {
         const score = parseScoreLine(line);
-        const depthMatch = line.match(/\\bdepth (\\d+)/);
-        const hasBound = /\\b(?:upperbound|lowerbound)\\b/.test(line);
+        const depthMatch = line.match(/\bdepth (\d+)/);
+        const hasBound = /\b(?:upperbound|lowerbound)\b/.test(line);
         if (score && depthMatch && !hasBound) {
           const pvMatch = line.match(/multipv (\\d+)/);
           const pvNumber = pvMatch ? Number(pvMatch[1]) : 1;
-          const pvMatchMoves = line.match(/\\spv (.+)$/);
+          const pvMatchMoves = line.match(/\spv (.+)$/);
           search.lines[pvNumber] = {
             depth: Number(depthMatch[1]),
             score,
-            pv: pvMatchMoves ? pvMatchMoves[1].trim().split(/\\s+/) : []
+            pv: pvMatchMoves ? pvMatchMoves[1].trim().split(/\s+/) : []
           };
         }
       } else if (line.startsWith("bestmove ")) {

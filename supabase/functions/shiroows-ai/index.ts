@@ -68,7 +68,7 @@ Deno.serve(async(req:Request)=>{
  if(!expectedSecret||!openaiKey||!allowedGuild)return json({error:"The Shiroows AI service is not configured yet."},503,origin);
 
  const auth=req.headers.get("authorization")||"";
- const suppliedSecret=auth.replace(/^Bearer\\s+/i,"");
+ const suppliedSecret=auth.replace(/^Bearer\s+/i,"");
  if(!suppliedSecret||!constantTimeEqual(suppliedSecret,expectedSecret))return json({error:"Unauthorized bot request."},401,origin);
  const contentType=req.headers.get("content-type")||"";
  if(!contentType.toLowerCase().startsWith("application/json"))return json({error:"Content-Type must be application/json."},415,origin);
@@ -85,7 +85,7 @@ Deno.serve(async(req:Request)=>{
  }catch{return json({error:"Request body must be a valid JSON object."},400,origin);}
 
  const guildId=String(body.guildId||""),userId=String(body.userId||""),question=String(body.question||"").trim();
- if(!/^\\d{17,20}$/.test(guildId)||guildId!==allowedGuild)return json({error:"This Discord server is not enabled for Shiroows AI."},403,origin);
+ if(!/^\d{17,20}$/.test(guildId)||guildId!==allowedGuild)return json({error:"This Discord server is not enabled for Shiroows AI."},403,origin);
  if(!/^\\d{17,20}$/.test(userId))return json({error:"A valid Discord user ID is required."},400,origin);
  if(!question||question.length>MAX_QUESTION_CHARS)return json({error:"Write a question between 1 and "+MAX_QUESTION_CHARS+" characters."},400,origin);
  if(isRateLimited(userId))return json({error:"You're asking too quickly. Please wait a moment."},429,origin);
