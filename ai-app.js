@@ -309,6 +309,9 @@
 
   function getDirectLocalAnswer(question, ranked) {
     const top = ranked[0];
+    if (top && top.entry.ownerNote && top.score >= 2.8) {
+      return top.entry.content.replace(/^Owner-approved note:\\s*/, "");
+    }
     if (top && top.entry.direct && top.score >= 2.8) {
       return top.entry.content;
     }
