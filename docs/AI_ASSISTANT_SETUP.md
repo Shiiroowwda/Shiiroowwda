@@ -19,7 +19,7 @@ The Edge Function expects two secrets:
 - `CLOUDFLARE_ACCOUNT_ID`
 - `CLOUDFLARE_API_TOKEN`
 
-These must be managed by an account owner who meets the provider's eligibility rules and is authorized to manage the project. Never place them in GitHub, `site-config.js`, `ai-app.js`, or any browser bundle. Do not bypass provider age or account rules; a parent/guardian must review whether the provider may be used for this project.
+These must be managed by an account owner who meets the provider's eligibility rules and is authorized to manage the project. Never place them in GitHub, `site-config.js`, `ai-app.js`, or any browser bundle. Cloudflare's published Privacy Policy says its services are not intended for, nor designed to attract, individuals under 16. If you are under 16, do not create or use a Cloudflare account for this integration. Do not bypass provider age or account rules. A parent/guardian may review whether another provider with terms suitable for the project is available.
 
 The API token should be restricted to the minimum Workers AI permissions required by Cloudflare. Store it only in Supabase Edge Function Secrets.
 

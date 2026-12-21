@@ -197,8 +197,11 @@
   });
 
   supabase.auth.onAuthStateChange(function (_event, currentSession) {
-    if (currentSession && currentSession.user) showSignedIn(currentSession);
-    else showSignedOut();
+    // Defer Supabase calls until the auth callback releases its internal lock.
+    Promise.resolve().then(function () {
+      if (currentSession && currentSession.user) showSignedIn(currentSession);
+      else showSignedOut();
+    });
   });
 
   supabase.auth.getSession().then(function (result) {
