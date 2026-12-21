@@ -1,3 +1,5 @@
+import { CATEGORY_META, CATEGORY_ORDER, GAME_METRICS, categoryMeta, classifyMove } from "./chess-classification.js";
+
 let Chess = null;
 let chessLibraryPromise = null;
 
@@ -52,24 +54,7 @@ const PIECES = {
   wk: "♔", wq: "♕", wr: "♖", wb: "♗", wn: "♘", wp: "♙",
   bk: "♚", bq: "♛", br: "♜", bb: "♝", bn: "♞", bp: "♟︎"
 };
-const PIECE_VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 };
-const CATEGORY_ORDER = ["Brilliant", "Best", "Great", "Excellent", "Good", "Inaccuracy", "Mistake", "Blunder"];
 const GAME_RENDER_CHUNK = 50;
-const CATEGORY_META = {
-  Brilliant: { symbol: "✦", tone: "brilliant", label: "Brilliant" },
-  Best: { symbol: "★", tone: "best", label: "Best" },
-  Great: { symbol: "◆", tone: "great", label: "Great" },
-  Excellent: { symbol: "✓", tone: "excellent", label: "Excellent" },
-  Good: { symbol: "●", tone: "good", label: "Good" },
-  Inaccuracy: { symbol: "!", tone: "inaccuracy", label: "Inaccuracy" },
-  Mistake: { symbol: "?!", tone: "mistake", label: "Mistake" },
-  Blunder: { symbol: "×", tone: "blunder", label: "Blunder" },
-  Tricky: { symbol: "⚡", tone: "tricky", label: "Tricky" }
-};
-function categoryMeta(category) {
-  return CATEGORY_META[category] || { symbol: "·", tone: "good", label: String(category || "Move") };
-}
-const GAME_METRICS = Object.keys(CATEGORY_META).map((key) => ({key,icon:CATEGORY_META[key].symbol,label:CATEGORY_META[key].label}));
 
 function setStatus(message, kind) {
   const el = $("statusMessage");
@@ -941,14 +926,6 @@ async function importPgnFile(file) {
   }
 }
 
-function scoreToCp(score) {
-  if (!score) return 0;
-  if (score.type === "mate") {
-    const sign = Math.sign(score.value);
-    return sign * (10000 - Math.min(1000, Math.abs(score.value)));
-  }
-  return score.value;
-}
 function parseScoreLine(line) {
   const score = line.match(/score (cp|mate) (-?\d+)/);
   if (!score) return null;
@@ -1013,20 +990,24 @@ function ensureEngine() {
       const search = state.pendingSearch;
       if (line.startsWith("info ")) {
         const score = parseScoreLine(line);
-        if (score) {
-          const pvMatch = line.match(/multipv (\d+)/);
+        const depthMatch = line.match(/\\bdepth (\\d+)/);
+        const hasBound = /\\b(?:upperbound|lowerbound)\\b/.test(line);
+        if (score && depthMatch && !hasBound) {
+          const pvMatch = line.match(/multipv (\\d+)/);
           const pvNumber = pvMatch ? Number(pvMatch[1]) : 1;
-          const pvMatchMoves = line.match(/\spv (.+)$/);
+          const pvMatchMoves = line.match(/\\spv (.+)$/);
           search.lines[pvNumber] = {
+            depth: Number(depthMatch[1]),
             score,
-            pv: pvMatchMoves ? pvMatchMoves[1].trim().split(/\s+/) : []
+            pv: pvMatchMoves ? pvMatchMoves[1].trim().split(/\\s+/) : []
           };
         }
       } else if (line.startsWith("bestmove ")) {
         clearTimeout(search.timeout);
         state.pendingSearch = null;
-        const best = search.lines[1] || { score: { type: "cp", value: 0 }, pv: [] };
-        const second = search.lines[2] || null;
+        const best = search.lines[1] || { depth: 0, score: { type: "cp", value: 0 }, pv: [] };
+        const secondLine = search.lines[2] || null;
+        const second = secondLine && secondLine.depth === best.depth ? secondLine : null;
         search.resolve({
           bestmove: line.split(/\s+/)[1],
           score: best.score,
@@ -1058,57 +1039,6 @@ async function searchPosition(fen, depth) {
     worker.postMessage("position fen " + fen);
     worker.postMessage("go depth " + depth);
   });
-}
-function isBrilliantCandidate(move, bestUci, pv, loss) {
-  const actual = move.from + move.to + (move.promotion || "");
-  if (actual !== bestUci || loss > 4 || !pv || pv.length < 2) return false;
-  const line = new Chess(move.before);
-  try {
-    line.move({ from: move.from, to: move.to, promotion: move.promotion });
-    const replyUci = pv[1];
-    const reply = line.move({
-      from: replyUci.slice(0, 2),
-      to: replyUci.slice(2, 4),
-      promotion: replyUci.length > 4 ? replyUci[4] : undefined
-    });
-    return Boolean(reply && reply.captured && (PIECE_VALUE[reply.captured] || 0) >= 3);
-  } catch (_) {
-    return false;
-  }
-}
-function classifyMove(move, result) {
-  const actual = move.from + move.to + (move.promotion || "");
-  const bestMatch = actual === result.bestmove;
-  const bestScore = scoreToCp(result.score);
-  const playedScore = result.playedScore;
-  const loss = Math.max(0, bestScore - playedScore);
-  const brilliant = isBrilliantCandidate(move, result.bestmove, result.pv, loss);
-  const secondScore = result.secondScore ? scoreToCp(result.secondScore) : null;
-  const tricky = bestMatch && secondScore !== null && (bestScore - secondScore) >= 100;
-  let category = "Blunder";
-  if (brilliant) category = "Brilliant";
-  else if (loss <= 2) category = "Best";
-  else if (loss <= 10) category = "Great";
-  else if (loss <= 30) category = "Excellent";
-  else if (loss <= 60) category = "Good";
-  else if (loss <= 120) category = "Inaccuracy";
-  else if (loss <= 250) category = "Mistake";
-  const accuracy = Math.max(0, Math.min(100, 100 * Math.exp(-loss / 180)));
-  return {
-    ply: result.ply,
-    san: move.san,
-    color: move.color,
-    from: move.from,
-    to: move.to,
-    uci: actual,
-    bestmove: result.bestmove,
-    bestScore: bestScore,
-    playedScore: playedScore,
-    centipawnLoss: Math.round(loss),
-    accuracy: Number(accuracy.toFixed(2)),
-    category: category,
-    tricky: tricky
-  };
 }
 function average(values) {
   return values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : 0;
@@ -1147,7 +1077,7 @@ async function analyseGame(game, depth) {
       pv: before.pv,
       secondScore: before.secondScore,
       playedScore: playedScore
-    });
+    }, Chess);
     analyses.push(entry);
     counts[entry.category] = (counts[entry.category] || 0) + 1;
     (move.color === "w" ? whiteAccuracies : blackAccuracies).push(entry.accuracy);
@@ -1167,7 +1097,8 @@ async function analyseGame(game, depth) {
       counts: counts,
       trickyCount: trickyCount,
       moveCount: analyses.length,
-      depth: depth
+      depth: depth,
+      classificationVersion: "shiroows-expected-points-v2"
     }
   };
 }
@@ -1182,7 +1113,7 @@ async function persistAnalysis(game, result) {
       accuracy: result.summary.accuracy,
       analysis_summary: result.summary,
       move_analysis: result.analyses,
-      engine_version: "Stockfish 19.0.2 lite single-threaded",
+      engine_version: "Stockfish 19.0.2 Lite · Shiroows expected-points classification v2",
       analyzed_at: new Date().toISOString(),
       updated_at: new Date().toISOString()
     }).eq("user_id", state.user.id)
@@ -1221,7 +1152,7 @@ async function analyseSelected(keepEngine) {
     renderGameList();
     renderStats();
     renderReview(game);
-    setAnalysisStatus("Analysis complete. Estimated accuracy is based on Stockfish evaluation loss, not an official Chess.com or Lichess score.");
+    setAnalysisStatus("Analysis complete. Move labels use Shiroows expected-points estimates; they are not official Chess.com or Lichess classifications.");
   } catch (error) {
     game.analysis_status = "failed";
     setAnalysisStatus(error.message || "Analysis failed.");
