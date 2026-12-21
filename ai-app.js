@@ -167,7 +167,9 @@
     const sideFollowUp = text.match(/^(?:(?:and|but)\\s+)?(?:(?:how|what)\\s+about\\s+)?(?:playing\\s+)?(black|white)\\??$/i);
     if (!sideFollowUp) return text;
 
-    const previousUser = conversation.slice(0, -1).reverse().find((item) => item.role === "user");
+    const previousUser = conversation.slice(0, -1).reverse().find((item) =>
+      item.role === "user" && !parseLearningInstruction(item.content) && !isGreeting(item.content)
+    );
     if (!previousUser) return text;
     // Repeat the newly named side so it wins over the side discussed in the previous turn.
     return previousUser.content + " " + text + " " + text;
