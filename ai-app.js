@@ -109,19 +109,19 @@
   }
 
   function inferNoteTitle(content) {
-    const explicitPair = content.match(/^([^:=\\n]{2,80})\\s*[:=]\\s*[\\s\\S]+$/);
+    const explicitPair = content.match(/^([^:=\n]{2,80})\s*[:=]\s*[\s\S]+$/);
     if (explicitPair) return explicitPair[1].trim();
 
-    const relation = content.match(/^(.{2,70}?)\\s+(?:is|are|was|were|means|refers to|stands for|adalah|merupakan|yaitu)\\s+/i);
-    if (relation) return relation[1].replace(/^(?:no[,;]\\s*|actually[,;]?\\s*)/i, "").trim();
+    const relation = content.match(/^(.{2,70}?)\s+(?:is|are|was|were|means|refers to|stands for|adalah|merupakan|yaitu)\s+/i);
+    if (relation) return relation[1].replace(/^(?:no[,;]\s*|actually[,;]?\s*)/i, "").trim();
 
-    return content.split(/[.!?\\n]/)[0].trim().split(/\\s+/).slice(0, 6).join(" ");
+    return content.split(/[.!?\n]/)[0].trim().split(/\s+/).slice(0, 6).join(" ");
   }
 
   function parseLearningInstruction(message) {
     const patterns = [
-      /^(?:please\\s+)?(?:learn(?:\\s+this)?|remember(?:\\s+this|\\s+that)?|save(?:\\s+this)?)(?:\\s*[:,-]\\s*|\\s+)([\\s\\S]+)$/i,
-      /^(?:correction|correct(?:ion)?|the correct fact is|here(?:'|’)s the correction)(?:\\s*[:,-]\\s*|\\s+)([\\s\\S]+)$/i
+      /^(?:please\s+)?(?:learn(?:\s+this)?|remember(?:\s+this|\s+that)?|save(?:\s+this)?)(?:\s*[:,-]\s*|\s+)([\s\S]+)$/i,
+      /^(?:correction|correct(?:ion)?|the correct fact is|here(?:'|’)s the correction)(?:\s*[:,-]\s*|\s+)([\s\S]+)$/i
     ];
     let raw = "";
     for (const pattern of patterns) {
@@ -132,13 +132,12 @@
       }
     }
     if (!raw) return null;
-
-    raw = raw.replace(/^(?:no[,;]\\s*|actually[,;]?\\s*)/i, "").replace(/^[\\"'\x60]+|[\\"'\x60]+$/g, "").trim();
-    const pair = raw.match(/^([^:=\\n]{2,80})\\s*[:=]\\s*([\\s\\S]+)$/);
+    raw = raw.trim();
+    const pair = raw.match(/^([^:=\n]{2,80})\s*[:=]\s*([\s\S]+)$/);
     const title = (pair ? pair[1] : inferNoteTitle(raw)).trim().slice(0, MAX_NOTE_TITLE);
     const content = (pair ? pair[2] : raw).trim();
     if (!title || content.length < 8 || content.length > MAX_NOTE_CONTENT) return null;
-    if (/\\b(?:api[\\s_-]?key|access token|private key|password is|my password|secret token)\\b/i.test(content)) {
+    if (/\b(?:api[\s_-]?key|access token|private key|password is|my password|secret token)\b/i.test(content)) {
       return { error: "I can't save credentials or secret information. Teach me public project facts or general learning notes instead." };
     }
     return { title, content };
