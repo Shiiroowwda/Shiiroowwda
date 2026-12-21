@@ -556,9 +556,16 @@ function renderReview(game) {
   showMoveAt(moves.length);
   if (game.analysis_status === "complete" && game.analysis_summary) {
     renderSummary(game.analysis_summary, game.move_analysis || []);
+    if (game.analysis_summary.classificationVersion !== "shiroows-expected-points-v2") {
+      $("analyzeSelectedButton").textContent = "Update analysis";
+      setAnalysisStatus("This saved analysis uses the previous move labels. Select Update analysis to recalculate it with the revised classifier.");
+    } else {
+      $("analyzeSelectedButton").textContent = "Analyze again";
+    }
   } else {
     $("analysisSummary").hidden = true;
     $("analysisPrompt").hidden = false;
+    $("analyzeSelectedButton").textContent = "Analyze game";
   }
   $("analyzeSelectedButton").disabled = state.analysing;
 }
@@ -584,7 +591,8 @@ function renderSummary(summary, moveAnalysis) {
   trickyChip.className = "category-chip tricky";
   trickyChip.textContent = trickyMeta.symbol + " Tricky · " + trickyCount;
   $("categoryBreakdown").append(trickyChip);
-  $("analysisDepthLabel").textContent = "Stockfish 19.0.2 Lite · depth " + safeText(summary.depth, "10");
+  const versionNote = summary.classificationVersion === "shiroows-expected-points-v2" ? "EP v2" : "previous labels";
+  $("analysisDepthLabel").textContent = "Stockfish 19.0.2 Lite · depth " + safeText(summary.depth, "10") + " · " + versionNote;
 }
 function renderProgress(done, total, label) {
   const percent = total ? Math.round(done / total * 100) : 0;
