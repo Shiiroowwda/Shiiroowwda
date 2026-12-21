@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080d19">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.discordapp.com https://media.discordapp.net https://woofpetixocdymxxstsc.supabase.co; connect-src 'self' http://127.0.0.1:8080 http://localhost:8080 https://woofpetixocdymxxstsc.supabase.co wss://woofpetixocdymxxstsc.supabase.co https://en.wikipedia.org https://id.wikipedia.org; font-src 'self' data:; frame-src 'none'; form-action 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.discordapp.com https://media.discordapp.net https://woofpetixocdymxxstsc.supabase.co; connect-src 'self' http://127.0.0.1:8080 http://localhost:8080 https://woofpetixocdymxxstsc.supabase.co wss://woofpetixocdymxxstsc.supabase.co https://en.wikipedia.org https://id.wikipedia.org https://api.posira.dev; font-src 'self' data:; frame-src 'none'; form-action 'self';>
   <script src="./ai-embed.js"></script>
   <title>LocalAi — Assistant | Shiroows</title>
   <style>
@@ -233,7 +233,40 @@
     html.assistant-embed .quick-prompts { padding:0 12px 10px; }
     html.assistant-embed .composer-note { font-size:.65rem; }
     html.assistant-embed .auth-gate { padding:14px; }
-    html.assistant-embed .gate-card { padding:17px; }
+    html.assistant-embed .gate-card { padding:13px; }
+    html.assistant-embed .chat-top { min-height:52px; padding:8px 10px; gap:7px; flex-wrap:wrap; }
+    html.assistant-embed .assistant-id { gap:8px; flex:1 1 110px; }
+    html.assistant-embed .assistant-mark { width:30px; height:30px; font-size:.85rem; }
+    html.assistant-embed .assistant-name { font-size:.84rem; }
+    html.assistant-embed .assistant-sub { font-size:.65rem; }
+    html.assistant-embed .top-tools { gap:5px; justify-content:flex-end; }
+    html.assistant-embed .quiet-button { padding:5px 7px; font-size:.66rem; }
+    html.assistant-embed .mode-controls { gap:2px; padding:2px; }
+    html.assistant-embed .mode-button { padding:5px 6px; font-size:.62rem; }
+    html.assistant-embed .teach-tools { min-height:37px; padding:6px 10px; gap:8px; }
+    html.assistant-embed .teach-tools-note { font-size:.62rem; }
+    html.assistant-embed .teach-panel { padding:10px; }
+    html.assistant-embed .messages { padding:12px; gap:10px; }
+    html.assistant-embed .message { max-width:96%; gap:3px; }
+    html.assistant-embed .message-label { font-size:.62rem; }
+    html.assistant-embed .bubble { padding:8px 10px; font-size:.83rem; line-height:1.5; }
+    html.assistant-embed .thinking { font-size:.76rem; }
+    html.assistant-embed .composer { padding:8px; }
+    html.assistant-embed .composer-box { gap:6px; padding:6px; }
+    html.assistant-embed textarea { min-height:38px; max-height:95px; padding:6px 4px; font-size:.82rem; }
+    html.assistant-embed .send-button { min-width:58px; padding:7px 9px; font-size:.72rem; }
+    html.assistant-embed .composer-note { margin-top:6px; font-size:.6rem; line-height:1.35; }
+    html.assistant-embed .auth-gate { padding:10px; }
+    .message { animation:localAiMessageIn .22s ease-out both; }
+    .thinking { animation:localAiThinking 1.2s ease-in-out infinite alternate; }
+    @keyframes localAiMessageIn {
+      from { opacity:0; transform:translateY(7px); }
+      to { opacity:1; transform:translateY(0); }
+    }
+    @keyframes localAiThinking { from { opacity:.48; } to { opacity:1; } }
+    @media (prefers-reduced-motion:reduce) {
+      .message,.thinking { animation:none!important; }
+    }
   </style>
   <link rel="stylesheet" href="./site-ui.css">
 </head>
@@ -244,7 +277,6 @@
       <nav class="nav-actions site-primary-links" aria-label="Main website navigation">
         <a class="nav-link" href="./index.html#home">Home</a>
         <a class="nav-link" href="./index.html#projects">Projects</a>
-        <a class="nav-link" href="./ai.html" aria-current="page">AI</a>
         <a class="nav-link" href="./chess.html">Chess</a>
         <a class="nav-link" href="./index.html#services">Features</a>
         <a class="nav-link" href="./index.html#about">About</a>
@@ -299,9 +331,7 @@
           <div class="messages" id="chatMessages" role="log" aria-live="polite" aria-relevant="additions text">
             <div class="message assistant">
               <span class="message-label">LocalAi</span>
-              <div class="bubble">Hello. I'm LocalAi. I can search public Shiroows pages, use general knowledge, and explain chess topics.
-
-In Local · Owner mode, I can automatically remember selected safe project facts, corrections, and preferences you share. I won't save obvious private or sensitive details. Memory stays in this browser and does not retrain the model.</div>
+              <div class="bubble">Hello. I'm LocalAi. Ask about Shiroows, chess, or general topics.</div>
             </div>
           </div>
 
@@ -314,13 +344,6 @@ In Local · Owner mode, I can automatically remember selected safe project facts
               <p class="auth-note" id="authMessage" role="status" aria-live="polite">Sign in on the homepage, then open LocalAi again.</p>
             </div>
           </div>
-        </div>
-
-        <div class="quick-prompts" id="quickPrompts">
-          <button class="prompt-chip" type="button" data-prompt="Explain en passant with a simple example.">En passant</button>
-          <button class="prompt-chip" type="button" data-prompt="What is the difference between a fork, a pin, and a skewer?">Chess tactics</button>
-          <button class="prompt-chip" type="button" data-prompt="What is Shiroows currently building?">Shiroows projects</button>
-          <button class="prompt-chip" type="button" data-prompt="What is the Shiroows Discord dashboard intended to do?">Bot dashboard</button>
         </div>
 
         <form class="composer" id="chatForm">
@@ -336,10 +359,10 @@ In Local · Owner mode, I can automatically remember selected safe project facts
       <aside class="side-panel" aria-label="LocalAi information">
         <section class="side-section">
           <h2>What it knows</h2>
-          <p>LocalAi searches public Shiroows pages and selected public sources. Wikipedia provides article references for general questions; Posira provides live chess opening-frequency data from its indexed game database. The local model reads the relevant results, combines them with its own reasoning, and writes the answer. The local model reads those references, combines relevant evidence with its general knowledge, and writes its own answer.</p>
+          <p>LocalAi searches public Shiroows pages and relevant public references. It checks retrieved information, then writes an answer in its own words. Chess opening statistics use a separate public game database when the question asks for frequency data.</p>
           <div class="tag-row"><span class="tag">Shiroows pages</span><span class="tag">Wikipedia</span><span class="tag">Chess statistics</span><span class="tag">AI reasoning</span></div>
         </section>
-        <section class="side-section">
+        <section class="side-section" id="ownerLearningInfo" hidden>
           <h2>How it learns</h2>
           <ul>
             <li>In Local · Owner chat, it can automatically remember selected safe project facts, corrections, and stated preferences you share.</li>
@@ -376,7 +399,7 @@ In Local · Owner mode, I can automatically remember selected safe project facts
       </aside>
     </div>
 
-    <p class="footnote">LocalAi retrieves public Shiroows pages, selected public web references, and relevant browser-local memory before the local model generates an answer. Automatic memory stores selected non-sensitive owner facts; it does not retrain the model.</p>
+    <p class="footnote">LocalAi retrieves relevant public references before the selected assistant model writes an answer. Results may be incomplete, so check the source for important facts.</p>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
