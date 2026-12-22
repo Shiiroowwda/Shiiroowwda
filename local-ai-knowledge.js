@@ -51,6 +51,13 @@
       "projects",
       "project",
       "ideas",
+      "features",
+      "feature",
+      "capabilities",
+      "upcoming features",
+      "future development",
+      "what is planned",
+      "what comes next",
       "what",
       "will"
     ],
@@ -112,10 +119,16 @@
       "website",
       "can",
       "cannot",
+      "capable",
+      "capabilities",
+      "what can you do",
+      "what are you able to do",
+      "assistant features",
+      "functions",
       "access",
       "settings"
     ],
-    "content": "LocalAi is the assistant on the Shiroows website, not the Discord bot. It can explain approved public information about Shiroows, help with website features, and teach general chess concepts. It cannot currently change website or Discord settings, access private Discord messages or live server data, inspect private dashboard settings, access saved chess accounts, or run Stockfish from this chat.",
+    "content": "LocalAi is the assistant on the Shiroows website, not the Discord bot and not a game. It can explain approved public information about Shiroows and its projects, help visitors understand website features, answer general questions, and teach chess rules and concepts. It may use curated project knowledge, the current public website, and relevant public references. It cannot currently change website or Discord settings, access private Discord messages or live server data, inspect private dashboard settings, access saved chess accounts, or run Stockfish from this chat.",
     "direct": true
   },
   {
