@@ -461,7 +461,7 @@
 
   function isAssistantMetaQuestion(question) {
     const text = String(question || "").trim();
-    return /\b(?:what (?:ai|kind of ai|model|assistant) are you|which model are you|who are you|what can you do|what are you capable of|what(?:'s| is) your capabilities|what are your capabilities|your future features|future features|future plans|what else can you do|what other things can you do)\b/i.test(text);
+    return /\b(?:what (?:ai|kind of ai|model|assistant) are you|which model are you|who are you|what can you do|what are you capable of|what(?:'s| is) your capabilities|what are your capabilities|your future features|your future plans|what else can you do|what other things can you do|what (?:is|are) (?:the )?(?:thing|things) you(?:'re| are) capable of)\b/i.test(text);
   }
 
   function getDirectLocalAnswer(question) {
@@ -475,7 +475,7 @@
     if (/\b(?:what (?:ai|kind of ai|model|assistant) are you|which model are you|who are you)\b/i.test(text)) {
       return "I'm LocalAi, the assistant on the Shiroows website. Production currently uses Llama 3.2 3B. Local · Owner uses the model running on the owner's computer. I can explain public Shiroows projects, answer general questions, and teach chess concepts; I cannot access private Discord data or change account settings.";
     }
-    if (/\b(?:what can you do|what are you capable of|what(?:'s| is) your capabilities|what are your capabilities|what else can you do)\b/i.test(text)) {
+    if (/\b(?:what can you do|what are you capable of|what(?:'s| is) your capabilities|what are your capabilities|what else can you do|what other things can you do|what (?:is|are) (?:the )?(?:thing|things) you(?:'re| are) capable of)\b/i.test(text)) {
       return "I can explain Shiroows' public projects and website features, answer general questions, explain chess rules and concepts, and use relevant public references. I cannot access private Discord messages, inspect private account data, view your saved Chess Analytics games, run Stockfish from chat, or change website and server settings.";
     }
     return "";
@@ -493,8 +493,8 @@
       "[Public web result " + (index + 1) + "] " + item.title + " (" + item.url + ")" +
       (item.timestamp ? " · page updated " + item.timestamp : "") + "\n" + item.content
     );
-    // Keep retrieved evidence compact for the lightweight 2k-context local model.
-    return knowledge.concat(website, web).join("\n\n").slice(0, 3400);
+    // Keep retrieved evidence compact for small local models and a 2k context window.
+    return knowledge.concat(website, web).join("\n\n").slice(0, 2600);
   }
 
   async function searchPublicSite(question) {
@@ -911,6 +911,7 @@
       if (memoryCandidate) {
         const saved = upsertOwnerNote(memoryCandidate.title, memoryCandidate.content);
         autoMemorySaved = Boolean(saved.ok);
+        if (autoMemorySaved) renderLearnedNotes();
       }
     }
     addMessage("user", question);
@@ -1003,22 +1004,16 @@
       return;
     }
 
-    const notes = loadLearnedNotes();
-    if (notes.length >= MAX_LEARNED_NOTES) {
-      notice.textContent = "The local memory is full. Remove an old note before adding another.";
-      return;
-    }
-    const id = (window.crypto && crypto.randomUUID)
-      ? crypto.randomUUID()
-      : String(Date.now()) + "-" + Math.random().toString(16).slice(2);
-    notes.unshift({ id, title, content, createdAt: new Date().toISOString() });
-    if (!saveLearnedNotes(notes)) {
-      notice.textContent = "The browser could not save this note. Check local storage settings.";
+    const saved = upsertOwnerNote(title, content);
+    if (!saved.ok) {
+      notice.textContent = saved.error || "The browser could not save this note. Check local storage settings.";
       return;
     }
     closeTeachPanel();
     renderLearnedNotes();
-    notice.textContent = "Saved. LocalAi can use this note when a future question matches it.";
+    notice.textContent = saved.updated
+      ? "Updated. LocalAi will use the revised note when a future question matches it."
+      : "Saved. LocalAi can use this note when a future question matches it.";
   }
 
   teachNoteList.addEventListener("click", function (event) {
