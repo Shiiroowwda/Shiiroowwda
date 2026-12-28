@@ -1,0 +1,15 @@
+CREATE TABLE IF NOT EXISTS global_config (key TEXT PRIMARY KEY,value TEXT NOT NULL,updated_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS users (discord_id TEXT PRIMARY KEY,discord_username TEXT NOT NULL,discord_global_name TEXT,discord_avatar_url TEXT,roblox_user_id TEXT UNIQUE,roblox_username TEXT,roblox_display_name TEXT,roblox_created_at TEXT,roblox_profile_url TEXT,roblox_avatar_url TEXT,search_opt_in INTEGER NOT NULL DEFAULT 0,linked_at INTEGER,updated_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_users_discord_username ON users(discord_username);
+CREATE INDEX IF NOT EXISTS idx_users_roblox_username ON users(roblox_username);
+CREATE TABLE IF NOT EXISTS verify_flows (flow_id TEXT PRIMARY KEY,discord_id TEXT NOT NULL,guild_id TEXT,stage TEXT NOT NULL,discord_username TEXT,discord_global_name TEXT,discord_avatar TEXT,created_at INTEGER NOT NULL,expires_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS auth_states (state TEXT PRIMARY KEY,kind TEXT NOT NULL,flow_id TEXT,code_verifier TEXT,searchable INTEGER NOT NULL DEFAULT 0,created_at INTEGER NOT NULL,expires_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS dashboard_sessions (session_hash TEXT PRIMARY KEY,discord_id TEXT NOT NULL,created_at INTEGER NOT NULL,expires_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS server_settings (guild_id TEXT PRIMARY KEY,ticket_category_id TEXT,staff_role_ids TEXT NOT NULL DEFAULT '[]',mod_log_channel_id TEXT,ticket_log_channel_id TEXT,verify_role_id TEXT,roblox_role_id TEXT,updated_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS tickets (ticket_id TEXT PRIMARY KEY,guild_id TEXT NOT NULL,channel_id TEXT NOT NULL UNIQUE,opener_id TEXT NOT NULL,category TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'open',claimed_by TEXT,created_at INTEGER NOT NULL,closed_at INTEGER);
+CREATE INDEX IF NOT EXISTS idx_tickets_guild_status ON tickets(guild_id,status);
+CREATE TABLE IF NOT EXISTS support_tickets (ticket_code TEXT PRIMARY KEY,source_user_id TEXT NOT NULL,source_username TEXT NOT NULL,category TEXT NOT NULL,subject TEXT NOT NULL,message TEXT NOT NULL,attachments_json TEXT NOT NULL DEFAULT '[]',support_channel_id TEXT NOT NULL,support_thread_id TEXT,created_at INTEGER NOT NULL,status TEXT NOT NULL DEFAULT 'open');
+CREATE INDEX IF NOT EXISTS idx_support_created ON support_tickets(created_at);
+CREATE TABLE IF NOT EXISTS moderation_cases (case_id INTEGER PRIMARY KEY AUTOINCREMENT,guild_id TEXT NOT NULL,target_id TEXT NOT NULL,moderator_id TEXT NOT NULL,moderator_name TEXT NOT NULL,action TEXT NOT NULL,reason TEXT NOT NULL,created_at INTEGER NOT NULL,duration_until TEXT,status TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_cases_guild_target ON moderation_cases(guild_id,target_id,case_id DESC);
+CREATE TABLE IF NOT EXISTS badges (discord_id TEXT NOT NULL,badge TEXT NOT NULL,emoji TEXT NOT NULL DEFAULT '🏷️',added_by TEXT NOT NULL,created_at INTEGER NOT NULL,PRIMARY KEY(discord_id,badge));
